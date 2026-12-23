@@ -1,6 +1,6 @@
 ---
-status: draft
-version: 0.1
+status: approved
+version: 1.0
 ---
 
 # ТЗ: Lahza, нусхаи таълимии Instagram
