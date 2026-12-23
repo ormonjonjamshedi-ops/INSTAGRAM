@@ -1,0 +1,21 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Amsurur/agentic-workflow/main/schemas/workflow.config.schema.json",
+  "version": 1,
+  "project": { "name": "Lahza", "type": "web", "ui_language": "tg" },
+  "commands": {
+    "typecheck": "npm run typecheck",
+    "lint": "npm run lint",
+    "test": "npm run test",
+    "build": "npm run build"
+  },
+  "verify": { "method": "browser", "dev_server": "npm run dev", "url": "http://localhost:5173", "screenshots": "none" },
+  "paths": {
+    "source": ["backend/src/", "backend/prisma/", "frontend/src/"],
+    "tests": ["backend/tests/", "frontend/src/"],
+    "protected": [".env", ".env.local", ".env.production", "backend/dist/", "frontend/dist/", "backend/node_modules/", "frontend/node_modules/", "node_modules/"],
+    "generated": ["docs/WORKFLOW.md"]
+  },
+  "branches": { "base": "main", "protected": ["main"] },
+  "quality": { "e2e": null, "mutation": null },
+  "packages": []
+}
