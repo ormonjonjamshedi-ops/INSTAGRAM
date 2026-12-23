@@ -1,0 +1,5 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": { "module": "nodenext", "types": ["node"], "noEmit": true },
+  "include": ["src", "tests", "vitest.config.ts", "prisma.config.ts"]
+}
