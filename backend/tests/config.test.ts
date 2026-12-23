@@ -1,0 +1,18 @@
+import { describe, expect, it } from 'vitest';
+import { loadConfig } from '../src/core/config.js';
+
+describe('config', () => {
+  it('[001-AC29] missing setting stops the server and prints only its name', () => {
+    expect(() => loadConfig({ TEST_DATABASE_URL: 'postgresql://u:secret@host/db' })).toThrow(
+      new Error('Missing required setting: DATABASE_URL'),
+    );
+  });
+
+  it('[001-AC29] an invalid setting is named without its value', () => {
+    expect(() => loadConfig({ DATABASE_URL: 'x', PORT: 'secret' })).toThrow(new Error('Invalid setting: PORT'));
+  });
+
+  it('[001-AC29] uses port 3000 by default', () => {
+    expect(loadConfig({ DATABASE_URL: 'x' })).toEqual({ databaseUrl: 'x', port: 3000 });
+  });
+});
