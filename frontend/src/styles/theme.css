@@ -1,0 +1,39 @@
+@import 'tailwindcss';
+
+/* Only these colours exist: Tailwind's palette is switched off (R-049). */
+@theme {
+  --color-*: initial;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --color-transparent: transparent;
+  --color-current: currentColor;
+}
+
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --surface: #f5f5f5;
+  --border: #dbdbdb;
+  --text: #000000;
+  --text-muted: #6b6b6b;
+  --accent: #1d70d6;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #000000;
+  --surface: #1a1a1a;
+  --border: #363636;
+  --text: #ffffff;
+  --text-muted: #a8a8a8;
+  --accent: #1d70d6;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+}
