@@ -1,0 +1,41 @@
+{
+  "menu": {
+    "home": "Главная",
+    "search": "Поиск",
+    "explore": "Интересное",
+    "reels": "Reels",
+    "messages": "Сообщения",
+    "notifications": "Уведомления",
+    "requests": "Запросы",
+    "create": "Создать",
+    "profile": "Профиль",
+    "more": "Ещё"
+  },
+  "language": {
+    "title": "Язык",
+    "tg": "Тоҷикӣ",
+    "ru": "Русский",
+    "en": "English"
+  },
+  "theme": {
+    "title": "Тема",
+    "light": "Светлая",
+    "dark": "Тёмная"
+  },
+  "suggestions": {
+    "title": "Рекомендации",
+    "empty": "Пока нет рекомендаций"
+  },
+  "home": {
+    "empty": "Пока нет публикаций"
+  },
+  "unavailable": {
+    "title": "Страница недоступна",
+    "goHome": "На главную"
+  },
+  "server": {
+    "waking": "Сервер просыпается",
+    "failed": "Сервер не отвечает",
+    "retry": "Повторить"
+  }
+}

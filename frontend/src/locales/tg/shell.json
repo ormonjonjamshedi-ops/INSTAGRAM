@@ -1,0 +1,41 @@
+{
+  "menu": {
+    "home": "Асосӣ",
+    "search": "Ҷустуҷӯ",
+    "explore": "Explore",
+    "reels": "Reels",
+    "messages": "Паёмҳо",
+    "notifications": "Огоҳиномаҳо",
+    "requests": "Дархостҳо",
+    "create": "Сохтан",
+    "profile": "Профил",
+    "more": "Бештар"
+  },
+  "language": {
+    "title": "Забон",
+    "tg": "Тоҷикӣ",
+    "ru": "Русский",
+    "en": "English"
+  },
+  "theme": {
+    "title": "Намуд",
+    "light": "Равшан",
+    "dark": "Торик"
+  },
+  "suggestions": {
+    "title": "Тавсияҳо",
+    "empty": "Ҳоло тавсия нест"
+  },
+  "home": {
+    "empty": "Ҳоло пост нест"
+  },
+  "unavailable": {
+    "title": "Саҳифа дастрас нест",
+    "goHome": "Ба Асосӣ"
+  },
+  "server": {
+    "waking": "Сервер бедор мешавад",
+    "failed": "Сервер ҷавоб намедиҳад",
+    "retry": "Аз нав"
+  }
+}

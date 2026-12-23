@@ -1,0 +1,41 @@
+{
+  "menu": {
+    "home": "Home",
+    "search": "Search",
+    "explore": "Explore",
+    "reels": "Reels",
+    "messages": "Messages",
+    "notifications": "Notifications",
+    "requests": "Requests",
+    "create": "Create",
+    "profile": "Profile",
+    "more": "More"
+  },
+  "language": {
+    "title": "Language",
+    "tg": "Тоҷикӣ",
+    "ru": "Русский",
+    "en": "English"
+  },
+  "theme": {
+    "title": "Theme",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "suggestions": {
+    "title": "Suggestions",
+    "empty": "No suggestions yet"
+  },
+  "home": {
+    "empty": "No posts yet"
+  },
+  "unavailable": {
+    "title": "Page not available",
+    "goHome": "Go to Home"
+  },
+  "server": {
+    "waking": "Server is waking up",
+    "failed": "Server is not responding",
+    "retry": "Try again"
+  }
+}
