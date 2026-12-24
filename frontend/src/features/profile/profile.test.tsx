@@ -53,6 +53,7 @@ describe('profile', () => {
 
   it('[003-AC4] a profile of another person has no saved posts and no edit link', async () => {
     openSite('/u/bobur');
+    await screen.findByRole('heading', { name: 'bobur' });
     expect((await main().findAllByRole('tab')).map((tab) => tab.textContent)).toEqual(['Постҳо', 'Репостҳо']);
     expect(main().queryByRole('link', { name: 'Таҳрири профил' })).toBeNull();
     expect(menu().getByRole('link', { name: 'Профил' }).getAttribute('aria-current')).toBeNull();

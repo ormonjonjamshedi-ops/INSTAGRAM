@@ -1,8 +1,15 @@
 // Who is using the site now?
+import { useCallback } from 'react';
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { api, ApiError } from '../../shared/api/client';
 
-export type Me = { id: string; fullName: string; username: string; email: string; phone: string };
+export type Me = {
+  id: string; fullName: string; username: string; email: string; phone: string;
+  bio: string;
+  birthDate: string | null; // 2000-12-31
+  phoneVisible: boolean;
+  avatarUrl: string | null;
+};
 
 /** undefined = we do not know yet, null = a guest. */
 export function useMe(): Me | null | undefined {
@@ -25,16 +32,38 @@ async function askMe(): Promise<Me | null> {
   }
 }
 
+/** Puts new data of the user everywhere on the screen. Call it with the answer of the server. */
+export function useShowMe() {
+  const client = useQueryClient();
+  return useCallback(async (user: Me) => {
+    await client.cancelQueries({ queryKey: ['me'] }); // an old answer must not replace the new one
+    client.setQueryData(['me'], user);
+    client.removeQueries({ queryKey: ['user'] }); // the profiles are asked again when they open
+  }, [client]);
+}
+
 /** Sends the login or the registration form. After success the guard opens the right page. */
 export function useEnter(path: '/auth/login' | '/auth/register') {
   const client = useQueryClient();
+  const showMe = useShowMe();
   return useMutation({
     mutationFn: (body: object) => api<{ user: Me }>(path, { method: 'POST', body }),
     onSuccess: async ({ user }) => {
-      await client.cancelQueries({ queryKey: ['me'] }); // an old answer must not replace the new one
-      client.setQueryData(['me'], user);
+      client.setQueryData(REGISTERED, path === '/auth/register');
+      await showMe(user);
     },
   });
+}
+
+const REGISTERED = ['me', 'registered'];
+
+/** true = the account is new, the first steps are not open yet. */
+export function hasRegistered(client: QueryClient): boolean {
+  return client.getQueryData(REGISTERED) === true;
+}
+
+export function forgetRegistration(client: QueryClient): void {
+  client.setQueryData(REGISTERED, false);
 }
 
 const LOGGED_OUT = ['me', 'logged-out'];
@@ -48,11 +77,11 @@ export function forgetLogout(client: QueryClient): void {
   client.setQueryData(LOGGED_OUT, false);
 }
 
-/** After it the guard sees a guest and opens the login page. */
-export function useLogout() {
+/** Leaves the site. After it the guard sees a guest and opens the login page. */
+function useLeave<T>(ask: (values: T) => Promise<void>) {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: () => api('/auth/logout', { method: 'POST' }),
+    mutationFn: ask,
     onSuccess: async () => {
       await client.cancelQueries();
       client.removeQueries({ predicate: (query) => query.queryKey[0] !== 'me' }); // the next user must not see this data
@@ -61,3 +90,7 @@ export function useLogout() {
     },
   });
 }
+
+export const useLogout = () => useLeave(() => api('/auth/logout', { method: 'POST' }));
+
+export const useDeleteAccount = () => useLeave((body: object) => api('/me', { method: 'DELETE', body }));

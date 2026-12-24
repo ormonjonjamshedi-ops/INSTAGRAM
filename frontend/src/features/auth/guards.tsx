@@ -6,8 +6,8 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, type ReactNode } from 'react';
 import { ServerStatusBanner } from '../../shared/server-status/server-status-banner';
 import { WaitingScreen } from '../../shell/waiting-screen';
-import { safeNext } from './next-path';
-import { forgetLogout, hasLoggedOut, useMe } from './use-me';
+import { safeNext, withNext } from './next-path';
+import { forgetLogout, hasLoggedOut, hasRegistered, useMe } from './use-me';
 
 type GuardProps = { children: ReactNode };
 
@@ -29,18 +29,20 @@ export function RequireUser({ children }: GuardProps) {
   return children;
 }
 
-/** For login and registration. After entering, the wanted page opens. */
+/** For login and registration. After login the wanted page opens, after registration the first steps. */
 export function GuestOnly({ children }: GuardProps) {
   const me = useMe();
   const client = useQueryClient();
   const next = useSearchParams().get('next');
   useEffect(() => forgetLogout(client), [client]); // the login page is open, the logout is over
 
-  return me ? <GoTo address={safeNext(next)} /> : children;
+  if (!me) return children;
+  if (hasRegistered(client)) return <GoTo address={withNext('/welcome/photo', next)} />;
+  return <GoTo address={safeNext(next)} />;
 }
 
 /** Opens another address instead of this one. The logo stays until the new page comes. */
-function GoTo({ address }: { address: string }) {
+export function GoTo({ address }: { address: string }) {
   const router = useRouter();
   useEffect(() => router.replace(address), [router, address]);
   return <WaitingScreen />;

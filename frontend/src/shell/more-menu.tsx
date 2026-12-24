@@ -12,7 +12,7 @@ import { iconStyle, itemStyle, nameStyle } from './item-style';
 const themeIcons = { light: Sun, dark: Moon };
 
 export function MoreMenu() {
-  const { t, i18n } = useTranslation(['shell', 'auth']);
+  const { t, i18n } = useTranslation(['shell', 'auth', 'form']);
   const logout = useLogout();
   const [isOpen, setIsOpen] = useState(false);
   const [currentTheme, setCurrentTheme] = useState(getTheme);
@@ -70,7 +70,7 @@ export function MoreMenu() {
               <LogOut aria-hidden className="size-4.5" />
               {t('auth:logout')}
             </button>
-            {logout.isError && <p role="alert" className="px-3 py-2 text-xs">{t('auth:errors.NO_ANSWER')}</p>}
+            {logout.isError && <p role="alert" className="px-3 py-2 text-xs">{t('form:errors.NO_ANSWER')}</p>}
           </div>
         </>
       )}

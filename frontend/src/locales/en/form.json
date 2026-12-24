@@ -1,0 +1,53 @@
+{
+  "fields": {
+    "fullName": "Full name",
+    "username": "Username",
+    "phone": "Phone",
+    "email": "Email",
+    "password": "Password",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "bio": "Bio",
+    "birthDate": "Birthday",
+    "phoneVisible": "Show the phone in the profile"
+  },
+  "fieldErrors": {
+    "REQUIRED": "Fill in this field",
+    "INVALID": "This value is not valid",
+    "TOO_SHORT": "At least 8 characters",
+    "username": {
+      "INVALID": "3–30 characters: letters a–z, digits, dot and _",
+      "USERNAME_TAKEN": "This username is taken",
+      "NOT_ALLOWED": "This username cannot be used"
+    },
+    "phone": {
+      "INVALID": "Number with + and country code, 8–15 digits",
+      "PHONE_TAKEN": "This phone is taken"
+    },
+    "email": {
+      "INVALID": "This email is not valid",
+      "EMAIL_TAKEN": "This email is taken"
+    },
+    "currentPassword": {
+      "WRONG_PASSWORD": "The current password is wrong"
+    },
+    "TOO_LONG": "Too long",
+    "bio": {
+      "TOO_LONG": "Up to 150 characters"
+    },
+    "birthDate": {
+      "IN_FUTURE": "The date cannot be in the future"
+    },
+    "password": {
+      "WRONG_PASSWORD": "Wrong password"
+    }
+  },
+  "errors": {
+    "INVALID_CREDENTIALS": "Wrong email or password",
+    "ACCOUNT_LOCKED": "The account is locked after 5 mistakes. Try again in 15 minutes.",
+    "NO_ANSWER": "The server does not answer. Try again.",
+    "UNKNOWN": "Something went wrong. Try again."
+  },
+  "showPassword": "Show password",
+  "hidePassword": "Hide password"
+}

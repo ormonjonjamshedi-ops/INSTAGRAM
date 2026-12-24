@@ -1,1 +1,1 @@
-export { ProfilePage as default } from '../../../features/profile/profile-page';
+export { MyProfilePage as default } from '../../../features/profile/my-profile-page';

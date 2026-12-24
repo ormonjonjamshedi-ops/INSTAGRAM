@@ -31,7 +31,7 @@ export function startFakeServer(me: Me | null = anna) {
   vi.stubGlobal('fetch', async (url: string, init: RequestInit = {}) => {
     const what = `${init.method ?? 'GET'} ${url.replace('/api', '')}`;
     const body = typeof init.body === 'string' ? JSON.parse(init.body) : init.body;
-    if (init.method !== 'GET') state.sent.push({ what, body });
+    if (init.method && init.method !== 'GET') state.sent.push({ what, body });
     const own = state.answers[what] ?? state.answers[what.split('?')[0]!];
     if (own) return own();
 

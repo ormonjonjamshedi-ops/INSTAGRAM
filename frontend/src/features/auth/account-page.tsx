@@ -1,10 +1,11 @@
 'use client';
 
-// /settings/account: the change of the password.
+// /settings/account: the change of the password and the deletion of the account.
 import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../shared/api/client';
-import { Field, Form } from './auth-form';
+import { Field, Form } from '../../shared/ui/form';
+import { DeleteAccount } from './delete-account';
 
 export function AccountPage() {
   const { t } = useTranslation('auth');
@@ -21,6 +22,7 @@ export function AccountPage() {
         <Field name="newPassword" type="password" autoComplete="new-password" error={error} />
       </Form>
       {isSuccess && <p role="status" className="mt-4 text-center text-sm font-semibold">{t('password.done')}</p>}
+      <DeleteAccount />
     </section>
   );
 }
