@@ -5,12 +5,14 @@ import { z } from 'zod';
 export type Config = {
   databaseUrl: string;
   port: number;
+  appOrigin: string; // the address of the site, for example http://localhost:5173
 };
 
 // The rules every setting must follow.
 const settingsRules = z.object({
   DATABASE_URL: z.string().min(1),
   PORT: z.coerce.number().int().positive().default(3000),
+  APP_ORIGIN: z.url().default('http://localhost:5173'),
 });
 
 /** Copies the settings from backend/.env into process.env. */
@@ -30,7 +32,8 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
   const result = settingsRules.safeParse(env);
 
   if (result.success) {
-    return { databaseUrl: result.data.DATABASE_URL, port: result.data.PORT };
+    const { DATABASE_URL, PORT, APP_ORIGIN } = result.data;
+    return { databaseUrl: DATABASE_URL, port: PORT, appOrigin: new URL(APP_ORIGIN).origin };
   }
 
   // Show only the name of the setting. Its value may be a password.

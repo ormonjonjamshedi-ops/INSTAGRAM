@@ -97,8 +97,9 @@ describe('registration', () => {
   it('[002-AC1] registration creates an account and a session', async () => {
     const res = await register();
     expect(res.status).toBe(201);
-    const { password: _password, ...visible } = anna;
-    expect(res.body).toEqual({ user: { id: expect.any(String), ...visible } });
+    expect(res.body).toEqual({ user: {
+      id: expect.any(String), fullName: anna.fullName, username: anna.username, email: anna.email, phone: anna.phone,
+    } });
     expect((await me(cookieOf(res))).body).toEqual(res.body);
   });
 

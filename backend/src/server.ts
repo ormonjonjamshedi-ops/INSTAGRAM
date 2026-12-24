@@ -1,11 +1,12 @@
 // The program starts here: read the settings, then start the server.
 import { createApp } from './app.js';
 import { loadConfig, loadEnvFile } from './core/config.js';
+import { prisma } from './core/prisma.js';
 
 try {
   loadEnvFile();
   const config = loadConfig(process.env);
-  const app = createApp();
+  const app = createApp(prisma(), config.appOrigin);
 
   app.listen(config.port, (error) => {
     // Express also calls this function when the server could not start.

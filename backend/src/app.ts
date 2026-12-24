@@ -1,15 +1,21 @@
 // Builds the server and tells it which code answers which address.
 import express, { type Express } from 'express';
 import { errorHandler, notFound } from './core/errors.js';
+import { checkOrigin } from './core/origin.js';
 import { prisma } from './core/prisma.js';
+import { authRoutes, meRoutes } from './modules/auth/auth.routes.js';
 import { healthRoutes } from './modules/health/health.routes.js';
 
-export function createApp(db = prisma()): Express {
+export function createApp(db = prisma(), appOrigin = 'http://localhost:5173'): Express {
   const app = express();
   app.disable('x-powered-by'); // do not tell visitors which framework we use
+  app.use('/api', checkOrigin(appOrigin));
+  app.use(express.json()); // turns the JSON body into req.body
 
   // Every new feature adds its own line here.
   app.use('/api/health', healthRoutes(db));
+  app.use('/api/auth', authRoutes(db, appOrigin));
+  app.use('/api/me', meRoutes(db));
 
   // These two stay last: they run when nothing above has answered.
   app.use(notFound);

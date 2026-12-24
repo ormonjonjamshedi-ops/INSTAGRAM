@@ -27,6 +27,13 @@ export const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
     return;
   }
 
+  // The browser sent a body that is not JSON, or one that is too big.
+  const status = (error as { status?: number }).status;
+  if (status === 400 || status === 413) {
+    res.status(status).json({ error: { code: 'VALIDATION_ERROR' } });
+    return;
+  }
+
   // An error we did not expect. Log only its name: the message may contain private data.
   console.error('Unexpected error:', (error as Error).name);
   res.status(500).json({ error: { code: 'INTERNAL_ERROR' } });
