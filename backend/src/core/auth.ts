@@ -3,13 +3,27 @@ import { createHash, randomBytes } from 'node:crypto';
 import type { CookieOptions, Request, RequestHandler, Response } from 'express';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import { AppError } from './errors.js';
+import { mediaUrl } from './media-url.js';
 
 const COOKIE_NAME = 'session';
 const SESSION_LIFE = 7 * 24 * 60 * 60 * 1000; // 7 days
 
 /** What a user may see about himself. Never add passwordHash here. */
-export const meFields = { id: true, fullName: true, username: true, email: true, phone: true } as const;
-export type Me = { id: string; fullName: string; username: string; email: string; phone: string };
+export const meFields = {
+  id: true, fullName: true, username: true, email: true, phone: true,
+  bio: true, birthDate: true, phoneVisible: true, avatarId: true,
+} as const;
+
+type MeRow = {
+  id: string; fullName: string; username: string; email: string; phone: string;
+  bio: string; birthDate: Date | null; phoneVisible: boolean; avatarId: string | null;
+};
+export type Me = ReturnType<typeof toMe>;
+
+/** Turns the row of the database into what the site gets. The birthday looks like 2000-12-31. */
+export function toMe({ avatarId, birthDate, ...rest }: MeRow) {
+  return { ...rest, birthDate: birthDate?.toISOString().slice(0, 10) ?? null, avatarUrl: mediaUrl(avatarId) };
+}
 
 /** Creates a session and gives its token to the browser. */
 export async function startSession(db: PrismaClient, res: Response, userId: string, appOrigin: string): Promise<void> {
@@ -43,7 +57,7 @@ export function requireUser(db: PrismaClient): RequestHandler {
     });
     if (!session) throw new AppError(401, 'UNAUTHENTICATED');
 
-    res.locals.user = session.user satisfies Me;
+    res.locals.user = toMe(session.user) satisfies Me;
     res.locals.tokenHash = session.tokenHash;
     next();
   };

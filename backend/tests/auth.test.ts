@@ -99,6 +99,7 @@ describe('registration', () => {
     expect(res.status).toBe(201);
     expect(res.body).toEqual({ user: {
       id: expect.any(String), fullName: anna.fullName, username: anna.username, email: anna.email, phone: anna.phone,
+      bio: '', birthDate: null, phoneVisible: false, avatarUrl: null,
     } });
     expect((await me(cookieOf(res))).body).toEqual(res.body);
   });
