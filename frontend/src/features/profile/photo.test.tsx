@@ -119,6 +119,15 @@ describe('photo of the profile', () => {
     await waitFor(() => expect(screen.queryByRole<HTMLButtonElement>('button', { name })?.disabled).not.toBe(true));
   });
 
+  it('[003-AC28] the photo buttons wait while the form is being saved', async () => {
+    server.me = { ...anna, avatarUrl: '/api/media/photo' };
+    server.answers['PATCH /me'] = () => new Promise(() => {});
+    openSite('/settings/profile');
+    await userEvent.click(await screen.findByRole('button', { name: 'Сабт кардан' }));
+    expect(screen.getByLabelText<HTMLInputElement>('Интихоби сурат').disabled).toBe(true);
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Нест кардани сурат' }).disabled).toBe(true);
+  });
+
   it('[003-AC16] a photo that is saved after I opened my profile appears there too', async () => {
     fakeCanvas();
     let finish: (response: Response) => void = () => {};
@@ -128,9 +137,11 @@ describe('photo of the profile', () => {
     await waitFor(() => expect(server.sent).toHaveLength(2));
     await userEvent.click(within(screen.getByRole('navigation')).getByRole('link', { name: 'Профил' }));
     await screen.findByRole('heading', { name: 'anna' });
+    await userEvent.click(screen.getByRole('tab', { name: 'Репостҳо' }));
     server.me = { ...anna, avatarUrl: '/api/media/photo' };
     finish(Response.json({ user: server.me }));
     await waitFor(() => expect(screen.getByRole('main').querySelector('img[src="/api/media/photo"]')).not.toBeNull());
+    expect(screen.getByRole('tab', { name: 'Репостҳо' }).getAttribute('aria-selected')).toBe('true'); // the page did not start again
   });
 
   it('[003-AC28] failed removing keeps the photo', async () => {

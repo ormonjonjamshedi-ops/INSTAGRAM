@@ -99,6 +99,18 @@ describe('edit profile', () => {
     await waitFor(() => expect(server.sent[0]?.body).toMatchObject({ phoneVisible: true }));
   });
 
+  it('[003-AC7] a late answer does not take me away from another page', async () => {
+    let finish: (response: Response) => void = () => {};
+    server.answers['PATCH /me'] = () => new Promise((resolve) => { finish = resolve; });
+    await open();
+    await save();
+    await userEvent.click(within(screen.getByRole('navigation')).getByRole('link', { name: 'Reels' }));
+    finish(Response.json({ user: { ...server.me, username: 'late' } }));
+    await within(screen.getByRole('complementary')).findByText('late');
+    await new Promise((done) => setTimeout(done, 50));
+    expect(address()).toBe('/reels');
+  });
+
   it('[003-AC28] no connection: an error, the text stays, nothing looks saved', async () => {
     server.answers['PATCH /me'] = noNetwork;
     await open();

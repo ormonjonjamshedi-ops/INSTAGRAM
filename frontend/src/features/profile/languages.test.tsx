@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { cleanup, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { anna, refuse, startFakeServer } from '../../test/fake-server';
 import { openSite } from '../../test/open-site';
@@ -55,4 +55,14 @@ it.each([
   openSite('/settings/profile');
   await userEvent.click(await screen.findByRole('button', { name: button }));
   for (const text of errors) expect(await screen.findByText(text)).toBeDefined();
+});
+
+it.each([
+  ['ru', 'Выбрать фото', 'Только JPG, PNG или WebP'],
+  ['en', 'Choose a photo', 'Only JPG, PNG or WebP'],
+])('[003-AC27] photo error in %s', async (language, label, text) => {
+  localStorage.setItem('lahza.lang', language);
+  openSite('/settings/profile');
+  fireEvent.change(await screen.findByLabelText(label), { target: { files: [new File(['GIF89a'], 'me.png')] } });
+  expect((await screen.findByRole('alert')).textContent).toBe(text);
 });
