@@ -9,7 +9,10 @@ const config: NextConfig = {
   devIndicators: false, // the round "N" button would cover our menu
   // Next.js does not add its own AGENTS.md to the project.
   agentRules: false,
-  experimental: { agentUpgrade: false },
+  experimental: {
+    agentUpgrade: false,
+    proxyClientMaxBodySize: '16mb', // a video is up to 15 MB, Next.js itself allows only 10
+  },
 
   // The browser asks our own site for /api/..., and Next.js passes the question to the server.
   // So the cookie of the session belongs to one site (docs/adr/0002).
