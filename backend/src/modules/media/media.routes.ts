@@ -7,40 +7,59 @@ import { AppError } from '../../core/errors.js';
 import { hasNoZero } from '../../core/user-rules.js';
 import { mediaUrl } from '../../core/media-url.js';
 import type { PrismaClient } from '../../generated/prisma/client.js';
-import { readFile, savePhoto } from './media.service.js';
+import { findFile, findType, readBytes, saveFile, type FileSize } from './media.service.js';
+import { readRange } from './range.js';
 
-const MAX_PHOTO = 3 * 1024 * 1024; // 3 MB
-const side = z.coerce.number().int().min(1).max(1440);
-const sizeRules = z.strictObject({ width: side, height: side });
+const MB = 1024 * 1024;
+const MAX_SECONDS = 30;
+const side = (max: number) => z.coerce.number().int().min(1).max(max);
+// Phones write 30.04 for a video of 30 seconds, so we compare whole seconds.
+const seconds = z.coerce.number().positive().refine((length) => Math.round(length) <= MAX_SECONDS);
+
+const limits = {
+  IMAGE: { bytes: 3 * MB, rules: z.strictObject({ width: side(1440), height: side(1440) }) },
+  VIDEO: { bytes: 15 * MB, rules: z.strictObject({ width: side(1280), height: side(1280), durationSec: seconds }) },
+};
 
 export function mediaRoutes(db: PrismaClient): Router {
   const router = Router();
   router.use(requireUser(db));
 
-  router.post('/', readBytes, async (req, res) => {
+  router.post('/', receiveFile, async (req, res) => {
     const { id: ownerId } = res.locals.user as Me;
-    const size = check<{ width: number; height: number }>(sizeRules, req.query);
-    if (!Buffer.isBuffer(req.body)) throw new AppError(415, 'FILE_TYPE');
-    const id = await savePhoto(db, ownerId, new Uint8Array(req.body), size);
+    const data = Buffer.isBuffer(req.body) ? new Uint8Array(req.body) : new Uint8Array();
+    const type = findType(data);
+    if (!type) throw new AppError(415, 'FILE_TYPE');
+    const { bytes, rules } = limits[type.kind];
+    if (data.length > bytes) throw new AppError(413, 'FILE_TOO_LARGE');
+
+    const id = await saveFile(db, ownerId, data, type, check<FileSize>(rules, req.query));
     res.status(201).json({ media: { id, url: mediaUrl(id) } });
   });
 
   router.get('/:id', async (req, res) => {
     const { id: viewerId } = res.locals.user as Me;
-    const id = req.params.id;
-    if (!hasNoZero(id)) throw new AppError(404, 'NOT_FOUND');
-    const { mimeType, data } = await readFile(db, viewerId, id);
+    if (!hasNoZero(req.params.id)) throw new AppError(404, 'NOT_FOUND');
+    const { id, mimeType, sizeBytes } = await findFile(db, viewerId, req.params.id);
+
+    const range = readRange(req.headers.range, sizeBytes);
+    if (range === 'WRONG') {
+      res.set('Content-Range', `bytes */${sizeBytes}`);
+      throw new AppError(416, 'WRONG_RANGE');
+    }
+    if (range) res.status(206).set('Content-Range', `bytes ${range.start}-${range.end}/${sizeBytes}`);
+
     // no-cache: the browser keeps the file, but asks every time whether it may still show it.
-    res.set({ 'Cache-Control': 'private, no-cache', 'X-Content-Type-Options': 'nosniff', ETag: `"${id}"` });
-    res.type(mimeType).send(Buffer.from(data));
+    res.set({ 'Cache-Control': 'private, no-cache', 'X-Content-Type-Options': 'nosniff', 'Accept-Ranges': 'bytes', ETag: `"${id}"` });
+    res.type(mimeType).send(await readBytes(db, id, range));
   });
 
   return router;
 }
 
 /** Puts the bytes of the file into req.body. */
-const readBytes: RequestHandler = (req, res, next) => {
-  const read = express.raw({ type: () => true, limit: MAX_PHOTO });
+const receiveFile: RequestHandler = (req, res, next) => {
+  const read = express.raw({ type: () => true, limit: limits.VIDEO.bytes });
   read(req, res, (error?: unknown) => {
     const isTooLarge = (error as { status?: number } | undefined)?.status === 413;
     next(isTooLarge ? new AppError(413, 'FILE_TOO_LARGE') : error);

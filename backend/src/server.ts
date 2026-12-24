@@ -2,6 +2,7 @@
 import { createApp } from './app.js';
 import { loadConfig, loadEnvFile } from './core/config.js';
 import { prisma } from './core/prisma.js';
+import { startCleaner } from './modules/media/media.cleaner.js';
 
 try {
   loadEnvFile();
@@ -21,6 +22,7 @@ try {
     }
 
     console.log(`API listening on port ${config.port}`);
+    startCleaner(prisma());
   });
 } catch (error) {
   console.error((error as Error).message);

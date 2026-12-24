@@ -1,34 +1,58 @@
-// The files of the site live in the database. Now only photos; feature 004 adds videos.
-import type { PrismaClient } from '../../generated/prisma/client.js';
+// The files of the site live in the database: photos and videos.
+import { canViewPost } from '../../core/access.js';
 import { AppError } from '../../core/errors.js';
+import type { MediaKind, PrismaClient } from '../../generated/prisma/client.js';
+import type { Range } from './range.js';
 
-type Size = { width: number; height: number };
+export type FileType = { kind: MediaKind; mimeType: string };
+export type FileSize = { width: number; height: number; durationSec?: number };
 
-export async function savePhoto(db: PrismaClient, ownerId: string, data: Uint8Array<ArrayBuffer>, size: Size): Promise<string> {
-  const mimeType = photoType(data);
-  if (!mimeType) throw new AppError(415, 'FILE_TYPE');
+export async function saveFile(
+  db: PrismaClient, ownerId: string, data: Uint8Array<ArrayBuffer>, type: FileType, size: FileSize,
+): Promise<string> {
   const { id } = await db.media.create({
-    data: { ownerId, kind: 'IMAGE', mimeType, sizeBytes: data.length, ...size, blob: { create: { data } } },
+    data: { ownerId, ...type, ...size, sizeBytes: data.length, blob: { create: { data } } },
     select: { id: true },
   });
   return id;
 }
 
-/** An avatar is for every logged-in person. Any other file is only for its owner (005 adds the files of posts). */
-export async function readFile(db: PrismaClient, viewerId: string, id: string) {
-  const file = await db.media.findFirst({
-    where: { id, OR: [{ ownerId: viewerId }, { avatarOf: { isNot: null } }] },
-    select: { mimeType: true, blob: { select: { data: true } } },
+/**
+ * Finds a file that the viewer may see, without its bytes.
+ * An avatar is for everyone, the file of a post is for those who see the post, any other file is only for its owner.
+ */
+export async function findFile(db: PrismaClient, viewerId: string, id: string) {
+  const file = await db.media.findUnique({
+    where: { id },
+    select: { id: true, ownerId: true, postId: true, mimeType: true, sizeBytes: true, avatarOf: { select: { id: true } } },
   });
-  if (!file?.blob) throw new AppError(404, 'NOT_FOUND');
-  return { mimeType: file.mimeType, data: file.blob.data };
+  const maySee = file && (file.ownerId === viewerId || file.avatarOf || (file.postId && await canViewPost(db, viewerId, file.postId)));
+  if (!maySee) throw new AppError(404, 'NOT_FOUND');
+  return file;
+}
+
+/** Reads the whole file, or only a part of it. The database cuts the part, so a big video does not fill the memory. */
+export async function readBytes(db: PrismaClient, id: string, range: Range | null): Promise<Buffer> {
+  if (!range) {
+    const blob = await db.mediaBlob.findUnique({ where: { mediaId: id } });
+    if (!blob) throw new AppError(404, 'NOT_FOUND');
+    return Buffer.from(blob.data);
+  }
+  const from = range.start + 1; // the database counts from 1
+  const length = range.end - range.start + 1;
+  const [row] = await db.$queryRaw<{ part: Uint8Array }[]>`
+    SELECT substring("data" from ${from}::int for ${length}::int) AS "part" FROM "MediaBlob" WHERE "mediaId" = ${id}`;
+  if (!row) throw new AppError(404, 'NOT_FOUND');
+  return Buffer.from(row.part);
 }
 
 /** Every kind of file starts with its own bytes. The name of the file can lie, the bytes cannot. */
-function photoType(data: Uint8Array): string | null {
+export function findType(data: Uint8Array): FileType | null {
   const start = Buffer.from(data.subarray(0, 12)).toString('latin1');
-  if (start.startsWith('\xff\xd8\xff')) return 'image/jpeg';
-  if (start.startsWith('\x89PNG\r\n\x1a\n')) return 'image/png';
-  if (start.startsWith('RIFF') && start.endsWith('WEBP')) return 'image/webp';
+  if (start.startsWith('\xff\xd8\xff')) return { kind: 'IMAGE', mimeType: 'image/jpeg' };
+  if (start.startsWith('\x89PNG\r\n\x1a\n')) return { kind: 'IMAGE', mimeType: 'image/png' };
+  if (start.startsWith('RIFF') && start.endsWith('WEBP')) return { kind: 'IMAGE', mimeType: 'image/webp' };
+  // MP4: "ftyp" and the name of its family. MOV and HEIC also have "ftyp", but other families.
+  if (/^ftyp(isom|iso\d|mp4\d|avc1|M4V )$/.test(start.slice(4))) return { kind: 'VIDEO', mimeType: 'video/mp4' };
   return null;
 }
