@@ -5,7 +5,6 @@ import { GuestOnly, RequireUser } from '../features/auth/guards';
 import { LoginPage } from '../features/auth/login-page';
 import { RegisterPage } from '../features/auth/register-page';
 import { CreatePage } from '../features/create/create-page';
-import { ExplorePage } from '../features/explore/explore-page';
 import { MessagesPage } from '../features/messages/messages-page';
 import { NotificationsPage } from '../features/notifications/notifications-page';
 import { ProfilePage } from '../features/profile/profile-page';
@@ -25,11 +24,10 @@ export const routes: RouteObject[] = [
     children: [
       { index: true, element: <HomePage /> },
       { path: 'search', element: <SearchPage /> },
-      { path: 'explore', element: <ExplorePage /> },
       { path: 'reels', element: <ReelsPage /> },
       { path: 'messages', element: <MessagesPage /> },
       { path: 'notifications', element: <NotificationsPage /> },
-      { path: 'requests', element: <RequestsPage /> },
+      { path: 'notifications/requests', element: <RequestsPage /> },
       { path: 'create', element: <CreatePage /> },
       { path: 'profile', element: <ProfilePage /> },
       { path: 'settings/account', element: <AccountPage /> },

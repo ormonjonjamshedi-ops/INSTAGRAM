@@ -41,7 +41,7 @@ function MenuLink({ item }: { item: MenuItem }) {
   const name = t(`menu.${item.key}`);
 
   return (
-    <NavLink to={item.to ?? '/'} end aria-label={name} title={name} className={itemStyle}>
+    <NavLink to={item.to ?? '/'} end={item.key === 'home'} aria-label={name} title={name} className={itemStyle}>
       {/* The page that is open now has a filled icon and bold text. */}
       {({ isActive }) => (
         <>

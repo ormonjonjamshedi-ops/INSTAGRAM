@@ -53,15 +53,6 @@ export function SearchIcon({ filled, ...props }: IconProps) {
   );
 }
 
-export function ExploreIcon(props: IconProps) {
-  return (
-    <Frame {...props}>
-      <circle cx="12" cy="12" r="9.2" />
-      <path d="m16.2 7.8-2.7 5.7-5.7 2.7 2.7-5.7z" className={props.filled ? 'fill-bg stroke-bg' : ''} />
-    </Frame>
-  );
-}
-
 export function HeartIcon(props: IconProps) {
   return (
     <Frame {...props}>

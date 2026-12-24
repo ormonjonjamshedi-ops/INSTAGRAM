@@ -1,6 +1,6 @@
 // All items of the menu, in the order of the computer. Every item has its own page (see router.tsx).
 import type { ComponentType } from 'react';
-import { CreateIcon, ExploreIcon, HeartIcon, HomeIcon, MessagesIcon, ReelsIcon, RequestsIcon, SearchIcon, type IconProps } from '../shared/ui/icons';
+import { CreateIcon, HeartIcon, HomeIcon, MessagesIcon, ReelsIcon, SearchIcon, type IconProps } from '../shared/ui/icons';
 import { ProfileIcon } from './profile-icon';
 
 export type MenuKey =
@@ -8,9 +8,7 @@ export type MenuKey =
   | 'reels'
   | 'messages'
   | 'search'
-  | 'explore'
   | 'notifications'
-  | 'requests'
   | 'create'
   | 'profile'
   | 'more';
@@ -26,9 +24,7 @@ export const menuItems: MenuItem[] = [
   { key: 'reels', to: '/reels', icon: ReelsIcon },
   { key: 'messages', to: '/messages', icon: MessagesIcon },
   { key: 'search', to: '/search', icon: SearchIcon },
-  { key: 'explore', to: '/explore', icon: ExploreIcon },
   { key: 'notifications', to: '/notifications', icon: HeartIcon },
-  { key: 'requests', to: '/requests', icon: RequestsIcon },
   { key: 'create', to: '/create', icon: CreateIcon },
   { key: 'profile', to: '/profile', icon: ProfileIcon },
   { key: 'more' },

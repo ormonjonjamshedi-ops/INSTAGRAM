@@ -1,13 +1,26 @@
-// Feature 016 will show the list here.
-import { Heart } from 'lucide-react';
+// What happened: likes, comments, new followers. Feature 016 will show the list.
+// The follow requests are a line on top. Feature 006 will show their number.
+import { ChevronRight, Heart } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import { EmptyState } from '../../shared/ui/empty-state';
+import { RequestsIcon } from '../../shared/ui/icons';
 
 export function NotificationsPage() {
   const { t } = useTranslation(['pages', 'shell']);
   return (
     <>
-      <h1 className="text-2xl font-bold">{t('shell:menu.notifications')}</h1>
+      <h1 className="mb-4 text-2xl font-bold">{t('shell:menu.notifications')}</h1>
+      <Link to="/notifications/requests" className="flex items-center gap-4 rounded-lg p-3 hover:bg-surface">
+        <span className="rounded-full border border-border p-2.5">
+          <RequestsIcon className="size-6" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <b className="block font-semibold">{t('shell:menu.requests')}</b>
+          <span className="text-sm text-muted">{t('requests.empty')}</span>
+        </span>
+        <ChevronRight aria-hidden className="size-5 text-muted" />
+      </Link>
       <EmptyState icon={Heart} heading="h2" title={t('notifications.empty')} />
     </>
   );
