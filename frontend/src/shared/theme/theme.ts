@@ -1,21 +1,27 @@
+// Light and dark theme. The colours themselves are in styles/theme.css.
 import { readPreference, writePreference } from '../lib/preferences';
 
 export const themes = ['light', 'dark'] as const;
-export type Theme = (typeof themes)[number];
-const KEY = 'lahza.theme';
+export type Theme = (typeof themes)[number]; // 'light' | 'dark'
 
-const apply = (theme: Theme) => {
-  document.documentElement.dataset.theme = theme;
-};
+const STORAGE_KEY = 'lahza.theme';
 
-export const getTheme = (): Theme => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
-
-/** Light unless the visitor chose dark: the computer's setting is deliberately ignored (AC18). */
+/** Runs once when the site opens. The first visit is always light. */
 export function initTheme(): void {
-  apply(readPreference(KEY, themes, 'light'));
+  showTheme(readPreference(STORAGE_KEY, themes, 'light'));
 }
 
+export function getTheme(): Theme {
+  return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+}
+
+/** Changes the theme and remembers it. */
 export function setTheme(theme: Theme): void {
-  apply(theme);
-  writePreference(KEY, theme);
+  showTheme(theme);
+  writePreference(STORAGE_KEY, theme);
+}
+
+// Writes <html data-theme="dark">, and theme.css changes the colours.
+function showTheme(theme: Theme): void {
+  document.documentElement.dataset.theme = theme;
 }

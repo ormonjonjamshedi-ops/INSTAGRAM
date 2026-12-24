@@ -1,3 +1,4 @@
+// Which page opens at which address. Layout (the menu) stays around every page.
 import type { RouteObject } from 'react-router';
 import { HomePage } from './home-page';
 import { Layout } from './layout';
@@ -9,7 +10,8 @@ export const routes: RouteObject[] = [
     element: <Layout />,
     children: [
       { index: true, element: <HomePage /> },
-      { path: '*', element: <NotFoundPage /> },
+      // A new page goes here. Example: { path: 'search', element: <SearchPage /> },
+      { path: '*', element: <NotFoundPage /> }, // any other address
     ],
   },
 ];

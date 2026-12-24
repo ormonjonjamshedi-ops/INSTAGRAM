@@ -1,17 +1,21 @@
-/** The visitor's choice, kept in this browser. Storage may be blocked: the choice then lasts until the page closes. */
+// Remembers the visitor's choice (language, theme) in this browser.
+// Some browsers block this storage. Then the choice lasts until the page is closed.
+
+/** Reads a saved choice. If it is missing or wrong, returns the fallback. */
 export function readPreference<T extends string>(key: string, allowed: readonly T[], fallback: T): T {
   try {
-    const value = localStorage.getItem(key);
-    return allowed.find((a) => a === value) ?? fallback;
+    const saved = localStorage.getItem(key);
+    return allowed.find((value) => value === saved) ?? fallback;
   } catch {
     return fallback;
   }
 }
 
+/** Saves a choice. */
 export function writePreference(key: string, value: string): void {
   try {
     localStorage.setItem(key, value);
   } catch {
-    // Blocked or full storage: the choice stays in memory only.
+    // The storage is blocked: nothing to do.
   }
 }

@@ -1,18 +1,34 @@
+// The message above the page while the server is waking up or does not answer.
+import { LoaderCircle, WifiOff } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useServerStatus } from './use-server-status';
+
+const boxStyle = 'mx-auto mb-4 flex max-w-[470px] items-center gap-3 rounded-xl bg-surface px-4 py-3 text-sm';
 
 export function ServerStatusBanner() {
   const { t } = useTranslation('shell');
   const { state, retry } = useServerStatus();
-  if (state !== 'waking' && state !== 'failed') return null;
-  return (
-    <div role="status" className="mb-4 flex items-center justify-between gap-3 rounded-lg border border-border bg-surface p-3">
-      <span>{t(state === 'waking' ? 'server.waking' : 'server.failed')}</span>
-      {state === 'failed' && (
-        <button type="button" className="cursor-pointer font-semibold text-accent" onClick={retry}>
+
+  if (state === 'waking') {
+    return (
+      <div role="status" className={boxStyle}>
+        <LoaderCircle aria-hidden className="size-5 animate-spin text-muted" />
+        <span>{t('server.waking')}</span>
+      </div>
+    );
+  }
+
+  if (state === 'failed') {
+    return (
+      <div role="status" className={boxStyle}>
+        <WifiOff aria-hidden className="size-5 text-muted" />
+        <span>{t('server.failed')}</span>
+        <button type="button" className="ml-auto cursor-pointer font-semibold text-accent hover:opacity-70" onClick={retry}>
           {t('server.retry')}
         </button>
-      )}
-    </div>
-  );
+      </div>
+    );
+  }
+
+  return null; // everything is fine: show nothing
 }

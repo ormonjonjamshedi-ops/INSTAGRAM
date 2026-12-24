@@ -22,13 +22,34 @@
 
 `npm run typecheck`, `npm run lint`, `npm run test`, `npm run build`.
 
+## Код аз куҷо хонда мешавад
+
+Бо ҳамин тартиб хонед. Дар аввали ҳар файл навишта шудааст, ки он чӣ кор мекунад.
+
+**Сервер** (`backend/src/`), роҳи як дархост:
+
+1. `server.ts` — барнома аз ҳамин ҷо сар мешавад.
+2. `app.ts` — кадом суроғаро кадом код ҷавоб медиҳад.
+3. `modules/health/health.routes.ts` — мисоли як суроға: `/api/health`.
+4. `core/` — қисмҳои умумӣ: танзимҳо, база, хатоҳо.
+
+**Сайт** (`frontend/src/`), роҳи як саҳифа:
+
+1. `main.tsx` → `app/app.tsx` — сайт аз ҳамин ҷо сар мешавад.
+2. `app/router.tsx` — кадом суроға кадом саҳифаро мекушояд.
+3. `app/layout.tsx` — чорчӯба: меню, саҳифа, тавсияҳо.
+4. `app/side-menu.tsx` ва `app/menu.ts` — меню ва рӯйхати бандҳои он.
+5. `app/home-page.tsx` — мисоли як саҳифаи сода.
+6. `styles/theme.css` — ҳамаи рангҳо.
+
 ## Илова кардани функсия
 
 - **Сервер:** папкаи `backend/src/modules/<ном>/` бо `<ном>.routes.ts`, `.schema.ts`, `.service.ts`; пайваст дар `backend/src/app.ts` пеш аз `notFound`. Хато: `throw new AppError(status, "CODE")`. База: `prisma()` аз `core/prisma.ts`.
 - **Матн:** `frontend/src/locales/{tg,ru,en}/<ном>.json`. Файл худкор бор мешавад. Матн дар компонент хатои lint аст.
 - **Саҳифа:** `frontend/src/app/router.tsx`.
 - **Банди меню:** дар `frontend/src/app/menu.ts` танҳо `enabled: true` ва `to`-и банди худатонро гузоред.
-- **Ранг:** танҳо `bg`, `surface`, `border`, `text`, `muted`, `accent`.
+- **Саҳифаи холӣ:** `EmptyState` аз `frontend/src/shared/ui/empty-state.tsx`.
+- **Ранг:** танҳо `bg`, `surface`, `border`, `text`, `muted`, `accent`, `on-accent` (матн дар рӯи кабуд).
 
 ## Нашр
 

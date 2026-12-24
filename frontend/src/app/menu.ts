@@ -1,13 +1,38 @@
+// All items of the menu, in their final order.
+// When your feature is ready, change only your own item: set `to` and `enabled: true`.
 import {
-  Clapperboard, Compass, Heart, House, Menu, MessageCircle, Search, SquarePlus, User, UserPlus, type LucideIcon,
+  Clapperboard,
+  Compass,
+  Heart,
+  House,
+  Menu,
+  MessageCircle,
+  Search,
+  SquarePlus,
+  User,
+  UserPlus,
+  type LucideIcon,
 } from 'lucide-react';
 
 export type MenuKey =
-  | 'home' | 'search' | 'explore' | 'reels' | 'messages' | 'notifications' | 'requests' | 'create' | 'profile' | 'more';
+  | 'home'
+  | 'search'
+  | 'explore'
+  | 'reels'
+  | 'messages'
+  | 'notifications'
+  | 'requests'
+  | 'create'
+  | 'profile'
+  | 'more';
 
-export type MenuItem = { key: MenuKey; to?: string; icon: LucideIcon; enabled: boolean };
+export type MenuItem = {
+  key: MenuKey; // the name of the text in locales/*/shell.json
+  to?: string; // the address of the page
+  icon: LucideIcon;
+  enabled: boolean; // false = hidden
+};
 
-/** Final order. A feature that becomes ready only sets `enabled: true` and `to` on its own item. */
 export const menuItems: MenuItem[] = [
   { key: 'home', to: '/', icon: House, enabled: true },
   { key: 'search', icon: Search, enabled: false },

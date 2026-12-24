@@ -1,48 +1,76 @@
-import { Menu } from 'lucide-react';
-import { useState } from 'react';
+// The "More" button. It opens a small window with the language and the theme.
+import { Check, Menu, Moon, Sun } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { languages } from '../shared/i18n';
 import { getTheme, setTheme, themes, type Theme } from '../shared/theme/theme';
-import { itemStyle } from './item-style';
+import { iconStyle, itemStyle } from './item-style';
 
-const choice = 'cursor-pointer rounded-md border border-border px-3 py-1 aria-pressed:border-accent aria-pressed:text-accent';
+const themeIcons = { light: Sun, dark: Moon };
 
 export function MoreMenu() {
   const { t, i18n } = useTranslation('shell');
-  const [open, setOpen] = useState(false);
-  const [theme, setChosen] = useState<Theme>(getTheme);
-  const chooseTheme = (next: Theme) => {
-    setTheme(next);
-    setChosen(next);
-  };
+  const [isOpen, setIsOpen] = useState(false);
+  const [currentTheme, setCurrentTheme] = useState(getTheme);
+
+  function chooseTheme(theme: Theme) {
+    setTheme(theme); // changes the page
+    setCurrentTheme(theme); // moves the check mark
+  }
+
+  function closeOnEscape(key: string) {
+    if (key === 'Escape') setIsOpen(false);
+  }
 
   return (
-    <div className="relative" onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}>
-      <button type="button" className={itemStyle} aria-expanded={open} aria-label={t('menu.more')} onClick={() => setOpen(!open)}>
-        <Menu aria-hidden />
-        <span className="hidden xl:inline">{t('menu.more')}</span>
+    <div className="relative" onKeyDown={(event) => closeOnEscape(event.key)}>
+      <button type="button" className={itemStyle} title={t('menu.more')} aria-label={t('menu.more')} aria-expanded={isOpen}
+        onClick={() => setIsOpen(!isOpen)}>
+        <Menu aria-hidden className={iconStyle} strokeWidth={isOpen ? 2.75 : 2} />
+        <span className={`hidden xl:inline ${isOpen ? 'font-bold' : ''}`}>{t('menu.more')}</span>
       </button>
-      {open && (
-        <div className="absolute right-0 bottom-full z-10 mb-2 w-56 rounded-xl border border-border bg-bg p-3 md:right-auto md:left-0">
-          <p className="mb-2 text-sm text-muted">{t('language.title')}</p>
-          <div className="mb-3 flex flex-wrap gap-2">
+
+      {isOpen && (
+        <>
+          {/* An invisible layer over the whole page: a click on it closes the window. */}
+          <div data-testid="more-backdrop" className="fixed inset-0" onClick={() => setIsOpen(false)} />
+
+          <div className="absolute right-0 bottom-full mb-2 w-64 rounded-2xl border border-border bg-bg p-2 shadow-xl md:right-auto md:left-0">
+            <p className="px-3 py-2 text-xs font-semibold text-muted">{t('language.title')}</p>
             {languages.map((language) => (
-              <button key={language} type="button" className={choice} aria-pressed={i18n.language === language}
-                onClick={() => void i18n.changeLanguage(language)}>
+              <Choice key={language} isChosen={language === i18n.language} onClick={() => void i18n.changeLanguage(language)}>
                 {t(`language.${language}`)}
-              </button>
+              </Choice>
             ))}
+
+            <hr className="my-2 border-border" />
+
+            <p className="px-3 py-2 text-xs font-semibold text-muted">{t('theme.title')}</p>
+            {themes.map((theme) => {
+              const Icon = themeIcons[theme];
+              return (
+                <Choice key={theme} isChosen={theme === currentTheme} onClick={() => chooseTheme(theme)}>
+                  <Icon aria-hidden className="size-4.5" />
+                  {t(`theme.${theme}`)}
+                </Choice>
+              );
+            })}
           </div>
-          <p className="mb-2 text-sm text-muted">{t('theme.title')}</p>
-          <div className="flex gap-2">
-            {themes.map((option) => (
-              <button key={option} type="button" className={choice} aria-pressed={theme === option} onClick={() => chooseTheme(option)}>
-                {t(`theme.${option}`)}
-              </button>
-            ))}
-          </div>
-        </div>
+        </>
       )}
     </div>
+  );
+}
+
+type ChoiceProps = { isChosen: boolean; onClick: () => void; children: ReactNode };
+
+/** One line of the window. The chosen one has a blue check mark. */
+function Choice({ isChosen, onClick, children }: ChoiceProps) {
+  return (
+    <button type="button" aria-pressed={isChosen} onClick={onClick}
+      className={`flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition-colors hover:bg-surface ${isChosen ? 'font-semibold' : ''}`}>
+      {children}
+      {isChosen && <Check aria-hidden className="ml-auto size-4.5 text-accent" />}
+    </button>
   );
 }
