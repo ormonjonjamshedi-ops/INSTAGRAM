@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 change: "003"
 spec: changes/003-profile/spec.md
 created: 2026-12-24
