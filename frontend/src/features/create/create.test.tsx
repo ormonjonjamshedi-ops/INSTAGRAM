@@ -76,6 +76,25 @@ describe('choosing', () => {
     expect(main().queryByText(/Танҳо 10 файл/)).toBeNull();
   });
 
+  it('[004-AC2] a file refused later gives its place to the next one', async () => {
+    video.seconds = 31;
+    await open();
+    choose(videoFile('long.mp4'), ...Array.from({ length: 10 }, (_, i) => named(`a${i}.png`)));
+    await waitFor(() => expect(main().getAllByText('Тайёр')).toHaveLength(10));
+    expect(tiles()).toEqual(Array.from({ length: 10 }, (_, i) => `a${i}.png`));
+    expect(main().getByText('long.mp4: Видео аз 30 сония дароз аст')).toBeDefined();
+    expect(main().queryByText(/Танҳо 10 файл/)).toBeNull(); // nothing is lost
+  });
+
+  it('[004-AC2] the message stays while some files are still not taken', async () => {
+    video.seconds = 31;
+    await open();
+    choose(videoFile('long.mp4'), ...Array.from({ length: 12 }, (_, i) => named(`a${i}.png`)));
+    await waitFor(() => expect(main().getAllByText('Тайёр')).toHaveLength(10));
+    expect(tiles()).toHaveLength(10);
+    expect(main().getByText(/Танҳо 10 файл/)).toBeDefined();
+  });
+
   it('[004-AC4] a removed file stops', async () => {
     video.waits = true;
     await open();
@@ -164,6 +183,15 @@ describe('problems', () => {
     expect(tiles()).toEqual([]);
     expect(sent()).toEqual([]);
   });
+});
+
+it('[004-AC8] a video that cannot be made small is refused, the original is not sent', async () => {
+  video.fails = true;
+  await open();
+  choose(videoFile('trip.mp4'));
+  expect(await main().findByText('trip.mp4: Ин видеоро омода карда нашуд. Видеои дигарро интихоб кунед')).toBeDefined();
+  expect(tiles()).toEqual([]);
+  expect(sent()).toEqual([]);
 });
 
 describe('screen', () => {

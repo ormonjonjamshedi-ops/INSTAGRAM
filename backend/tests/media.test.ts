@@ -135,7 +135,7 @@ describe('video', () => {
 
   it('[004-AC12] the length and the size must be there and be small enough', async () => {
     const size = 'width=1280&height=720';
-    for (const query of [size, `${size}&durationSec=0`, `${size}&durationSec=31`, `${size}&durationSec=abc`, 'width=1281&height=720&durationSec=5', 'durationSec=5']) {
+    for (const query of [size, `${size}&durationSec=0`, `${size}&durationSec=31`, `${size}&durationSec=abc`, 'width=1281&height=720&durationSec=5', 'width=720&height=1281&durationSec=5', 'durationSec=5']) {
       await uploadVideo(anna, mp4(), query).expect(400);
     }
     expect(await db.media.count()).toBe(0);
@@ -217,15 +217,28 @@ describe('cleaner', () => {
     expect(await db.mediaBlob.count()).toBe(3);
   });
 
+  it('[004-AC15] a file that becomes an avatar right now is not removed', async () => {
+    const id = (await upload(anna, png())).body.media.id;
+    await db.media.update({ where: { id }, data: { createdAt: new Date(Date.now() - 25 * HOUR) } });
+    let cleaning: Promise<number> | undefined;
+    await db.$transaction(async (tx) => {
+      await tx.user.update({ where: { id: anna.id }, data: { avatarId: id } });
+      cleaning = removeForgottenFiles(db); // the cleaner starts before the avatar is saved
+      await new Promise((done) => setTimeout(done, 300));
+    });
+    await cleaning;
+    expect((await db.user.findUniqueOrThrow({ where: { id: anna.id } })).avatarId).toBe(id);
+  });
+
   it('[004-AC15] it works at the start and then every hour, an error does not stop it', async () => {
     vi.useFakeTimers();
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
     try {
-      const deleteMany = vi.fn().mockRejectedValueOnce(new Error('no database')).mockResolvedValue({ count: 0 });
-      startCleaner({ media: { deleteMany } } as never);
-      expect(deleteMany).toHaveBeenCalledTimes(1);
+      const clean = vi.fn().mockRejectedValueOnce(new Error('no database')).mockResolvedValue(0);
+      startCleaner({ $transaction: clean } as never);
+      expect(clean).toHaveBeenCalledTimes(1);
       await vi.advanceTimersByTimeAsync(2 * HOUR);
-      expect(deleteMany).toHaveBeenCalledTimes(3);
+      expect(clean).toHaveBeenCalledTimes(3);
       expect(log).toHaveBeenCalledTimes(1);
     } finally {
       vi.useRealTimers();
