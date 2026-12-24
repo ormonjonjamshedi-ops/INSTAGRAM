@@ -78,6 +78,25 @@ export async function addComment(db: PrismaClient, myId: string, postId: string,
   return comment;
 }
 
+/** The writer deletes his comment, the owner of the post any comment. The database removes the replies and likes itself. */
+export async function deleteComment(db: PrismaClient, myId: string, id: string): Promise<void> {
+  const { authorId, post, postId } = await findComment(db, id);
+  if (![authorId, post.authorId].includes(myId)) throw await refusal(db, myId, postId);
+  await db.comment.deleteMany({ where: { id } });
+}
+
+export async function likeComment(db: PrismaClient, myId: string, commentId: string): Promise<void> {
+  const { postId } = await findComment(db, commentId);
+  await checkCanReact(db, myId, postId);
+  // skipDuplicates: two presses at the same moment make one like.
+  await orNotFound(db.commentLike.createMany({ data: { userId: myId, commentId }, skipDuplicates: true }));
+}
+
+/** It does not check rights: I may always take back my own like. */
+export async function unlikeComment(db: PrismaClient, myId: string, commentId: string): Promise<void> {
+  await db.commentLike.deleteMany({ where: { userId: myId, commentId } });
+}
+
 /** There is only one level: a reply to a reply belongs to the same comment as the reply itself. */
 async function findMainComment(db: PrismaClient, postId: string, id: string): Promise<string> {
   const answered = await db.comment.findFirst({ where: { id, postId }, select: { id: true, parentId: true } });

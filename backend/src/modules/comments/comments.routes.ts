@@ -7,7 +7,7 @@ import { readPage } from '../../core/page.js';
 import { hasNoZero } from '../../core/user-rules.js';
 import type { PrismaClient } from '../../generated/prisma/client.js';
 import { commentRules, readLikedPage } from './comments.schema.js';
-import { addComment, listComments, listReplies } from './comments.service.js';
+import { addComment, deleteComment, likeComment, listComments, listReplies, unlikeComment } from './comments.service.js';
 
 export function postCommentRoutes(db: PrismaClient): Router {
   const router = Router();
@@ -34,6 +34,25 @@ export function commentRoutes(db: PrismaClient): Router {
     const { id: myId } = res.locals.user as Me;
     const list = await listReplies(db, myId, readId(req.params.id), readPage(req.query));
     res.set('Cache-Control', 'no-store').json(list);
+  });
+
+  router.delete('/:id', requireUser(db), async (req, res) => {
+    const { id: myId } = res.locals.user as Me;
+    await deleteComment(db, myId, readId(req.params.id));
+    res.status(204).end();
+  });
+
+  router.put('/:id/like', requireUser(db), async (req, res) => {
+    const { id: myId } = res.locals.user as Me;
+    await likeComment(db, myId, readId(req.params.id));
+    res.status(204).end();
+  });
+
+  router.delete('/:id/like', requireUser(db), async (req, res) => {
+    const { id: myId } = res.locals.user as Me;
+    const id = String(req.params.id);
+    if (hasNoZero(id)) await unlikeComment(db, myId, id);
+    res.status(204).end();
   });
 
   return router;
