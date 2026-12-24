@@ -1,8 +1,8 @@
 // Правила подписок: кто на кого подписан и чей запрос ещё ждёт ответа.
 import { canViewContent } from '../../core/access.js';
 import { AppError } from '../../core/errors.js';
+import { makeCursor, type Page } from '../../core/page.js';
 import type { PrismaClient } from '../../generated/prisma/client.js';
-import { makeCursor, type Page } from './follows.schema.js';
 
 /** Что показывает кнопка: подписаться, запрос отправлен, вы подписаны. */
 export type FollowState = 'none' | 'requested' | 'following';

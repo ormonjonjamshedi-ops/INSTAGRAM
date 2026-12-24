@@ -9,7 +9,7 @@ import { healthRoutes } from './modules/health/health.routes.js';
 import { mediaRoutes } from './modules/media/media.routes.js';
 import { postRoutes, userPostRoutes } from './modules/posts/posts.routes.js';
 import { meRoutes } from './modules/users/me.routes.js';
-import { saveRoutes } from './modules/saves/saves.routes.js';
+import { mySavedRoutes, saveRoutes } from './modules/saves/saves.routes.js';
 import { usersRoutes } from './modules/users/users.routes.js';
 
 export function createApp(db = prisma(), appOrigin = 'http://localhost:5173'): Express {
@@ -25,6 +25,7 @@ export function createApp(db = prisma(), appOrigin = 'http://localhost:5173'): E
   app.use('/api/me/follow-requests', followRequestRoutes(db));
   app.use('/api/me/followers', myFollowerRoutes(db));
   app.use('/api/me/privacy', privacyRoutes(db));
+  app.use('/api/me/saved', mySavedRoutes(db));
   app.use('/api/users', followRoutes(db)); // стоит раньше usersRoutes: suggestions здесь не имя человека
   app.use('/api/users', usersRoutes(db));
   app.use('/api/media', mediaRoutes(db));

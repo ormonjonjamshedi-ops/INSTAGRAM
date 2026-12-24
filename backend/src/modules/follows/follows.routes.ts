@@ -2,9 +2,10 @@
 import { Router } from 'express';
 import { requireUser, type Me } from '../../core/auth.js';
 import { AppError } from '../../core/errors.js';
+import { readPage } from '../../core/page.js';
 import { hasNoZero } from '../../core/user-rules.js';
 import type { PrismaClient } from '../../generated/prisma/client.js';
-import { readPage, readPrivacy } from './follows.schema.js';
+import { readPrivacy } from './follows.schema.js';
 import {
   acceptRequest,
   follow,
