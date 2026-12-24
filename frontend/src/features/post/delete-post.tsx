@@ -19,20 +19,20 @@ export function DeletePost({ post }: { post: PostView }) {
   }
 
   return (
-    <section className="mt-6 border-t border-border pt-4 text-sm">
+    <>
       {!isOpen && (
         <button type="button" onClick={() => setIsOpen(true)} className="cursor-pointer font-semibold hover:opacity-70">{t('deleting.open')}</button>
       )}
       {isOpen && (
-        <>
+        <div>
           <p className="mb-4">{t('deleting.question')}</p>
           {isError && <p role="alert" className="mb-4 font-semibold">{t('deleting.failed')}</p>}
           <div className="flex flex-wrap gap-3">
             <button type="button" disabled={isPending} onClick={() => mutate()} className={mainButton}>{t('deleting.yes')}</button>
             <button type="button" disabled={isPending} onClick={close} className={quietButton}>{t('deleting.cancel')}</button>
           </div>
-        </>
+        </div>
       )}
-    </section>
+    </>
   );
 }

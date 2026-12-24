@@ -1,5 +1,5 @@
 // Posts: all requests to the server and the look of a post on the site.
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { api, ApiError } from '../../shared/api/client';
 
 export type PostFile = { id: string; kind: 'IMAGE' | 'VIDEO'; url: string; width: number; height: number };
@@ -24,11 +24,24 @@ export const postDate = (date: string) => new Date(date).toLocaleString('ru-RU',
 
 export const isStatus = (error: Error | null, status: number) => error instanceof ApiError && error.status === status;
 
+const askPost = async (id: string) => (await api<{ post: PostView }>(`/posts/${encodeURIComponent(id)}`)).post;
+
 export function usePost(id: string) {
   return useQuery({
     queryKey: ['post', id],
-    queryFn: async () => (await api<{ post: PostView }>(`/posts/${encodeURIComponent(id)}`)).post,
+    queryFn: () => askPost(id),
     retry: false, // the page has its own "again" button
+  });
+}
+
+/** The post for the edit form. We ask once, when the form opens: a later answer must not disturb the person who writes. */
+export function usePostToEdit(id: string) {
+  return useQuery({
+    queryKey: ['post', id, 'edit'],
+    queryFn: () => askPost(id),
+    retry: false,
+    staleTime: Infinity, // do not ask again while the form is open
+    gcTime: 0, // forget it when the form closes: the next time we need the newest post
   });
 }
 
@@ -46,6 +59,39 @@ export function usePostList(queryKey: string[], path: string) {
     getNextPageParam: (page) => page.nextCursor,
     retry: false,
   });
+}
+
+export type PostDraft = { caption: string; mediaIds: string[] };
+
+/** `onCreated` opens the page of the new post. */
+export function useCreatePost(onCreated: (post: PostView) => void) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: PostDraft) => (await api<{ post: PostView }>('/posts', { method: 'POST', body })).post,
+    onSuccess: (post) => {
+      showPost(client, post);
+      onCreated(post);
+    },
+  });
+}
+
+/** `onSaved` goes back to the page of the post. Saving the same thing twice is safe. */
+export function useSavePost(id: string, onSaved: () => void) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: PostDraft) => (await api<{ post: PostView }>(`/posts/${id}`, { method: 'PATCH', body })).post,
+    onSuccess: (post) => {
+      showPost(client, post);
+      onSaved();
+    },
+  });
+}
+
+/** The answer of the server is the newest look of the post. Lists that contain it are asked again. */
+function showPost(client: QueryClient, post: PostView) {
+  client.setQueryData(['post', post.id], post);
+  void client.invalidateQueries({ queryKey: ['user'] });
+  void client.invalidateQueries({ queryKey: ['feed'] });
 }
 
 /** `onDeleted` opens another page: this post does not exist any more. */

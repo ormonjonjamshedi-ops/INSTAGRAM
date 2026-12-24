@@ -1,11 +1,20 @@
 // One chosen file: the picture, what is happening with it, and the buttons.
-import { CircleAlert, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, CircleAlert, X } from 'lucide-react';
+import type { MouseEvent } from 'react';
+import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import type { UploadItem } from '../media/use-upload-list';
 
-type FileTileProps = { item: UploadItem; onRemove: () => void; onRetry: () => void };
+type FileTileProps = {
+  item: UploadItem;
+  isFirst: boolean;
+  isLast: boolean;
+  onMove: (step: 1 | -1) => void;
+  onRemove: () => void;
+  onRetry: () => void;
+};
 
-export function FileTile({ item, onRemove, onRetry }: FileTileProps) {
+export function FileTile({ item, isFirst, isLast, onMove, onRemove, onRetry }: FileTileProps) {
   const { t } = useTranslation('media');
   const { name, state } = item;
   return (
@@ -17,7 +26,11 @@ export function FileTile({ item, onRemove, onRetry }: FileTileProps) {
           <X aria-hidden className="size-4" />
         </button>
       </div>
-      <p className="truncate text-sm" title={name}>{name}</p>
+      <div className="flex items-center gap-1">
+        <p className="min-w-0 flex-1 truncate text-sm" title={name}>{name}</p>
+        <MoveButton icon={ChevronLeft} label={t('post:form.earlier', { name })} isOff={isFirst} onPress={() => onMove(-1)} />
+        <MoveButton icon={ChevronRight} label={t('post:form.later', { name })} isOff={isLast} onPress={() => onMove(1)} />
+      </div>
       <p role="status" className="flex items-start gap-1 text-xs text-muted">
         {state === 'failed' && <CircleAlert aria-hidden className="size-4 shrink-0" />}
         <StateText item={item} />
@@ -29,6 +42,22 @@ export function FileTile({ item, onRemove, onRetry }: FileTileProps) {
         </button>
       )}
     </li>
+  );
+}
+
+type MoveButtonProps = { icon: typeof ChevronLeft; label: string; isOff: boolean; onPress: () => void };
+
+function MoveButton({ icon: Icon, label, isOff, onPress }: MoveButtonProps) {
+  function press({ currentTarget }: MouseEvent<HTMLButtonElement>) {
+    flushSync(onPress); // move the tile now, not a moment later
+    currentTarget.focus(); // the browser forgets the focus of a moved button, but the next press needs it
+  }
+  // aria-disabled and not disabled: a disabled button would lose the focus at the end of the list.
+  return (
+    <button type="button" aria-label={label} title={label} aria-disabled={isOff} onClick={press}
+      className="cursor-pointer rounded-full border border-border p-1 hover:bg-surface aria-disabled:cursor-default aria-disabled:opacity-30">
+      <Icon aria-hidden className="size-4" />
+    </button>
   );
 }
 
