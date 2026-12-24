@@ -36,3 +36,7 @@ it.each(['PORT=', ''])('[001-AC24] without PORT the server is on 3000: "%s"', (e
 it('[025-AC6] on Vercel the server is on Render', () => {
   expect(serverAddress({ VERCEL: '1' }, '')).toMatch(/^https:\/\/.+\.onrender\.com$/);
 });
+
+it('[004-AC12] Next.js lets a video of 15 MB through, not only 10 MB', () => {
+  expect(config.experimental?.proxyClientMaxBodySize).toBe('16mb');
+});

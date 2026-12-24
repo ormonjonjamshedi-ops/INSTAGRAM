@@ -36,7 +36,7 @@ function Picture({ item: { name, kind, previewUrl, media } }: { item: UploadItem
   const { t } = useTranslation('media');
   if (kind === 'photo') return <img src={previewUrl} alt="" className="size-full object-cover" />;
   if (!media) return <video src={previewUrl} aria-hidden muted playsInline preload="metadata" className="size-full object-cover opacity-50" />;
-  return <video src={media.url} aria-label={t('video', { name })} controls playsInline preload="metadata" className="size-full bg-black object-contain" />;
+  return <video src={media.url} aria-label={t('video', { name })} controls playsInline preload="metadata" className="size-full object-contain" />;
 }
 
 function StateText({ item: { kind, state, progress, error } }: { item: UploadItem }) {
