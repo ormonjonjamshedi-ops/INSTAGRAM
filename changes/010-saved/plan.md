@@ -71,7 +71,7 @@ GET    /api/me/saved?cursor&limit     200 { items: PostView[], nextCursor }   40
 - [x] T4 — Рӯйхати захираҳо дар сервер, `core/page` · AC: 010-AC1, 010-AC2, 010-AC5, 010-AC6, 010-AC7, 010-AC8, 010-AC10, 010-AC11 · files: backend/src/core/page.ts, backend/src/modules/follows/follows.schema.ts, backend/src/modules/follows/follows.routes.ts, backend/src/modules/follows/follows.service.ts, backend/src/modules/saves/saves.service.ts, backend/src/modules/saves/saves.routes.ts, backend/src/app.ts, backend/tests/saves.test.ts
 - [x] T5 — Тугмаи захира дар саҳифаи пост · AC: 010-AC15, 010-AC16, 010-AC17 · files: frontend/src/features/saves/api.ts, frontend/src/features/saves/save-button.tsx, frontend/src/features/saves/saves.test.tsx, frontend/src/features/post/post-page.tsx, frontend/src/locales/tg/saves.json, frontend/src/locales/ru/saves.json, frontend/src/locales/en/saves.json
 - [x] T6 — Таби «Захирашуда» · AC: 010-AC6, 010-AC7, 010-AC9, 010-AC17 · files: frontend/src/features/saves/saved-posts.tsx, frontend/src/features/saves/saves.test.tsx, frontend/src/features/profile/profile-page.tsx
-- [ ] T7 — Санҷиш дар браузер бо ду корбар, далелҳо ва матни PR-и дуюм · AC: 010-AC6, 010-AC10, 010-AC15, 010-AC17 · files: README.md, changes/010-saved/evidence.md
+- [x] T7 — Санҷиш дар браузер бо ду корбар, далелҳо ва матни PR-и дуюм · AC: 010-AC6, 010-AC10, 010-AC15, 010-AC17 · files: README.md, changes/010-saved/evidence.md
 
 ## Coverage matrix
 
@@ -112,3 +112,4 @@ Must NOT:
 - 2026-12-24 — сохта шуд. Тасдиқ нашудааст.
 - 2026-12-24 — тасдиқи Ормон («утверждаю»), spec ва план якҷоя.
 - 2026-12-24 — T1 ва T2 иҷро шуданд. Иловагӣ ба AC4: агар муаллиф постро маҳз дар лаҳзаи захира нест кунад, ҷавоб ҳамон `404` аст, на хатои сервер.
+- 2026-12-24 — T4–T7 иҷро шуданд. ↔ Қисми 2 дар ҳамин шоха аст, 005 аз `main` якҷоя шуд. ↔ `PostGrid`-и 005 ба `PostGrid` ва `PostList`-и умумӣ тақсим шуд, `frontend/src/features/post/api.ts` ва `post-grid.tsx` низ иваз шуданд.
