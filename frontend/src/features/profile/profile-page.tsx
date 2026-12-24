@@ -1,8 +1,9 @@
 // The profile of the person who is logged in. Feature 003 will add the photo, the bio and editing.
-import { Bookmark, Grid3x3, Repeat2, User } from 'lucide-react';
+import { Bookmark, Grid3x3, Repeat2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { mainButton } from '../../shared/ui/button-style';
+import { Avatar } from '../../shared/ui/avatar';
 import { EmptyState } from '../../shared/ui/empty-state';
 import { useMe } from '../auth/use-me';
 
@@ -21,9 +22,7 @@ export function ProfilePage() {
   return (
     <>
       <header className="flex items-center gap-5 pb-8 md:gap-10">
-        <div className="flex size-20 shrink-0 items-center justify-center rounded-full border border-border bg-surface md:size-36">
-          <User aria-hidden className="size-10 text-muted md:size-16" strokeWidth={1.25} />
-        </div>
+        <Avatar className="size-20 md:size-36" />
         <div className="flex min-w-0 flex-col items-start gap-3">
           <h1 className="max-w-full text-xl break-words">{me.username}</h1>
           {/* Nobody can post or follow yet, so the numbers are really 0. Features 005 and 006 will count them. */}

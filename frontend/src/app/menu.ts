@@ -1,24 +1,14 @@
 // All items of the menu, in the order of the computer. Every item has its own page (see router.tsx).
-import {
-  Clapperboard,
-  Compass,
-  Heart,
-  House,
-  Menu,
-  MessageCircle,
-  Search,
-  SquarePlus,
-  User,
-  UserPlus,
-  type LucideIcon,
-} from 'lucide-react';
+import type { ComponentType } from 'react';
+import { CreateIcon, ExploreIcon, HeartIcon, HomeIcon, MessagesIcon, ReelsIcon, RequestsIcon, SearchIcon, type IconProps } from '../shared/ui/icons';
+import { ProfileIcon } from './profile-icon';
 
 export type MenuKey =
   | 'home'
-  | 'search'
-  | 'explore'
   | 'reels'
   | 'messages'
+  | 'search'
+  | 'explore'
   | 'notifications'
   | 'requests'
   | 'create'
@@ -28,20 +18,20 @@ export type MenuKey =
 export type MenuItem = {
   key: MenuKey; // the name of the text in locales/*/shell.json
   to?: string; // the address of the page. "More" has no page, it opens a small window
-  icon: LucideIcon;
+  icon?: ComponentType<IconProps>; // "More" draws its own icon
 };
 
 export const menuItems: MenuItem[] = [
-  { key: 'home', to: '/', icon: House },
-  { key: 'search', to: '/search', icon: Search },
-  { key: 'explore', to: '/explore', icon: Compass },
-  { key: 'reels', to: '/reels', icon: Clapperboard },
-  { key: 'messages', to: '/messages', icon: MessageCircle },
-  { key: 'notifications', to: '/notifications', icon: Heart },
-  { key: 'requests', to: '/requests', icon: UserPlus },
-  { key: 'create', to: '/create', icon: SquarePlus },
-  { key: 'profile', to: '/profile', icon: User },
-  { key: 'more', icon: Menu },
+  { key: 'home', to: '/', icon: HomeIcon },
+  { key: 'reels', to: '/reels', icon: ReelsIcon },
+  { key: 'messages', to: '/messages', icon: MessagesIcon },
+  { key: 'search', to: '/search', icon: SearchIcon },
+  { key: 'explore', to: '/explore', icon: ExploreIcon },
+  { key: 'notifications', to: '/notifications', icon: HeartIcon },
+  { key: 'requests', to: '/requests', icon: RequestsIcon },
+  { key: 'create', to: '/create', icon: CreateIcon },
+  { key: 'profile', to: '/profile', icon: ProfileIcon },
+  { key: 'more' },
 ];
 
 // On a phone these five are at the bottom, in this order. All the others are on top.

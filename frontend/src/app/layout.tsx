@@ -1,6 +1,7 @@
 // The frame of every page: menu on the left, page in the middle, suggestions on the right.
 import { Outlet } from 'react-router';
 import { ServerStatusBanner } from '../shared/server-status/server-status-banner';
+import { MessagesButton } from './messages-button';
 import { SideMenu } from './side-menu';
 import { Suggestions } from './suggestions';
 
@@ -17,6 +18,7 @@ export function Layout() {
         </main>
         <Suggestions />
       </div>
+      <MessagesButton />
     </div>
   );
 }

@@ -14,19 +14,19 @@ function placeOf(key: MenuKey): string {
   if (key === 'more') return 'md:mt-auto'; // on a computer it is at the very end
   if (!phoneBottom.includes(key)) return '';
   const place = phonePlaces[phoneBottom.indexOf(key)];
-  return `fixed bottom-0 ${place} w-1/5 border-t border-border bg-bg pb-[env(safe-area-inset-bottom)] md:static md:w-auto md:border-0 md:pb-0`;
+  return `fixed bottom-0 ${place} w-1/5 border-t border-border bg-bg pb-[env(safe-area-inset-bottom)] md:static md:w-auto md:border-0 md:pb-1`;
 }
 
 export function SideMenu() {
   return (
-    <nav className="sticky top-0 z-10 flex shrink-0 items-center justify-between border-b border-border bg-bg px-3 md:items-stretch md:justify-start md:h-dvh md:w-18 md:flex-col md:border-r md:border-b-0 md:p-3 xl:w-61">
-      <span className="block py-2.5 text-xl font-bold tracking-tight md:pt-5 md:pb-6 md:text-center md:text-base xl:px-3 xl:text-left xl:text-2xl">
+    <nav className="sticky top-0 z-10 flex shrink-0 items-center justify-between border-b border-border bg-bg px-3 md:items-stretch md:justify-start md:h-dvh md:w-18 md:flex-col md:border-b-0 md:p-3 xl:w-61">
+      <span className="block py-2.5 text-xl font-bold tracking-tight md:pt-4 md:pb-4 md:text-center md:text-base xl:px-3 xl:text-left xl:text-2xl">
         {APP_NAME}
       </span>
 
-      <ul className="flex md:flex-1 md:flex-col md:gap-1">
+      <ul className="flex md:min-h-0 md:flex-1 md:flex-col">
         {menuItems.map((item) => (
-          <li key={item.key} className={placeOf(item.key)}>
+          <li key={item.key} className={`md:max-h-14 md:flex-1 md:py-1 ${placeOf(item.key)}`}>
             {item.key === 'more' ? <MoreMenu /> : <MenuLink item={item} />}
           </li>
         ))}
@@ -42,10 +42,10 @@ function MenuLink({ item }: { item: MenuItem }) {
 
   return (
     <NavLink to={item.to ?? '/'} end aria-label={name} title={name} className={itemStyle}>
-      {/* The page that is open now has a thicker icon and bold text. */}
+      {/* The page that is open now has a filled icon and bold text. */}
       {({ isActive }) => (
         <>
-          <Icon aria-hidden className={iconStyle} strokeWidth={isActive ? 2.75 : 2} />
+          {Icon && <Icon filled={isActive} className={iconStyle} />}
           <span className={`hidden xl:inline ${isActive ? 'font-bold' : ''}`}>{name}</span>
         </>
       )}

@@ -1,11 +1,12 @@
 // The "More" button. It opens a small window with the language, the theme, the password and logout.
-import { Check, KeyRound, LogOut, Menu, Moon, Sun } from 'lucide-react';
+import { Check, KeyRound, LogOut, Moon, Sun } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useLogout } from '../features/auth/use-me';
 import { languages } from '../shared/i18n';
 import { getTheme, setTheme, themes, type Theme } from '../shared/theme/theme';
+import { MoreIcon } from '../shared/ui/icons';
 import { iconStyle, itemStyle } from './item-style';
 
 const themeIcons = { light: Sun, dark: Moon };
@@ -26,10 +27,10 @@ export function MoreMenu() {
   }
 
   return (
-    <div className="relative" onKeyDown={(event) => closeOnEscape(event.key)}>
+    <div className="relative md:h-full" onKeyDown={(event) => closeOnEscape(event.key)}>
       <button type="button" className={itemStyle} title={t('menu.more')} aria-label={t('menu.more')} aria-expanded={isOpen}
         onClick={() => setIsOpen(!isOpen)}>
-        <Menu aria-hidden className={iconStyle} strokeWidth={isOpen ? 2.75 : 2} />
+        <MoreIcon filled={isOpen} className={iconStyle} />
         <span className={`hidden xl:inline ${isOpen ? 'font-bold' : ''}`}>{t('menu.more')}</span>
       </button>
 
