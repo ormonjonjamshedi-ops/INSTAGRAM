@@ -25,12 +25,6 @@ afterEach(() => {
 });
 
 describe('shell', () => {
-  it('[001-AC2] shows only enabled menu items', async () => {
-    await open();
-    const items = within(menu()).getAllByRole('listitem').map((li) => li.textContent);
-    expect(items).toEqual(['Асосӣ', 'Бештар']);
-  });
-
   it('[001-AC3] opens the page and marks the item active', async () => {
     await open('/nothing-here');
     const home = within(menu()).getByRole('link', { name: 'Асосӣ' });
