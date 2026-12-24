@@ -28,5 +28,32 @@
     "open": "Post, {{date}}",
     "hasVideo": "Has a video",
     "hasMany": "Has several files"
+  },
+  "form": {
+    "caption": "Text",
+    "counter": "{{number}} of {{max}}",
+    "tooLong": "The text is too long",
+    "tooMany": "A post can have up to {{max}} files. Remove {{extra}} more.",
+    "earlier": "Earlier: {{name}}",
+    "later": "Later: {{name}}",
+    "photo": "Photo {{number}}",
+    "video": "Video {{number}}",
+    "noAnswer": "The server did not answer. The text and the files are kept, try again.",
+    "failed": "It did not work. The text and the files are kept, try again."
+  },
+  "creating": {
+    "button": "Publish",
+    "sending": "Publishing",
+    "badFiles": "The server did not take these files. Maybe the post is already published: check your profile.",
+    "toProfile": "To the profile"
+  },
+  "editing": {
+    "title": "Edit the post",
+    "open": "Edit",
+    "button": "Save",
+    "sending": "Saving",
+    "cancel": "Cancel",
+    "badFiles": "Some file is not available any more. Open the page again.",
+    "gone": "This post does not exist any more."
   }
 }

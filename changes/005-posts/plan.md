@@ -72,7 +72,7 @@ GET    /api/users/:username/posts?cursor&limit           200 { items: PostView[]
 
 Қисми 2, шохаи нав аз `main` баъди merge-и қисми 1:
 
-- [ ] T7 — «Пости нав»: матн, ҳисобкунак, тартиб, нашр, аз нав · AC: 005-AC18, 005-AC19, 005-AC20, 005-AC21, 005-AC22, 005-AC28 · files: frontend/src/features/create/, frontend/src/features/post/post-form.tsx, frontend/src/features/post/use-post-files.ts
+- [x] T7 — «Пости нав»: матн, ҳисобкунак, тартиб, нашр, аз нав · AC: 005-AC18, 005-AC19, 005-AC20, 005-AC21, 005-AC22, 005-AC28 · files: frontend/src/features/create/, frontend/src/features/post/post-form.tsx, frontend/src/features/post/use-post-files.ts
 - [ ] T8 — Экрани таҳрир · AC: 005-AC23, 005-AC24, 005-AC25, 005-AC26, 005-AC28 · files: frontend/src/features/post/edit-post-page.tsx, frontend/src/app/(site)/p/[id]/edit/page.tsx, frontend/src/features/post/edit-post.test.tsx
 - [ ] T9 — Санҷиш дар браузер бо сурат ва видеои ҳақиқӣ, далелҳо, матни PR-и дуюм · AC: 005-AC18, 005-AC22, 005-AC24, 005-AC28 · files: changes/005-posts/evidence.md
 

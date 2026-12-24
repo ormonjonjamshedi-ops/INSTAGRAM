@@ -1,5 +1,5 @@
 // Posts: all requests to the server and the look of a post on the site.
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { api, ApiError } from '../../shared/api/client';
 
 export type PostFile = { id: string; kind: 'IMAGE' | 'VIDEO'; url: string; width: number; height: number };
@@ -43,6 +43,27 @@ export function useUserPosts(username: string) {
     getNextPageParam: (page) => page.nextCursor,
     retry: false,
   });
+}
+
+export type PostDraft = { caption: string; mediaIds: string[] };
+
+/** `onCreated` opens the page of the new post. */
+export function useCreatePost(onCreated: (post: PostView) => void) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: PostDraft) => (await api<{ post: PostView }>('/posts', { method: 'POST', body })).post,
+    onSuccess: (post) => {
+      showPost(client, post);
+      onCreated(post);
+    },
+  });
+}
+
+/** The answer of the server is the newest look of the post. Lists that contain it are asked again. */
+function showPost(client: QueryClient, post: PostView) {
+  client.setQueryData(['post', post.id], post);
+  void client.invalidateQueries({ queryKey: ['user'] });
+  void client.invalidateQueries({ queryKey: ['feed'] });
 }
 
 /** `onDeleted` opens another page: this post does not exist any more. */
