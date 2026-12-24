@@ -68,7 +68,7 @@ GET    /api/users/:username/posts?cursor&limit           200 { items: PostView[]
 - [x] T3 — Таҳрир, нест кардан, рӯйхати постҳои профил, меҳмон · AC: 005-AC13, 005-AC14, 005-AC16, 005-AC17, 005-AC24, 005-AC25, 005-AC27 · files: ҳамон файлҳо
 - [x] T4 — Саҳифаи пост: карусел, ҳолатҳо, мубодила, нест кардан · AC: 005-AC5, 005-AC6, 005-AC7, 005-AC8, 005-AC9, 005-AC15, 005-AC16, 005-AC17, 005-AC26, 005-AC28 · files: frontend/src/features/post/ (api.ts, post-page.tsx, carousel.tsx, share-button.tsx, delete-post.tsx, post.test.tsx), frontend/src/app/(site)/p/[id]/page.tsx, frontend/src/locales/{tg,ru,en}/post.json
 - [x] T5 — Таби «Постҳо» · AC: 005-AC13, 005-AC14, 005-AC28 · files: frontend/src/features/post/post-grid.tsx, frontend/src/features/profile/profile-page.tsx (танҳо ҳамин таб)
-- [ ] T6 — Санҷиш дар браузер, README, далелҳо, матни PR · AC: 005-AC5, 005-AC8, 005-AC15, 005-AC28 · files: README.md, changes/005-posts/evidence.md
+- [x] T6 — Санҷиш дар браузер, README, далелҳо, матни PR · AC: 005-AC5, 005-AC8, 005-AC15, 005-AC28 · files: README.md, changes/005-posts/evidence.md
 
 Қисми 2, шохаи нав аз `main` баъди merge-и қисми 1:
 
@@ -122,3 +122,5 @@ Must NOT:
 ## Log
 - 2026-12-24 — сохта шуд.
 - 2026-12-24 — тасдиқи Муҳаммадалӣ («всё удверждаю»), якҷоя бо spec.
+- 2026-12-24 — T1–T6 иҷро шуданд. ↔ T4 ва T5 дар як ҷуфти commit. ↔ Дар тестҳо танҳо сервери сохта (`fake-server.ts`) рӯйхати холии постҳоро илова гирифт, тестҳои 003 тағйир наёфтанд.
+- 2026-12-24 — ↔ D4: агар сайт ҳангоми нест кардан 404 гирад, пост аллакай нест аст ва ин хато ҳисоб намешавад.
