@@ -2,12 +2,12 @@
 import { CircleAlert, Eye, EyeOff } from 'lucide-react';
 import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { APP_NAME } from '../../app/brand';
+import { LogoName } from '../../app/logo';
 import { ApiError } from '../../shared/api/client';
 import { languages } from '../../shared/i18n';
 import { ServerStatusBanner } from '../../shared/server-status/server-status-banner';
 
-/** The whole page of a guest: the name, the form and the languages. */
+/** The whole page of a guest: the logo, the form and the languages. */
 export function GuestPage({ children }: { children: ReactNode }) {
   const { t, i18n } = useTranslation('shell');
 
@@ -15,7 +15,7 @@ export function GuestPage({ children }: { children: ReactNode }) {
     <main className="flex min-h-dvh flex-col items-center justify-center gap-6 px-4 py-8">
       <div className="w-full max-w-[350px]">
         <ServerStatusBanner />
-        <h1 className="mb-8 text-center text-4xl font-bold tracking-tight">{APP_NAME}</h1>
+        <h1 className="mb-8 flex justify-center"><LogoName className="h-18" /></h1>
         {children}
       </div>
 
