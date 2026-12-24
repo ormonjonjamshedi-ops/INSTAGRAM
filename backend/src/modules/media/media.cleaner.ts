@@ -6,10 +6,15 @@ const MAX_AGE = 24 * HOUR;
 
 /** Returns how many files were removed. */
 export async function removeForgottenFiles(db: PrismaClient, now = new Date()): Promise<number> {
-  const { count } = await db.media.deleteMany({
-    where: { postId: null, avatarOf: null, createdAt: { lt: new Date(now.getTime() - MAX_AGE) } },
+  const isForgotten = { postId: null, avatarOf: null, createdAt: { lt: new Date(now.getTime() - MAX_AGE) } };
+  return db.$transaction(async (tx) => {
+    const files = await tx.media.findMany({ where: isForgotten, select: { id: true } });
+    // Somebody may be taking a file for an avatar at this moment. We lock only the free files, then check again.
+    const free = await tx.$queryRaw<{ id: string }[]>`
+      SELECT "id" FROM "Media" WHERE "id" = ANY(${files.map((file) => file.id)}) FOR UPDATE SKIP LOCKED`;
+    const { count } = await tx.media.deleteMany({ where: { ...isForgotten, id: { in: free.map((file) => file.id) } } });
+    return count;
   });
-  return count;
 }
 
 /** Cleans now and then every hour. */

@@ -25,14 +25,14 @@ export type UploadItem = {
 type Job = { file: File; kind: FileKind; previewUrl: string; stop: AbortController; small?: SmallFile };
 type SmallFile = { file: Blob; width: number; height: number; durationSec?: number };
 
-let lastKey = 0;
-
 export function useUploadList() {
   const [items, setItems] = useState<UploadItem[]>([]);
   const [refused, setRefused] = useState<{ name: string; error: string }[]>([]);
   const [isTooMany, setIsTooMany] = useState(false);
 
   const jobs = useRef(new Map<string, Job>());
+  const extra = useRef<File[]>([]); // chosen, but there was no place for them
+  const lastKey = useRef(0);
   const isOpen = useRef(true);
   // Two queues: every new task starts after the last one.
   const choosing = useRef(Promise.resolve());
@@ -58,6 +58,7 @@ export function useUploadList() {
     setRefused([]);
     setIsTooMany(false);
     choosing.current = choosing.current.then(async () => {
+      extra.current = [];
       for (const file of files) await addOne(file);
     });
   }
@@ -67,9 +68,12 @@ export function useUploadList() {
     if (!isOpen.current) return;
     if (!kind) return refuse(file.name, 'FILE_TYPE');
     if (file.size > limits[kind].bytes) return refuse(file.name, limits[kind].error);
-    if (jobs.current.size >= MAX_FILES) return setIsTooMany(true);
+    if (jobs.current.size >= MAX_FILES) {
+      extra.current.push(file);
+      return setIsTooMany(true);
+    }
 
-    const key = String((lastKey += 1));
+    const key = String((lastKey.current += 1));
     const previewUrl = URL.createObjectURL(file);
     jobs.current.set(key, { file, kind, previewUrl, stop: new AbortController() });
     setItems((old) => [...old, { key, name: file.name, kind, previewUrl, state: 'waiting', progress: 0 }]);
@@ -102,20 +106,35 @@ export function useUploadList() {
       const code = error instanceof ApiError ? error.code : 'UNKNOWN';
       // The file itself is not good, so sending it again does not help.
       if (error instanceof ApiError && [400, 413, 415].includes(error.status)) {
-        remove(key);
+        drop(key);
         refuse(job.file.name, job.kind === 'video' && code === 'FILE_TOO_LARGE' ? 'VIDEO_FAILED' : code);
+        takeNextExtra();
       } else {
         change(key, { state: 'failed', error: code });
       }
     }
   }
 
+  /** A refused file does not count, so its place goes to the next chosen file. */
+  function takeNextExtra() {
+    const next = extra.current.shift();
+    if (!next) return;
+    setIsTooMany(extra.current.length > 0);
+    choosing.current = choosing.current.then(() => addOne(next));
+  }
+
+  /** The user does not want this file. */
   function remove(key: string) {
+    extra.current = [];
+    setIsTooMany(false);
+    drop(key);
+  }
+
+  function drop(key: string) {
     const job = jobs.current.get(key);
     if (job) stopJob(job);
     jobs.current.delete(key);
     setItems((old) => old.filter((item) => item.key !== key));
-    setIsTooMany(false);
   }
 
   function retry(key: string) {

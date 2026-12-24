@@ -31,7 +31,7 @@ export async function findFile(db: PrismaClient, viewerId: string, id: string) {
   return file;
 }
 
-/** Reads the whole file, or only a part of it. The database cuts the part, so a big video does not fill the memory. */
+/** Reads the whole file, or only a part of it. The database cuts the part, so moving inside a video does not load all of it. */
 export async function readBytes(db: PrismaClient, id: string, range: Range | null): Promise<Buffer> {
   if (!range) {
     const blob = await db.mediaBlob.findUnique({ where: { mediaId: id } });
