@@ -15,6 +15,7 @@
    | `DATABASE_URL` | ҳа | `postgresql://КОРБАР:ПАРОЛ@localhost:5432/lahza` |
    | `TEST_DATABASE_URL` | барои тест | танҳо `localhost`, номаш бо `_test` тамом мешавад |
    | `PORT` | не | пешфарз `3000` |
+   | `APP_ORIGIN` | не | суроғаи сайт, пешфарз `http://localhost:5173`; дар Render суроғаи сайти Vercel |
 
 4. `npm run dev` — базаро омода мекунад, сервер (3000) ва сайт (<http://localhost:5173>) якҷоя сар мешаванд.
 
@@ -45,6 +46,8 @@
 ## Илова кардани функсия
 
 - **Сервер:** папкаи `backend/src/modules/<ном>/` бо `<ном>.routes.ts`, `.schema.ts`, `.service.ts`; пайваст дар `backend/src/app.ts` пеш аз `notFound`. Хато: `throw new AppError(status, "CODE")`. База: `prisma()` аз `core/prisma.ts`.
+- **Танҳо барои корбари даромада:** дар сервер `requireUser(db)` аз `core/auth.ts` пеш аз роҳ, корбар дар `res.locals.user`. Дар сайт ҳамаи саҳифаҳои дохили `Layout` аллакай пӯшидаанд, корбарро `useMe()` медиҳад.
+- **Дархост ба сервер:** `api()` аз `frontend/src/shared/api/client.ts` бо TanStack Query.
 - **Матн:** `frontend/src/locales/{tg,ru,en}/<ном>.json`. Файл худкор бор мешавад. Матн дар компонент хатои lint аст.
 - **Саҳифа:** `frontend/src/app/router.tsx`.
 - **Банди меню:** дар `frontend/src/app/menu.ts` танҳо `enabled: true` ва `to`-и банди худатонро гузоред.
