@@ -19,4 +19,11 @@ describe('config', () => {
   it('[001-AC29] an empty PORT means the default port', () => {
     expect(loadConfig({ DATABASE_URL: 'x', PORT: '' }).port).toBe(3000);
   });
+
+  it('[002-AC19] the address of the site must start with http:// or https://', () => {
+    for (const address of ['localhost:5173', 'lahza.example', 'ftp://lahza.example']) {
+      expect(() => loadConfig({ DATABASE_URL: 'x', APP_ORIGIN: address })).toThrow(new Error('Invalid setting: APP_ORIGIN'));
+    }
+    expect(loadConfig({ DATABASE_URL: 'x', APP_ORIGIN: 'https://lahza.example/' }).appOrigin).toBe('https://lahza.example');
+  });
 });
