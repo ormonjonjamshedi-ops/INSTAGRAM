@@ -5,6 +5,11 @@ import { nameStyle } from './item-style';
 import logoMark from './logo-mark.svg';
 import logoWordmark from './logo-wordmark.svg';
 
+/** The written name for the pages without a menu. If the picture does not load, the browser writes the name as text. */
+export function LogoName({ className }: { className: string }) {
+  return <img src={logoWordmark} alt={APP_NAME} className={`w-auto text-4xl font-bold ${className}`} />;
+}
+
 /** The logo of the menu: the icon. The written name appears next to it when the menu opens. */
 export function MenuLogo() {
   return (
