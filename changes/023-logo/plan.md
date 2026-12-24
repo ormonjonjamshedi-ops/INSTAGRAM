@@ -28,8 +28,8 @@ export function LogoName({ className }: { className: string }): JSX.Element; // 
 
 ## Tasks
 
-- [ ] T1 — Навиштаҷот дар саҳифаҳои даромадан ва бақайдгирӣ ва дар экрани интизорӣ · AC: 023-AC1, 023-AC2, 023-AC5, 023-AC6 · files: frontend/src/app/logo.tsx, frontend/src/features/auth/auth-form.tsx, frontend/src/features/auth/guards.tsx, frontend/src/features/auth/auth.test.tsx
-- [ ] T2 — Нишона дар варақаи браузер ва барои экрани телефон · AC: 023-AC3, 023-AC4 · files: frontend/index.html, frontend/public/favicon.svg, frontend/public/apple-touch-icon.png, design/logo/v3/apple-touch-icon.png, frontend/src/app/logo.test.ts
+- [x] T1 — Навиштаҷот дар саҳифаҳои даромадан ва бақайдгирӣ ва дар экрани интизорӣ · AC: 023-AC1, 023-AC2, 023-AC5, 023-AC6 · files: frontend/src/app/logo.tsx, frontend/src/features/auth/auth-form.tsx, frontend/src/features/auth/guards.tsx, frontend/src/features/auth/auth.test.tsx
+- [x] T2 — Нишона дар варақаи браузер ва барои экрани телефон · AC: 023-AC3, 023-AC4 · files: frontend/index.html, frontend/public/favicon.svg, frontend/public/apple-touch-icon.png, design/logo/v3/apple-touch-icon.png, frontend/src/app/logo.test.ts
 
 ## Coverage matrix
 
@@ -49,3 +49,5 @@ export function LogoName({ className }: { className: string }): JSX.Element; // 
 
 ## Log
 - 2026-12-24 — сохта шуд.
+- 2026-12-24 — T1 ва T2 иҷро шуданд. Санҷиш дар браузер бо нусхаи build: даромадан 1280 px, бақайдгирӣ 768 ва 360 px дар намуди торик, экрани интизорӣ, даромадан бе расм (ном бо матн), ҳарду нишона 200 медиҳанд.
+- 2026-12-24 — Илова аз рӯи CR-004: чор нусхаи якранга дар `design/logo/v3`, дар сайт истифода намешаванд.
