@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 change: "010"
 spec: changes/010-saved/spec.md
 created: 2026-12-24
@@ -110,3 +110,4 @@ Must NOT:
 
 ## Log
 - 2026-12-24 — сохта шуд. Тасдиқ нашудааст.
+- 2026-12-24 — тасдиқи Ормон («утверждаю»), spec ва план якҷоя.
