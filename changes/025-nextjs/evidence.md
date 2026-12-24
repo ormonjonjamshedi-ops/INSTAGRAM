@@ -9,7 +9,7 @@ change: "025"
 <!-- Status cell starts with ✅ (proven), ⚠️ (done, not verified) or ❌ (not done). -->
 | AC | Status | Evidence |
 |---|---|---|
-| 025-AC1 | ⚠️ | 2026-12-24: `next dev` ва сервер дар портҳои 5174 ва 3100 кор карданд, `/api/health` ҷавоб дод; фармони `npm run dev` дар 5173 ҳанӯз иҷро нашудааст, порт бо барномаи кӯҳнаи Ормон банд аст |
+| 025-AC1 | ✅ | 2026-12-24: `npm run dev` сайтро дар `http://localhost:5173` ва серверро якҷоя кушод; `/api/health` = ok, саҳифаҳо 200, браузер саҳифаи асосиро бе хато нишон дод |
 | 025-AC2 | ⚠️ | даҳ тести `[025-AC2]` гузаштанд; браузер 2026-12-24: 9 саҳифа бо меню ва бо кушодани мустақим, 360 px; скриншот нест (`verify.screenshots: none`) |
 | 025-AC3 | ⚠️ | тестҳои `[024-AC3]` гузаштанд; браузер 2026-12-24, `dev` ва нашр: гузариш бе боркунии пурра, банди фаъол дуруст; скриншот нест (`verify.screenshots: none`) |
 | 025-AC4 | ⚠️ | test `[001-AC7]` гузашт; браузер 2026-12-24: `/nothing/here` → «Саҳифа дастрас нест» бо меню; скриншот нест (`verify.screenshots: none`) |
@@ -29,13 +29,12 @@ change: "025"
 - ↔ T1–T3 бо як commit, байни онҳо сайт кушода намешавад.
 - ↔ Тестҳои 001, 002, 023, 024 танҳо роҳи кушодани саҳифаро иваз карданд. `[001-AC24]` `PORT`-ро танҳо аз `backend/.env` месанҷад, на аз терминал: Next.js дар `process.env.PORT` порти худро менависад.
 - ↔ Тестҳои `[025-AC6]` ва `src/test/next-navigation.ts` баъди commit-и сурх аз рӯи ревю дақиқтар шуданд.
-- ↔ Илова: `devIndicators: false`, `agentRules: false`, расмҳои логотип дар `public/`.
+- ↔ Илова: `devIndicators: false`, `agentRules: false`, `agentUpgrade: false`, расмҳои логотип дар `public/`.
 
 ## Must NOT
 - Дар `.next/static` пароли база, `DATABASE_URL` ва суроғаи сервер ёфт нашуд. `backend/` иваз нашудааст.
 
 ## Not done
-- 025-AC1: як бор `npm run dev` дар порти 5173.
 - Скриншотҳо: `verify.screenshots: none`.
 
 ## Unsure about

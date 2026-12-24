@@ -7,7 +7,9 @@ const envFile = existsSync(envPath) ? readFileSync(envPath, 'utf8') : '';
 
 const config: NextConfig = {
   devIndicators: false, // the round "N" button would cover our menu
-  agentRules: false, // Next.js does not add its own AGENTS.md to the project
+  // Next.js does not add its own AGENTS.md to the project.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
 
   // The browser asks our own site for /api/..., and Next.js passes the question to the server.
   // So the cookie of the session belongs to one site (docs/adr/0002).
