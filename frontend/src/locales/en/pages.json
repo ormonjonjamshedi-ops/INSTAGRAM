@@ -1,0 +1,49 @@
+{
+  "home": {
+    "story": "Your story"
+  },
+  "search": {
+    "empty": "Search is not ready yet"
+  },
+  "explore": {
+    "empty": "Nothing here yet"
+  },
+  "reels": {
+    "empty": "No reels yet"
+  },
+  "messages": {
+    "list": "Chat list",
+    "chat": "Chat",
+    "empty": "No chats yet",
+    "yours": "Your messages",
+    "write": "Write a message"
+  },
+  "notifications": {
+    "empty": "No notifications yet"
+  },
+  "requests": {
+    "empty": "No requests yet"
+  },
+  "create": {
+    "title": "New post",
+    "place": "A place for photos and videos",
+    "choose": "Choose from computer"
+  },
+  "profile": {
+    "edit": "Edit profile",
+    "posts": "posts",
+    "followers": "followers",
+    "following": "following",
+    "sections": "Profile sections",
+    "tabs": {
+      "posts": "Posts",
+      "reposts": "Reposts",
+      "saved": "Saved"
+    },
+    "empty": {
+      "posts": "No posts yet",
+      "reposts": "No reposts yet",
+      "saved": "Nothing saved yet"
+    }
+  }
+}

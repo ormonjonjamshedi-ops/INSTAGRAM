@@ -1,24 +1,32 @@
 // The menu of the site.
-// Computer: a column on the left. Phone: the name on top and the icons at the bottom.
+// Computer: a column on the left. Phone: the name and five icons on top, five icons at the bottom.
 import { useTranslation } from 'react-i18next';
 import { NavLink } from 'react-router';
 import { APP_NAME } from './brand';
 import { iconStyle, itemStyle } from './item-style';
-import { menuItems, type MenuItem } from './menu';
+import { menuItems, phoneBottom, type MenuItem, type MenuKey } from './menu';
 import { MoreMenu } from './more-menu';
 
-export function SideMenu() {
-  const visibleItems = menuItems.filter((item) => item.enabled);
+// The five places at the bottom of a phone, from left to right.
+const phonePlaces = ['left-0', 'left-1/5', 'left-2/5', 'left-3/5', 'left-4/5'];
 
+function placeOf(key: MenuKey): string {
+  if (key === 'more') return 'md:mt-auto'; // on a computer it is at the very end
+  if (!phoneBottom.includes(key)) return '';
+  const place = phonePlaces[phoneBottom.indexOf(key)];
+  return `fixed bottom-0 ${place} w-1/5 border-t border-border bg-bg pb-[env(safe-area-inset-bottom)] md:static md:w-auto md:border-0 md:pb-0`;
+}
+
+export function SideMenu() {
   return (
-    <nav className="sticky top-0 z-10 shrink-0 border-b border-border bg-bg md:flex md:h-dvh md:w-18 md:flex-col md:border-r md:border-b-0 md:p-3 xl:w-61">
-      <span className="block py-2.5 text-center text-xl font-bold tracking-tight md:pt-5 md:pb-8 md:text-base xl:px-3 xl:text-left xl:text-2xl">
+    <nav className="sticky top-0 z-10 flex shrink-0 items-center justify-between border-b border-border bg-bg px-3 md:items-stretch md:justify-start md:h-dvh md:w-18 md:flex-col md:border-r md:border-b-0 md:p-3 xl:w-61">
+      <span className="block py-2.5 text-xl font-bold tracking-tight md:pt-5 md:pb-6 md:text-center md:text-base xl:px-3 xl:text-left xl:text-2xl">
         {APP_NAME}
       </span>
 
-      <ul className="fixed inset-x-0 bottom-0 flex justify-around border-t border-border bg-bg pb-[env(safe-area-inset-bottom)] md:static md:flex-1 md:flex-col md:justify-start md:gap-2 md:border-0 md:pb-0">
-        {visibleItems.map((item) => (
-          <li key={item.key} className={item.key === 'more' ? 'md:mt-auto' : ''}>
+      <ul className="flex md:flex-1 md:flex-col md:gap-1">
+        {menuItems.map((item) => (
+          <li key={item.key} className={placeOf(item.key)}>
             {item.key === 'more' ? <MoreMenu /> : <MenuLink item={item} />}
           </li>
         ))}

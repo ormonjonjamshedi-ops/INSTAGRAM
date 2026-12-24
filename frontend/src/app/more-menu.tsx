@@ -38,7 +38,7 @@ export function MoreMenu() {
           {/* An invisible layer over the whole page: a click on it closes the window. */}
           <div data-testid="more-backdrop" className="fixed inset-0" onClick={() => setIsOpen(false)} />
 
-          <div className="absolute right-0 bottom-full mb-2 w-64 rounded-2xl border border-border bg-bg p-2 shadow-xl md:right-auto md:left-0">
+          <div className="absolute top-full right-0 mt-2 w-64 rounded-2xl border border-border bg-bg p-2 shadow-xl md:top-auto md:right-auto md:bottom-full md:left-0 md:mt-0 md:mb-2">
             <p className="px-3 py-2 text-xs font-semibold text-muted">{t('language.title')}</p>
             {languages.map((language) => (
               <Choice key={language} isChosen={language === i18n.language} onClick={() => void i18n.changeLanguage(language)}>
