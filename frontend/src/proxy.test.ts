@@ -4,8 +4,11 @@ import config from '../vite.config';
 
 afterEach(() => vi.unstubAllEnvs());
 
-it('[001-AC24] the site calls the server on the port from PORT', () => {
-  vi.stubEnv('PORT', '4001');
+it.each([
+  ['4001', 'http://localhost:4001'],
+  ['', 'http://localhost:3000'],
+])('[001-AC24] the site calls the server on the port from PORT="%s"', (port, address) => {
+  vi.stubEnv('PORT', port);
   const settings = typeof config === 'function' ? config({ mode: 'development', command: 'serve' }) : config;
-  expect(settings).toMatchObject({ server: { proxy: { '/api': 'http://localhost:4001' } } });
+  expect(settings).toMatchObject({ server: { proxy: { '/api': address } } });
 });
