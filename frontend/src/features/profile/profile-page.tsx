@@ -1,3 +1,5 @@
+'use client';
+
 // The profile of the person who is logged in. Feature 003 will add the photo, the bio and editing.
 import { Bookmark, Grid3x3, Repeat2 } from 'lucide-react';
 import { useState } from 'react';

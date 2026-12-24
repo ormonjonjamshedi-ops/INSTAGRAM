@@ -1,8 +1,10 @@
+'use client';
+
 // What happened: likes, comments, new followers. Feature 016 will show the list.
 // The follow requests are a line on top. Feature 006 will show their number.
 import { ChevronRight, Heart } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import Link from 'next/link';
 import { EmptyState } from '../../shared/ui/empty-state';
 import { RequestsIcon } from '../../shared/ui/icons';
 
@@ -11,7 +13,7 @@ export function NotificationsPage() {
   return (
     <>
       <h1 className="mb-4 text-2xl font-bold">{t('shell:menu.notifications')}</h1>
-      <Link to="/notifications/requests" className="flex items-center gap-4 rounded-lg p-3 hover:bg-surface">
+      <Link href="/notifications/requests" className="flex items-center gap-4 rounded-lg p-3 hover:bg-surface">
         <span className="rounded-full border border-border p-2.5">
           <RequestsIcon className="size-6" />
         </span>

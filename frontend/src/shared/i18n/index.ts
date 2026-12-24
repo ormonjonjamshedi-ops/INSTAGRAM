@@ -6,7 +6,7 @@ import { readPreference, writePreference } from '../lib/preferences';
 export const languages = ['tg', 'ru', 'en'] as const;
 const STORAGE_KEY = 'lahza.lang';
 
-// Vite finds all the files itself. A new feature only adds its own files.
+// Next.js finds all the files itself. A new feature only adds its own files.
 const files = import.meta.glob<Record<string, unknown>>('../../locales/*/*.json', { eager: true, import: 'default' });
 
 /** All texts. Example: resources.tg.shell is locales/tg/shell.json */

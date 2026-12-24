@@ -1,3 +1,5 @@
+'use client';
+
 // Short videos in a tall frame (9:16). Feature 015 will play them here.
 import { useTranslation } from 'react-i18next';
 import { EmptyState } from '../../shared/ui/empty-state';

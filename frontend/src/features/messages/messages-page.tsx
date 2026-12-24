@@ -1,3 +1,5 @@
+'use client';
+
 // Chats: the list on the left, the open chat on the right. A phone shows only the list.
 // Feature 013 will make it work.
 import { useTranslation } from 'react-i18next';

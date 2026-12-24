@@ -1,11 +1,14 @@
+'use client';
+
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
-import { Link, useLocation } from 'react-router';
 import { Field, Form, GuestPage } from './auth-form';
 import { useEnter } from './use-me';
 
 export function RegisterPage() {
   const { t } = useTranslation('auth');
-  const { search } = useLocation(); // keeps ?next=... when the guest goes to login
+  const search = useSearchParams().toString(); // keeps ?next=... when the guest goes to login
   const { mutate, error, isPending } = useEnter('/auth/register');
 
   return (
@@ -19,7 +22,7 @@ export function RegisterPage() {
       </Form>
       <p className="mt-8 border-t border-border pt-6 text-center text-sm">
         {t('register.hasAccount')}{' '}
-        <Link to={`/login${search}`} className="font-semibold text-accent hover:opacity-70">{t('register.toLogin')}</Link>
+        <Link href={search ? `/login?${search}` : '/login'} className="font-semibold text-accent hover:opacity-70">{t('register.toLogin')}</Link>
       </p>
     </GuestPage>
   );

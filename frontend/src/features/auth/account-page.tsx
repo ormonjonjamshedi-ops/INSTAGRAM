@@ -1,3 +1,5 @@
+'use client';
+
 // /settings/account: the change of the password.
 import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';

@@ -1,6 +1,5 @@
 // Who is using the site now?
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from 'react-router';
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { api, ApiError } from '../../shared/api/client';
 
 export type Me = { id: string; fullName: string; username: string; email: string; phone: string };
@@ -38,17 +37,27 @@ export function useEnter(path: '/auth/login' | '/auth/register') {
   });
 }
 
+const LOGGED_OUT = ['me', 'logged-out'];
+
+/** true = the person pressed "Log out". false = a guest, or the session has ended. */
+export function hasLoggedOut(client: QueryClient): boolean {
+  return client.getQueryData(LOGGED_OUT) === true;
+}
+
+export function forgetLogout(client: QueryClient): void {
+  client.setQueryData(LOGGED_OUT, false);
+}
+
+/** After it the guard sees a guest and opens the login page. */
 export function useLogout() {
   const client = useQueryClient();
-  const navigate = useNavigate();
   return useMutation({
     mutationFn: () => api('/auth/logout', { method: 'POST' }),
     onSuccess: async () => {
       await client.cancelQueries();
       client.removeQueries({ predicate: (query) => query.queryKey[0] !== 'me' }); // the next user must not see this data
+      client.setQueryData(LOGGED_OUT, true);
       client.setQueryData(['me'], null);
-      // At once (flushSync), before the guard sees a guest and remembers this page in ?next=
-      await navigate('/login', { flushSync: true });
     },
   });
 }

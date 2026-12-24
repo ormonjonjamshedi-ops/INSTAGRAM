@@ -28,8 +28,8 @@ flowchart LR
 | Қисм | Технология | Асос |
 |---|---|---|
 | Забон | TypeScript, `strict: true` | Q-069 |
-| Сайт | React, Vite | Q-015, A-02 |
-| Саҳифаҳо | React Router | A-02 |
+| Сайт | Next.js (React) | Q-015, [ADR-0004](../docs/adr/0004-nextjs.md) |
+| Саҳифаҳо | Next.js App Router: папкаҳои `src/app/` | [ADR-0004](../docs/adr/0004-nextjs.md) |
 | Додаҳои сервер дар сайт | TanStack Query | A-02 |
 | Намуд | Tailwind CSS, рангҳо бо CSS variables | A-02 |
 | Се забон | i18next, react-i18next | Q-064, A-02 |
@@ -63,7 +63,8 @@ backend/
   tests/                   тестҳо, як файл барои ҳар модул
 frontend/
   src/
-    app/                   router, providers, layout
+    app/                   суроғаҳо: page.tsx ва layout.tsx-и Next.js
+    shell/                 меню, чорчӯба, providers
     shared/
       api/                 client.ts, types.ts
       ui/                  Button, Avatar, Modal, Spinner
@@ -108,7 +109,7 @@ modules/likes/
 
 `core/access`-ро Амрулло дар функсияи 006 месозад. Истиснои захираро Ормон дар 010, истиснои репостро Амрулло дар 011 илова мекунад.
 
-Файлҳои умумӣ, ки бе розигии Ормон иваз намешаванд: `schema.prisma`, `core/`, `shared/`, `app.ts`, `app/`.
+Файлҳои умумӣ, ки бе розигии Ормон иваз намешаванд: `schema.prisma`, `core/`, `shared/`, `app.ts`, `app/`, `shell/`.
 
 ## 5. Базаи додаҳо
 
@@ -364,18 +365,9 @@ ALTER TABLE "MediaBlob" ALTER COLUMN "data" SET STORAGE EXTERNAL;
 | `APP_ORIGIN` | Суроғаи сайт, масалан `http://localhost:5173` |
 | `PORT` | Порти сервер |
 
-**Дар компютер:** Vite `/api`-ро ба сервери маҳаллӣ (порти `PORT` аз `backend/.env`, пешфарз 3000) мегузаронад, мисли Vercel. Ҳар аъзо базаи маҳаллии худро дорад.
+**Дар компютер:** Next.js (`rewrites` дар `frontend/next.config.ts`) `/api`-ро ба сервери маҳаллӣ (порти `PORT` аз `backend/.env`, пешфарз 3000) мегузаронад, мисли Vercel. Ҳар аъзо базаи маҳаллии худро дорад.
 
-**Vercel:** папкаи асосӣ `frontend`, файли `frontend/vercel.json`:
-
-```json
-{
-  "rewrites": [
-    { "source": "/api/:path*", "destination": "https://RENDER-HOST/api/:path*" },
-    { "source": "/(.*)", "destination": "/index.html" }
-  ]
-}
-```
+**Vercel:** папкаи асосӣ `frontend`, Framework Next.js. Ҳамон `rewrites` `/api`-ро ба Render мегузаронад. Суроға дар `frontend/server-address.ts` аст, танзими `API_URL` онро иваз мекунад.
 
 **Render:** танзим дар `render.yaml`, фармонҳо аз решаи репозиторий. Пеш аз оғози сервер `prisma migrate deploy` тавассути скрипте иҷро мешавад, ки суроға ва номи базаро аз қайдҳо мегирад ([ADR-0003](../docs/adr/0003-one-migration-at-start.md)). Дар нашр ҳеҷ гоҳ `prisma migrate dev` ё `db push` истифода намешавад.
 
@@ -423,7 +415,7 @@ PR тайёр аст, агар:
 | № | Қарор | Сабаб |
 |---|---|---|
 | A-01 | `/api` тавассути Vercel ба Render меравад | Бе ин cookie аз домени дигар аст ва браузерҳо онро манъ карда метавонанд |
-| A-02 | Vite, React Router, TanStack Query, Tailwind, i18next, Express, Zod, Vitest, Supertest | Маъмул, ҳуҷҷаташон зиёд, барои се рӯз мувофиқ |
+| A-02 | Next.js (аз 2026-12-24 ба ҷои Vite ва React Router), TanStack Query, Tailwind, i18next, Express, Zod, Vitest, Supertest | Маъмул, ҳуҷҷаташон зиёд, барои се рӯз мувофиқ |
 | A-03 | Mediabunny барои видео | Аз имконияти худи браузер истифода мебарад, одатан аз ffmpeg.wasm тезтар. Дар Chrome ва Safari санҷида шавад |
 | A-04 | Email-ро танҳо соҳиб мебинад (санаи таваллуд: Q-129) | Варианти бехатартар |
 | A-05 | Баъди фишурдан: сурат то 3 МБ, видео то 15 МБ (Q-120) | База ҳамагӣ 1 ГБ |

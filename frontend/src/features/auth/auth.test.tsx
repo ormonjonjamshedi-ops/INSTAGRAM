@@ -1,9 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createMemoryRouter } from 'react-router';
-import { App } from '../../app/app';
-import { routes } from '../../app/router';
+import { address, openSite as open } from '../../test/open-site';
 import { safeNext } from './next-path';
 
 const user = { id: '1', fullName: 'Anna', username: 'anna', email: 'anna@example.com', phone: '+992901234567' };
@@ -39,16 +37,11 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
   localStorage.clear();
 });
 
-function open(path: string) {
-  const router = createMemoryRouter(routes, { initialEntries: [path] });
-  render(<App router={router} />);
-  const address = () => router.state.location.pathname + router.state.location.search;
-  return { address };
-}
 const type = async (label: string, text: string) => userEvent.type(await screen.findByLabelText(label), text);
 const press = async (name: string) => userEvent.click(await screen.findByRole('button', { name }));
 const valueOf = (label: string) => screen.getByLabelText<HTMLInputElement>(label).value;
@@ -61,7 +54,7 @@ async function logIn() {
 
 describe('guest', () => {
   it('[002-AC14] guest sees login and then the requested page', async () => {
-    const { address } = open('/settings/account?from=link');
+    open('/settings/account?from=link');
     await screen.findByRole('button', { name: 'Даромадан' });
     expect(address()).toBe('/login?next=%2Fsettings%2Faccount%3Ffrom%3Dlink');
     expect(screen.queryByRole('navigation')).toBeNull();
@@ -70,7 +63,7 @@ describe('guest', () => {
   });
 
   it('[002-AC14] the requested page also opens after registration', async () => {
-    const { address } = open('/settings/account');
+    open('/settings/account');
     await userEvent.click(await screen.findByRole('link', { name: 'Бақайдгирӣ' }));
     await press('Сохтани аккаунт');
     await waitFor(() => expect(address()).toBe('/settings/account'));
@@ -86,7 +79,7 @@ describe('guest', () => {
   it('[002-AC16] logged-in user leaves login and register', async () => {
     isLoggedIn = true;
     for (const path of ['/login', '/register']) {
-      const { address } = open(path);
+      open(path);
       await waitFor(() => expect(address()).toBe('/'));
       cleanup();
     }
@@ -95,7 +88,7 @@ describe('guest', () => {
 
 describe('login page', () => {
   it('[002-AC6] login with email and password', async () => {
-    const { address } = open('/login');
+    open('/login');
     await logIn();
     expect(await screen.findByRole('navigation')).toBeDefined();
     expect(address()).toBe('/');
@@ -218,12 +211,32 @@ describe('account', () => {
   });
 
   it('[002-AC9] logout opens the login page', async () => {
-    const { address } = open('/settings/account');
+    open('/settings/account');
     await press('Бештар');
     await press('Баромадан');
     expect(await screen.findByRole('button', { name: 'Даромадан' })).toBeDefined();
     expect(address()).toBe('/login');
     expect(screen.queryByRole('navigation')).toBeNull();
+  });
+
+  it('[025-AC5] after logout the Back button remembers the page again', async () => {
+    open('/reels');
+    await userEvent.click(await screen.findByRole('link', { name: 'Профил' }));
+    await press('Бештар');
+    await press('Баромадан');
+    await waitFor(() => expect(address()).toBe('/login'));
+    window.history.back();
+    await waitFor(() => expect(address()).toBe('/login?next=%2Freels'));
+  });
+
+  it('[025-AC5] the logo is on the screen while another page opens', async () => {
+    isLoggedIn = false;
+    const stay = vi.spyOn(window.history, 'replaceState');
+    open('/reels');
+    stay.mockImplementation(() => {}); // a slow connection: the login page has not come yet
+    expect(await screen.findByRole('img', { name: 'Lahza' })).toBeDefined();
+    await waitFor(() => expect(stay).toHaveBeenCalledWith(null, '', '/login?next=%2Freels'));
+    expect(screen.getByRole('img', { name: 'Lahza' })).toBeDefined();
   });
 
   it('[002-AC12] the password page is in More and confirms the change', async () => {
@@ -247,7 +260,7 @@ describe('account', () => {
   });
 
   it('[002-AC8] when the session ends, the next request opens login', async () => {
-    const { address } = open('/settings/account');
+    open('/settings/account');
     await screen.findByLabelText('Пароли нав');
     isLoggedIn = false;
     answers['/api/auth/password'] = () => error(401, 'UNAUTHENTICATED');

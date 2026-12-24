@@ -14,7 +14,7 @@
    |---|---|---|
    | `DATABASE_URL` | ҳа | `postgresql://КОРБАР:ПАРОЛ@localhost:5432/lahza` |
    | `TEST_DATABASE_URL` | барои тест | танҳо `localhost`, номаш бо `_test` тамом мешавад |
-   | `PORT` | не | пешфарз `3000` |
+   | `PORT` | не | пешфарз `3000`. Танҳо дар ҳамин файл: сайт онро аз ин ҷо мехонад |
    | `APP_ORIGIN` | не | суроғаи сайт, пешфарз `http://localhost:5173`; дар Render суроғаи сайти Vercel |
 
 4. `npm run dev` — базаро омода мекунад, сервер (3000) ва сайт (<http://localhost:5173>) якҷоя сар мешаванд.
@@ -36,20 +36,21 @@
 
 **Сайт** (`frontend/src/`), роҳи як саҳифа:
 
-1. `main.tsx` → `app/app.tsx` — сайт аз ҳамин ҷо сар мешавад.
-2. `app/router.tsx` — кадом суроға кадом саҳифаро мекушояд.
-3. `app/layout.tsx` — чорчӯба: меню, саҳифа, тавсияҳо.
-4. `app/side-menu.tsx` ва `app/menu.ts` — меню ва рӯйхати бандҳои он.
-5. `app/home-page.tsx` — мисоли як саҳифаи сода.
-6. `styles/theme.css` — ҳамаи рангҳо.
+1. `app/layout.tsx` — сайт (Next.js) аз ҳамин ҷо сар мешавад.
+2. `app/` — ҳар папка як суроға аст: `app/(site)/reels/page.tsx` суроғаи `/reels`-ро мекушояд. `(site)` дар суроға нест, он танҳо саҳифаҳои дорои менюро ҷамъ мекунад.
+3. `shell/providers.tsx` — забон, намуд ва маълумоти сервер барои ҳамаи саҳифаҳо.
+4. `shell/site-frame.tsx` — чорчӯба: меню, саҳифа, тавсияҳо.
+5. `shell/side-menu.tsx` ва `shell/menu.ts` — меню ва рӯйхати бандҳои он.
+6. `shell/home-page.tsx` — мисоли як саҳифаи сода.
+7. `styles/theme.css` — ҳамаи рангҳо.
 
 ## Илова кардани функсия
 
 - **Сервер:** папкаи `backend/src/modules/<ном>/` бо `<ном>.routes.ts`, `.schema.ts`, `.service.ts`; пайваст дар `backend/src/app.ts` пеш аз `notFound`. Хато: `throw new AppError(status, "CODE")`. База: `prisma()` аз `core/prisma.ts`.
-- **Танҳо барои корбари даромада:** дар сервер `requireUser(db)` аз `core/auth.ts` пеш аз роҳ, корбар дар `res.locals.user`. Дар сайт ҳамаи саҳифаҳои дохили `Layout` аллакай пӯшидаанд, корбарро `useMe()` медиҳад.
+- **Танҳо барои корбари даромада:** дар сервер `requireUser(db)` аз `core/auth.ts` пеш аз роҳ, корбар дар `res.locals.user`. Дар сайт ҳамаи саҳифаҳои дохили `app/(site)/` аллакай пӯшидаанд, корбарро `useMe()` медиҳад.
 - **Дархост ба сервер:** `api()` аз `frontend/src/shared/api/client.ts` бо TanStack Query.
 - **Матн:** `frontend/src/locales/{tg,ru,en}/<ном>.json`. Файл худкор бор мешавад. Матн дар компонент хатои lint аст.
-- **Саҳифа:** саҳифаи холии функсияи шумо аллакай ҳаст: `frontend/src/features/<ном>/<ном>-page.tsx`. Танҳо онро пур кунед; меню ва `router.tsx`-ро иваз кардан лозим нест.
+- **Саҳифа:** саҳифаи холии функсияи шумо аллакай ҳаст: `frontend/src/features/<ном>/<ном>-page.tsx`. Танҳо онро пур кунед. Файли саҳифа бо `'use client'` сар мешавад. Барои суроғаи нав `frontend/src/app/(site)/<суроға>/page.tsx` созед, мисол дар `app/layout.tsx`. Линк: `next/link`.
 - **Тугмаи тайёр:** `disabled`-ро аз тугма ё майдон гиред, вақте функсияаш кор мекунад.
 - **Саҳифаи холӣ:** `EmptyState` аз `frontend/src/shared/ui/empty-state.tsx`.
 - **Ранг:** танҳо `bg`, `surface`, `border`, `text`, `muted`, `accent`, `on-accent` (матн дар рӯи кабуд).
@@ -57,4 +58,4 @@
 ## Нашр
 
 - **Render** (сервер): `render.yaml`. `DATABASE_URL` дастӣ дар панели Render гузошта мешавад. Ҷадвалҳоро сервер ҳангоми оғоз худаш месозад. Хидмат бо линки ҷамъиятии репозиторий сохта шудааст, барои ҳамин баъди push дар Render «Manual Deploy» лозим аст.
-- **Vercel** (сайт): папкаи асосӣ `frontend`. Суроғаи сервер дар `frontend/vercel.json` аст: `https://lahza-api-ntaj.onrender.com`. Агар хидмати Render иваз шавад, онро дар ҳамон ҷо иваз кунед.
+- **Vercel** (сайт): папкаи асосӣ `frontend`, Framework: Next.js. Суроғаи сервер дар `frontend/server-address.ts` аст: `https://lahza-api-ntaj.onrender.com`. Агар хидмати Render иваз шавад, онро дар ҳамон ҷо иваз кунед ё дар Vercel танзими `API_URL`-ро гузоред.
