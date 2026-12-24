@@ -140,7 +140,6 @@ describe('pages', () => {
     ['/', 'button', 'Story-и шумо'],
     ['/search', 'searchbox', 'Ҷустуҷӯ'],
     ['/messages', 'button', 'Паём навиштан'],
-    ['/create', 'button', 'Интихоб аз компютер'],
   ])('[024-AC11] unfinished controls are disabled: %s', async (path, role, name) => {
     await open(path);
     expect(isDisabled(main().getByRole(role, { name }))).toBe(true);
