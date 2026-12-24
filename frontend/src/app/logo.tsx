@@ -1,13 +1,17 @@
-// The logo of the site. The picture is a copy of design/logo/v3/logo-mark.svg.
-// Its colours stay inside the picture: the rest of the site is white, black and one blue.
+// The logo of the site. The pictures are copies of the files in design/logo/v3.
+// Their colours stay inside the pictures: the rest of the site is white, black and one blue.
 import { APP_NAME } from './brand';
+import { nameStyle } from './item-style';
 import logoMark from './logo-mark.svg';
+import logoWordmark from './logo-wordmark.svg';
 
-/** The logo of the menu: only the icon. Screen readers hear the name. */
+/** The logo of the menu: the icon. The written name appears next to it when the menu opens. */
 export function MenuLogo() {
   return (
-    <div className="flex items-center py-2 md:px-2 md:pt-4 md:pb-4">
+    <div className="flex items-center gap-3 overflow-hidden py-2 md:px-2 md:pt-4 md:pb-4">
       <img src={logoMark} alt={APP_NAME} className="size-8 shrink-0" />
+      {/* The icon already has the name for screen readers, so this picture is silent. */}
+      <img src={logoWordmark} alt="" className={`${nameStyle} md:h-8 md:max-w-none md:shrink-0`} />
     </div>
   );
 }
