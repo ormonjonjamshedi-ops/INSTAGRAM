@@ -1,0 +1,72 @@
+// The tab "Posts" of a profile: small pictures in three columns.
+import { Copy, Grid3x3, LoaderCircle, Play } from 'lucide-react';
+import Link from 'next/link';
+import { useTranslation } from 'react-i18next';
+import { quietButton } from '../../shared/ui/button-style';
+import { EmptyState } from '../../shared/ui/empty-state';
+import { PrivateAccount } from '../follow/private-account';
+import { isStatus, postDate, postPath, useUserPosts, type PostView } from './api';
+
+export function PostGrid({ username }: { username: string }) {
+  const { t } = useTranslation('post');
+  const { data, error, isFetching, hasNextPage, isFetchingNextPage, fetchNextPage, refetch } = useUserPosts(username);
+  const posts = data?.pages.flatMap((page) => page.items);
+
+  if (isStatus(error, 403)) return <PrivateAccount />; // the account was closed a moment ago
+  if (!posts && isFetching) {
+    return (
+      <p role="status" className="flex items-center justify-center gap-3 py-20 text-muted">
+        <LoaderCircle aria-hidden className="size-5 animate-spin" />
+        {t('list.loading')}
+      </p>
+    );
+  }
+  if (!posts) {
+    return (
+      <div role="alert" className="flex flex-col items-center gap-3 py-20 text-muted">
+        {t('list.failed')}
+        <button type="button" className={quietButton} onClick={() => void refetch()}>{t('retry')}</button>
+      </div>
+    );
+  }
+  if (posts.length === 0) return <EmptyState icon={Grid3x3} heading="h2" title={t('profile:empty.posts')} />;
+
+  return (
+    <>
+      <ul className="grid grid-cols-3 gap-1">
+        {posts.map((post) => <li key={post.id}><Tile post={post} /></li>)}
+      </ul>
+      {error && !isFetching && <p role="alert" className="pt-3 text-center text-sm text-muted">{t('list.failed')}</p>}
+      {hasNextPage && (
+        <button type="button" disabled={isFetchingNextPage} onClick={() => void fetchNextPage()} className={`my-3 w-full ${quietButton}`}>
+          {t('list.more')}
+        </button>
+      )}
+    </>
+  );
+}
+
+function Tile({ post }: { post: PostView }) {
+  const { t } = useTranslation('post');
+  const first = post.media[0];
+  const picture = 'size-full object-cover';
+  return (
+    <Link href={postPath(post.id)} className="relative block aspect-square overflow-hidden bg-surface hover:opacity-85">
+      <span className="sr-only">{t('list.open', { date: postDate(post.createdAt) })}</span>
+      {first?.kind === 'IMAGE' && <img src={first.url} alt="" loading="lazy" className={picture} />}
+      {first?.kind === 'VIDEO' && <video src={first.url} aria-hidden muted playsInline preload="metadata" tabIndex={-1} className={picture} />}
+      <span className="absolute top-1.5 right-1.5 flex gap-1">
+        {post.media.some((file) => file.kind === 'VIDEO') && <Mark icon={Play} name={t('list.hasVideo')} />}
+        {post.media.length > 1 && <Mark icon={Copy} name={t('list.hasMany')} />}
+      </span>
+    </Link>
+  );
+}
+
+function Mark({ icon: Icon, name }: { icon: typeof Play; name: string }) {
+  return (
+    <span role="img" aria-label={name} title={name} className="rounded-full bg-bg p-1 text-text">
+      <Icon aria-hidden className="size-3.5" />
+    </span>
+  );
+}
