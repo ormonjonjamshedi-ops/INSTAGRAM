@@ -1,6 +1,6 @@
 // The parts shared by the login, registration and password forms.
-import { CircleAlert } from 'lucide-react';
-import { useId, type FormEvent, type ReactNode } from 'react';
+import { CircleAlert, Eye, EyeOff } from 'lucide-react';
+import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { APP_NAME } from '../../app/brand';
 import { ApiError } from '../../shared/api/client';
@@ -81,6 +81,9 @@ type FieldProps = {
 export function Field({ name, error, type = 'text', autoComplete, placeholder }: FieldProps) {
   const { t } = useTranslation('auth');
   const id = useId();
+  const [isVisible, setIsVisible] = useState(false); // only for passwords
+  const isPassword = type === 'password';
+  const EyeIcon = isVisible ? Eye : EyeOff;
   const code = error instanceof ApiError ? error.fields[name] : undefined;
 
   return (
@@ -88,9 +91,17 @@ export function Field({ name, error, type = 'text', autoComplete, placeholder }:
       <label htmlFor={id} className="text-xs font-semibold text-muted">
         {t(`fields.${name}`)}
       </label>
-      <input id={id} name={name} type={type} autoComplete={autoComplete} placeholder={placeholder} autoCapitalize="none"
-        aria-invalid={code !== undefined} aria-describedby={code && `${id}-error`}
-        className={`w-full rounded-lg border bg-surface px-3 py-2.5 text-base placeholder:text-muted ${code ? 'border-text' : 'border-border'}`} />
+      <div className="relative">
+        <input id={id} name={name} type={isPassword && isVisible ? 'text' : type} autoComplete={autoComplete} placeholder={placeholder} autoCapitalize="none"
+          aria-invalid={code !== undefined} aria-describedby={code && `${id}-error`}
+          className={`w-full rounded-lg border bg-surface px-3 py-2.5 text-base placeholder:text-muted ${isPassword ? 'pr-12 [&::-ms-reveal]:hidden' : ''} ${code ? 'border-text' : 'border-border'}`} />
+        {isPassword && (
+          <button type="button" aria-label={t(isVisible ? 'hidePassword' : 'showPassword')} onClick={() => setIsVisible(!isVisible)}
+            className="absolute inset-y-0 right-0 flex w-12 cursor-pointer items-center justify-center rounded-lg text-muted hover:text-text">
+            <EyeIcon aria-hidden className="size-5" />
+          </button>
+        )}
+      </div>
       {code && (
         <p id={`${id}-error`} className="flex items-center gap-1.5 text-xs">
           <CircleAlert aria-hidden className="size-4 shrink-0" />
