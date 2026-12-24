@@ -55,7 +55,7 @@ describe('shell', () => {
     expect(within(screen.getByRole('main')).getByText('Ҳоло пост нест')).toBeDefined();
   });
 
-  it('[001-AC7] unknown address shows unavailable page with home link', async () => {
+  it('[001-AC7] [025-AC4] unknown address shows unavailable page with home link', async () => {
     await open('/menyu-nest');
     const main = screen.getByRole('main');
     expect(within(main).getByText('Саҳифа дастрас нест')).toBeDefined();

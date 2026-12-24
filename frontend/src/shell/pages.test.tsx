@@ -67,7 +67,7 @@ describe('menu', () => {
     expect(address()).toBe('/profile');
   });
 
-  it.each(pages)('[024-AC3] %s opens %s and becomes active', async (name, path) => {
+  it.each(pages)('[024-AC3] [025-AC3] %s opens %s and becomes active', async (name, path) => {
     await open();
     await userEvent.click(menu().getByRole('link', { name }));
     expect(address()).toBe(path);
