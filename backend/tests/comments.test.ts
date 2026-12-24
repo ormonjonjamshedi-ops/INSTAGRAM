@@ -2,7 +2,7 @@
 import request from 'supertest';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Prisma, PrismaClient } from '../src/generated/prisma/client.js';
-import { addComment } from '../src/modules/comments/comments.service.js';
+import { addComment, likeComment } from '../src/modules/comments/comments.service.js';
 import { app, db, newUser, ORIGIN, setAvatar, type TestUser } from './support/people.js';
 
 const MISSING = '00000000-0000-4000-8000-000000000000';
@@ -170,13 +170,14 @@ describe('the lists', () => {
 });
 
 describe('who may read and write', () => {
-  /** Everything one can do with a post or a comment of it, except deleting. */
+  /** Everything that needs the right to see the post. */
   const actions = (post: string, comment: string) => [
     ['get', `/api/posts/${post}/comments`], ['get', `/api/comments/${comment}/replies`], ['post', `/api/posts/${post}/comments`],
+    ['put', `/api/comments/${comment}/like`], ['delete', `/api/comments/${comment}`],
   ] as const;
 
   it('[009-AC14] a hidden and a missing post give the same answer', async () => {
-    const comment = await write(reader, postId);
+    const comment = await write(owner, postId);
     await setPrivate(owner);
     for (const [post, of] of [[postId, comment.id], [MISSING, MISSING], ['%00', '%00']]) {
       for (const [method, path] of actions(post, of)) {
@@ -208,12 +209,107 @@ describe('who may read and write', () => {
       const { body } = await reader.post(`/api/posts/${postId}/comments`, { text: 'text', parentId }).expect(403);
       expect(body).toEqual({ error: { code: 'FORBIDDEN' } });
     }
-    expect(await db.comment.count()).toBe(2);
+    await reader.put(`/api/comments/${comment.id}/like`).expect(403);
+    expect([await db.comment.count(), await db.commentLike.count()]).toEqual([2, 0]);
+  });
+
+  it('[009-AC16] I can always remove my own comment and my own like', async () => {
+    const [mine, other] = [await write(reader, postId), await write(owner, postId)];
+    await putLike(reader, other.id);
+    await setPrivate(owner);
+    await reader.delete(`/api/comments/${other.id}/like`).expect(204);
+    await reader.delete(`/api/comments/${mine.id}`).expect(204);
+    expect(await db.commentLike.count()).toBe(0);
+    expect((await commentsOf(owner, postId)).ids).toEqual([other.id]);
   });
 
   it('[009-AC17] a guest gets 401 everywhere', async () => {
     const { id } = await write(reader, postId);
     for (const [method, path] of actions(postId, id)) await request(app)[method](path).set('Origin', ORIGIN).expect(401);
+    await request(app).delete(`/api/comments/${id}/like`).set('Origin', ORIGIN).expect(401);
     expect(await db.comment.count()).toBe(1);
+  });
+});
+
+describe('likes', () => {
+  it('[009-AC10] one like of one person, also with two requests at once', async () => {
+    const { id } = await write(owner, postId);
+    const reply = await write(owner, postId, 'reply', id);
+    const path = `/api/comments/${id}/like`;
+    const answers = await Promise.all([reader.put(path), reader.put(path)]);
+    expect(answers.map((res) => res.status)).toEqual([204, 204]);
+    await reader.put(path).expect(204);
+    await owner.put(path).expect(204); // my own comment too
+    await reader.put(`/api/comments/${reply.id}/like`).expect(204);
+    expect((await commentsOf(reader, postId)).items[0]).toMatchObject({ counts: { likes: 2 }, viewer: { liked: true } });
+    expect((await repliesOf(owner, id)).items[0]).toMatchObject({ counts: { likes: 1 }, viewer: { liked: false } });
+
+    await reader.delete(path).expect(204);
+    await reader.delete(path).expect(204);
+    expect((await commentsOf(reader, postId)).items[0]).toMatchObject({ counts: { likes: 1 }, viewer: { liked: false } });
+    await reader.delete(`/api/comments/${MISSING}/like`).expect(204);
+    await reader.delete('/api/comments/%00/like').expect(204);
+  });
+
+  it('[009-AC10] a comment deleted at the moment of liking is not found', async () => {
+    const { id } = await write(owner, postId);
+    const createMany = async (args: Prisma.CommentLikeCreateManyArgs) => {
+      await db.comment.delete({ where: { id } });
+      return db.commentLike.createMany(args);
+    };
+    const findUnique = db.comment.findUnique.bind(db.comment);
+    const slowDb = { post: db.post, comment: { findUnique }, commentLike: { createMany } } as unknown as PrismaClient;
+    await expect(likeComment(slowDb, reader.id, id)).rejects.toMatchObject({ status: 404, code: 'NOT_FOUND' });
+  });
+});
+
+describe('deleting', () => {
+  it('[009-AC11] the writer and the owner of the post delete', async () => {
+    const [first, second] = [await write(reader, postId), await write(reader, postId)];
+    await reader.delete(`/api/comments/${first.id}`).expect(204);
+    await owner.delete(`/api/comments/${second.id}`).expect(204);
+    expect((await commentsOf(reader, postId)).ids).toEqual([]);
+    await reader.delete(`/api/comments/${first.id}`).expect(404);
+  });
+
+  it('[009-AC12] replies and likes leave with the comment, a deleted reply takes nothing', async () => {
+    const [comment, other] = [await write(owner, postId), await write(owner, postId)];
+    const [first, second] = [await write(reader, postId, 'first', comment.id), await write(owner, postId, 'second', comment.id)];
+    for (const { id } of [comment, first, other]) await putLike(reader, id);
+
+    await reader.delete(`/api/comments/${first.id}`).expect(204);
+    expect((await repliesOf(reader, comment.id)).ids).toEqual([second.id]);
+    expect((await commentsOf(reader, postId)).ids).toHaveLength(2);
+
+    await owner.delete(`/api/comments/${comment.id}`).expect(204);
+    expect((await db.comment.findMany()).map((row) => row.id)).toEqual([other.id]);
+    expect((await db.commentLike.findMany()).map((row) => row.commentId)).toEqual([other.id]);
+  });
+
+  it('[009-AC13] others get 403 and the site knows it', async () => {
+    const stranger = await newUser('stranger');
+    const comment = await write(stranger, postId);
+    const reply = await write(reader, postId, 'reply', comment.id);
+    // The writer of the comment may not delete the reply of another person.
+    const { body } = await stranger.delete(`/api/comments/${reply.id}`).expect(403);
+    expect(body).toEqual({ error: { code: 'FORBIDDEN' } });
+    await reader.delete(`/api/comments/${comment.id}`).expect(403);
+    expect(await db.comment.count()).toBe(2);
+    const canDelete = async (user: TestUser) =>
+      [...(await commentsOf(user, postId)).items, ...(await repliesOf(user, comment.id)).items].map(({ viewer }) => viewer.canDelete);
+    expect(await canDelete(stranger)).toEqual([true, false]);
+    expect(await canDelete(reader)).toEqual([false, true]);
+    expect(await canDelete(owner)).toEqual([true, true]);
+  });
+
+  it('[009-AC8] the number of the post counts replies too', async () => {
+    const count = async () => (await reader.get(`/api/posts/${postId}`).expect(200)).body.post.counts.comments;
+    const [first, second] = [await write(reader, postId), await write(owner, postId)];
+    for (const text of ['1', '2', '3']) await write(owner, postId, text, first.id);
+    expect(await count()).toBe(5);
+    await owner.delete(`/api/comments/${second.id}`).expect(204);
+    expect(await count()).toBe(4);
+    await owner.delete(`/api/comments/${first.id}`).expect(204);
+    expect(await count()).toBe(0);
   });
 });
