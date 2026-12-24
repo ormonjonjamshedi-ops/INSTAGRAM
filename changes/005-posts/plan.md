@@ -74,7 +74,7 @@ GET    /api/users/:username/posts?cursor&limit           200 { items: PostView[]
 
 - [x] T7 — «Пости нав»: матн, ҳисобкунак, тартиб, нашр, аз нав · AC: 005-AC18, 005-AC19, 005-AC20, 005-AC21, 005-AC22, 005-AC28 · files: frontend/src/features/create/, frontend/src/features/post/post-form.tsx, frontend/src/features/post/use-post-files.ts
 - [x] T8 — Экрани таҳрир · AC: 005-AC23, 005-AC24, 005-AC25, 005-AC26, 005-AC28 · files: frontend/src/features/post/edit-post-page.tsx, frontend/src/app/(site)/p/[id]/edit/page.tsx, frontend/src/features/post/edit-post.test.tsx
-- [ ] T9 — Санҷиш дар браузер бо сурат ва видеои ҳақиқӣ, далелҳо, матни PR-и дуюм · AC: 005-AC18, 005-AC22, 005-AC24, 005-AC28 · files: changes/005-posts/evidence.md
+- [x] T9 — Санҷиш дар браузер бо сурат ва видеои ҳақиқӣ, далелҳо, матни PR-и дуюм · AC: 005-AC18, 005-AC22, 005-AC24, 005-AC28 · files: changes/005-posts/evidence.md
 
 ## Coverage matrix
 
@@ -124,3 +124,7 @@ Must NOT:
 - 2026-12-24 — тасдиқи Муҳаммадалӣ («всё удверждаю»), якҷоя бо spec.
 - 2026-12-24 — T1–T6 иҷро шуданд. ↔ T4 ва T5 дар як ҷуфти commit. ↔ Дар тестҳо танҳо сервери сохта (`fake-server.ts`) рӯйхати холии постҳоро илова гирифт, тестҳои 003 тағйир наёфтанд.
 - 2026-12-24 — ↔ D4: агар сайт ҳангоми нест кардан 404 гирад, пост аллакай нест аст ва ин хато ҳисоб намешавад.
+- 2026-12-24 — қисми 1 дар `main`; T7–T9 иҷро шуданд. Тестҳои мавҷуда тағйир наёфтанд.
+- 2026-12-24 — ↔ `file-tile.tsx` аз `features/create/` ба `features/post/` кӯчид, чунки таҳрир низ онро истифода мебарад.
+- 2026-12-24 — ↔ ғайр аз файлҳои план боз `file-list.tsx`, `send-error.ts` ва `with-post.tsx` пайдо шуданд, то сохтан ва таҳрир кодро такрор накунанд.
+- 2026-12-24 — ↔ форма постро бо дархости алоҳида (`usePostToEdit`) як бор мегирад, то навсозии пинҳонӣ навиштаҳоро нест накунад.
