@@ -132,7 +132,7 @@ describe('pages', () => {
     for (const [name, text] of Object.entries(texts)) {
       await userEvent.click(main().getByRole('tab', { name }));
       expect(main().getByRole('tab', { name }).getAttribute('aria-selected')).toBe('true');
-      expect(within(main().getByRole('tabpanel')).getByText(text)).toBeDefined();
+      expect(await within(main().getByRole('tabpanel')).findByText(text)).toBeDefined();
     }
   });
 

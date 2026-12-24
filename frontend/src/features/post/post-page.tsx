@@ -6,6 +6,7 @@ import { useParams } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import { Avatar } from '../../shared/ui/avatar';
 import { profilePath } from '../profile/use-profile';
+import { SaveButton } from '../saves/save-button';
 import { postDate, postPath, usePost, type PostView } from './api';
 import { Carousel } from './carousel';
 import { DeletePost } from './delete-post';
@@ -31,7 +32,10 @@ function PostCard({ post }: { post: PostView }) {
         <time dateTime={post.createdAt} className="ml-auto shrink-0 text-xs text-muted">{postDate(post.createdAt)}</time>
       </header>
       <Carousel files={post.media} />
-      <ShareButton postId={post.id} />
+      <div className="flex flex-wrap items-center justify-between gap-x-4">
+        <ShareButton postId={post.id} />
+        <SaveButton postId={post.id} isSaved={post.viewer.saved} />
+      </div>
       {post.caption && <p className="text-sm wrap-anywhere whitespace-pre-line">{post.caption}</p>}
       {post.viewer.isOwner && (
         <section className="mt-6 flex flex-col items-start gap-4 border-t border-border pt-4 text-sm">
