@@ -34,6 +34,13 @@ const tiles = () => main().queryAllByRole('listitem').map((tile) => tile.getAttr
 const tile = (name: string) => within(main().getByRole('listitem', { name }));
 const sent = () => server.sent.map(({ what }) => what);
 const choose = (...files: File[]) => fireEvent.change(main().getByLabelText('Интихоби файлҳо'), { target: { files } });
+/** A video that is too long, but we learn it only after calling the returned function. */
+function longVideo() {
+  let openVideo = () => {};
+  video.seconds = 31;
+  video.opens = new Promise((done) => { openVideo = done; });
+  return openVideo;
+}
 async function open() {
   openSite('/create');
   await screen.findByRole('navigation');
@@ -77,9 +84,11 @@ describe('choosing', () => {
   });
 
   it('[004-AC2] a file refused later gives its place to the next one', async () => {
-    video.seconds = 31;
+    const openVideo = longVideo();
     await open();
     choose(videoFile('long.mp4'), ...Array.from({ length: 10 }, (_, i) => named(`a${i}.png`)));
+    await main().findByText(/Танҳо 10 файл/); // the video still has a place
+    openVideo();
     await waitFor(() => expect(main().getAllByText('Тайёр')).toHaveLength(10));
     expect(tiles()).toEqual(Array.from({ length: 10 }, (_, i) => `a${i}.png`));
     expect(main().getByText('long.mp4: Видео аз 30 сония дароз аст')).toBeDefined();
@@ -87,9 +96,11 @@ describe('choosing', () => {
   });
 
   it('[004-AC2] the message stays while some files are still not taken', async () => {
-    video.seconds = 31;
+    const openVideo = longVideo();
     await open();
     choose(videoFile('long.mp4'), ...Array.from({ length: 12 }, (_, i) => named(`a${i}.png`)));
+    await main().findByText(/Танҳо 10 файл/); // the video still has a place
+    openVideo();
     await waitFor(() => expect(main().getAllByText('Тайёр')).toHaveLength(10));
     expect(tiles()).toHaveLength(10);
     expect(main().getByText(/Танҳо 10 файл/)).toBeDefined();

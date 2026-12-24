@@ -8,6 +8,7 @@ const normal = {
   lostTracks: [] as object[], // tracks that the browser cannot make again
   fails: false, // stops in the middle
   waits: false, // works until it is cancelled
+  opens: Promise.resolve(), // the file is opened only after this
 };
 export const video = { ...normal, made: [] as object[], cancelled: 0, closed: 0 };
 export const resetVideo = () => Object.assign(video, normal, { made: [], cancelled: 0, closed: 0 });
@@ -22,6 +23,7 @@ export function videoFile(name = 'trip.mp4', size = 100): File {
 
 class Input {
   async getPrimaryVideoTrack() {
+    await video.opens;
     if (video.isBroken) throw new Error('unknown format');
     return video.hasPicture ? { getDisplayWidth: async () => video.width, getDisplayHeight: async () => video.height } : null;
   }
