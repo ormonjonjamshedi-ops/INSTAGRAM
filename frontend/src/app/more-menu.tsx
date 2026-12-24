@@ -1,7 +1,9 @@
-// The "More" button. It opens a small window with the language and the theme.
-import { Check, Menu, Moon, Sun } from 'lucide-react';
+// The "More" button. It opens a small window with the language, the theme, the password and logout.
+import { Check, KeyRound, LogOut, Menu, Moon, Sun } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
+import { useLogout } from '../features/auth/use-me';
 import { languages } from '../shared/i18n';
 import { getTheme, setTheme, themes, type Theme } from '../shared/theme/theme';
 import { iconStyle, itemStyle } from './item-style';
@@ -9,7 +11,8 @@ import { iconStyle, itemStyle } from './item-style';
 const themeIcons = { light: Sun, dark: Moon };
 
 export function MoreMenu() {
-  const { t, i18n } = useTranslation('shell');
+  const { t, i18n } = useTranslation(['shell', 'auth']);
+  const logout = useLogout();
   const [isOpen, setIsOpen] = useState(false);
   const [currentTheme, setCurrentTheme] = useState(getTheme);
 
@@ -55,6 +58,18 @@ export function MoreMenu() {
                 </Choice>
               );
             })}
+
+            <hr className="my-2 border-border" />
+
+            <Link to="/settings/account" className={lineStyle} onClick={() => setIsOpen(false)}>
+              <KeyRound aria-hidden className="size-4.5" />
+              {t('auth:password.title')}
+            </Link>
+            <button type="button" className={lineStyle} disabled={logout.isPending} onClick={() => logout.mutate()}>
+              <LogOut aria-hidden className="size-4.5" />
+              {t('auth:logout')}
+            </button>
+            {logout.isError && <p role="alert" className="px-3 py-2 text-xs">{t('auth:errors.NO_ANSWER')}</p>}
           </div>
         </>
       )}
@@ -62,13 +77,16 @@ export function MoreMenu() {
   );
 }
 
+const lineStyle =
+  'flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition-colors hover:bg-surface';
+
 type ChoiceProps = { isChosen: boolean; onClick: () => void; children: ReactNode };
 
 /** One line of the window. The chosen one has a blue check mark. */
 function Choice({ isChosen, onClick, children }: ChoiceProps) {
   return (
     <button type="button" aria-pressed={isChosen} onClick={onClick}
-      className={`flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition-colors hover:bg-surface ${isChosen ? 'font-semibold' : ''}`}>
+      className={`${lineStyle} ${isChosen ? 'font-semibold' : ''}`}>
       {children}
       {isChosen && <Check aria-hidden className="ml-auto size-4.5 text-accent" />}
     </button>

@@ -1,0 +1,26 @@
+import { useTranslation } from 'react-i18next';
+import { Link, useLocation } from 'react-router';
+import { Field, Form, GuestPage } from './auth-form';
+import { useEnter } from './use-me';
+
+export function RegisterPage() {
+  const { t } = useTranslation('auth');
+  const { search } = useLocation(); // keeps ?next=... when the guest goes to login
+  const { mutate, error, isPending } = useEnter('/auth/register');
+
+  return (
+    <GuestPage>
+      <Form button={t('register.button')} isSending={isPending} error={error} onSend={(values) => mutate(values)}>
+        <Field name="fullName" autoComplete="name" error={error} />
+        <Field name="username" autoComplete="username" error={error} />
+        <Field name="phone" type="tel" autoComplete="tel" placeholder="+992901234567" error={error} />
+        <Field name="email" type="email" autoComplete="email" error={error} />
+        <Field name="password" type="password" autoComplete="new-password" error={error} />
+      </Form>
+      <p className="mt-8 border-t border-border pt-6 text-center text-sm">
+        {t('register.hasAccount')}{' '}
+        <Link to={`/login${search}`} className="font-semibold text-accent hover:opacity-70">{t('register.toLogin')}</Link>
+      </p>
+    </GuestPage>
+  );
+}
