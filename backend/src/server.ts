@@ -7,7 +7,18 @@ try {
   const config = loadConfig(process.env);
   const app = createApp();
 
-  app.listen(config.port, () => {
+  app.listen(config.port, (error) => {
+    // Express also calls this function when the server could not start.
+    if (error) {
+      const portIsBusy = (error as NodeJS.ErrnoException).code === 'EADDRINUSE';
+      console.error(
+        portIsBusy
+          ? `Port ${config.port} is already in use. Stop the other program or change PORT in backend/.env.`
+          : error.message,
+      );
+      process.exit(1);
+    }
+
     console.log(`API listening on port ${config.port}`);
   });
 } catch (error) {
