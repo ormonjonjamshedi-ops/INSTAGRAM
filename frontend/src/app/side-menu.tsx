@@ -1,9 +1,9 @@
 // The menu of the site.
-// It shows only icons: the name is for screen readers and appears on mouse over.
-// Computer: a narrow column on the left. Phone: the logo and five icons on top, five icons at the bottom.
+// Computer: a narrow column of icons on the left. With the mouse over it, it opens and shows the names.
+// It opens over the page, so the page does not move. Phone: the logo and five icons on top, five icons at the bottom.
 import { useTranslation } from 'react-i18next';
 import { NavLink } from 'react-router';
-import { iconStyle, itemStyle } from './item-style';
+import { iconStyle, itemStyle, nameStyle } from './item-style';
 import { MenuLogo } from './logo';
 import { menuItems, phoneBottom, type MenuItem, type MenuKey } from './menu';
 import { MoreMenu } from './more-menu';
@@ -20,17 +20,20 @@ function placeOf(key: MenuKey): string {
 
 export function SideMenu() {
   return (
-    <nav className="sticky top-0 z-10 flex shrink-0 items-center justify-between border-b border-border bg-bg px-3 md:items-stretch md:justify-start md:h-dvh md:w-18 md:flex-col md:border-b-0 md:p-3">
-      <MenuLogo />
+    // This box keeps the narrow place in the page. On a phone it does nothing.
+    <div className="contents md:block md:w-18 md:shrink-0">
+      <nav className="group/menu sticky top-0 z-10 flex items-center justify-between border-b border-border bg-bg px-3 transition-[width,box-shadow] duration-200 md:fixed md:inset-y-0 md:left-0 md:w-18 md:flex-col md:items-stretch md:justify-start md:border-b-0 md:p-3 md:hover:w-61 md:hover:shadow-xl md:has-focus-visible:w-61 md:has-focus-visible:shadow-xl md:has-aria-expanded:w-61 md:has-aria-expanded:shadow-xl">
+        <MenuLogo />
 
-      <ul className="flex md:min-h-0 md:flex-1 md:flex-col">
-        {menuItems.map((item) => (
-          <li key={item.key} className={`md:max-h-14 md:flex-1 md:py-1 ${placeOf(item.key)}`}>
-            {item.key === 'more' ? <MoreMenu /> : <MenuLink item={item} />}
-          </li>
-        ))}
-      </ul>
-    </nav>
+        <ul className="flex md:min-h-0 md:flex-1 md:flex-col">
+          {menuItems.map((item) => (
+            <li key={item.key} className={`md:max-h-14 md:flex-1 md:py-1 ${placeOf(item.key)}`}>
+              {item.key === 'more' ? <MoreMenu /> : <MenuLink item={item} />}
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
   );
 }
 
@@ -40,12 +43,12 @@ function MenuLink({ item }: { item: MenuItem }) {
   const name = t(`menu.${item.key}`);
 
   return (
-    <NavLink to={item.to ?? '/'} end={item.key === 'home'} title={name} className={itemStyle}>
-      {/* The page that is open now has a filled icon. */}
+    <NavLink to={item.to ?? '/'} end={item.key === 'home'} className={itemStyle}>
+      {/* The page that is open now has a filled icon and bold text. */}
       {({ isActive }) => (
         <>
           {Icon && <Icon filled={isActive} className={iconStyle} />}
-          <span className="sr-only">{name}</span>
+          <span className={`${nameStyle} ${isActive ? 'font-bold' : ''}`}>{name}</span>
         </>
       )}
     </NavLink>

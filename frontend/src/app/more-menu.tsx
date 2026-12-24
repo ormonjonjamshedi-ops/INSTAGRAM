@@ -7,7 +7,7 @@ import { useLogout } from '../features/auth/use-me';
 import { languages } from '../shared/i18n';
 import { getTheme, setTheme, themes, type Theme } from '../shared/theme/theme';
 import { MoreIcon } from '../shared/ui/icons';
-import { iconStyle, itemStyle } from './item-style';
+import { iconStyle, itemStyle, nameStyle } from './item-style';
 
 const themeIcons = { light: Sun, dark: Moon };
 
@@ -28,10 +28,10 @@ export function MoreMenu() {
 
   return (
     <div className="relative md:h-full" onKeyDown={(event) => closeOnEscape(event.key)}>
-      <button type="button" className={itemStyle} title={t('menu.more')} aria-expanded={isOpen}
+      <button type="button" className={itemStyle} aria-expanded={isOpen}
         onClick={() => setIsOpen(!isOpen)}>
         <MoreIcon filled={isOpen} className={iconStyle} />
-        <span className="sr-only">{t('menu.more')}</span>
+        <span className={`${nameStyle} ${isOpen ? 'font-bold' : ''}`}>{t('menu.more')}</span>
       </button>
 
       {isOpen && (
