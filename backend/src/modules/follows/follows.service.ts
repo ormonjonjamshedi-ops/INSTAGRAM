@@ -102,8 +102,12 @@ export async function getPrivacy(db: PrismaClient, myId: string): Promise<boolea
  * подписчики остаются, а старые запросы ждут моего ответа.
  */
 export async function setPrivacy(db: PrismaClient, myId: string, isPrivate: boolean): Promise<void> {
-  // Функция 010 добавит здесь исключение для сохранённых постов (R-024).
-  await db.user.update({ where: { id: myId }, data: { isPrivate } });
+  await db.$transaction(async (tx) => {
+    const { count } = await tx.user.updateMany({ where: { id: myId, isPrivate: !isPrivate }, data: { isPrivate } });
+    if (count === 0 || !isPrivate) return; // nothing changed, or the account is open now
+    // Whoever saved my posts before this moment still sees them (R-024).
+    await tx.savedPost.updateMany({ where: { post: { authorId: myId } }, data: { keepVisible: true } });
+  });
 }
 
 type Person = UserCard & { followState: FollowState };
