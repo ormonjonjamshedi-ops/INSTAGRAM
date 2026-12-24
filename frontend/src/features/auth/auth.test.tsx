@@ -102,6 +102,19 @@ describe('login page', () => {
     expect(sent).toEqual([{ url: '/api/auth/login', body: { email: 'anna@example.com', password: 'first-password' } }]);
   });
 
+  it('[002-AC6] the eye shows and hides the password without sending the form', async () => {
+    open('/login');
+    await type('Парол', 'first-password');
+    const input = screen.getByLabelText<HTMLInputElement>('Парол');
+    expect(input.type).toBe('password');
+    await press('Нишон додани парол');
+    expect(input.type).toBe('text');
+    expect(input.value).toBe('first-password');
+    await press('Пинҳон кардани парол');
+    expect(input.type).toBe('password');
+    expect(sent).toEqual([]);
+  });
+
   it.each([
     [401, 'INVALID_CREDENTIALS', 'Email ё парол нодуруст аст'],
     [423, 'ACCOUNT_LOCKED', 'Баъди 5 хато аккаунт баста шуд. Баъди 15 дақиқа аз нав кӯшиш кунед.'],
