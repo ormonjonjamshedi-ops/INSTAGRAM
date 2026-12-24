@@ -315,6 +315,7 @@ ALTER TABLE "MediaBlob" ALTER COLUMN "data" SET STORAGE EXTERNAL;
 ### Follow
 
 - Аккаунти кушода: дарҳол `ACCEPTED`. Пӯшида: `PENDING`.
+- Агар аккаунт кушода шуда бошад, `PUT /users/:id/follow` дархости `PENDING`-и худи корбарро `ACCEPTED` мекунад (Q-154).
 - Рад кардан ва бекор кардан сатрро нест мекунанд.
 - Кушода шудани аккаунт дархостҳоро худкор қабул намекунад (Q-034).
 - Худро follow кардан манъ аст.
