@@ -1,18 +1,30 @@
-// The tab "Posts" of a profile: small pictures in three columns.
-import { Copy, Grid3x3, LoaderCircle, Play } from 'lucide-react';
+// Posts as small pictures in three columns: the tabs of a profile.
+import { Copy, Grid3x3, LoaderCircle, Play, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { quietButton } from '../../shared/ui/button-style';
 import { EmptyState } from '../../shared/ui/empty-state';
 import { PrivateAccount } from '../follow/private-account';
-import { isStatus, postDate, postPath, useUserPosts, type PostView } from './api';
+import { isStatus, postDate, postPath, useUserPosts, type PostView, type usePostList } from './api';
 
 export function PostGrid({ username }: { username: string }) {
+  const { t } = useTranslation('profile');
+  const list = useUserPosts(username);
+  if (isStatus(list.error, 403)) return <PrivateAccount />; // the account was closed a moment ago
+  return <PostList list={list} icon={Grid3x3} empty={t('empty.posts')} />;
+}
+
+type PostListProps = {
+  list: ReturnType<typeof usePostList>;
+  icon: LucideIcon; // these two are shown when there are no posts
+  empty: string;
+};
+
+export function PostList({ list, icon, empty }: PostListProps) {
   const { t } = useTranslation('post');
-  const { data, error, isFetching, hasNextPage, isFetchingNextPage, fetchNextPage, refetch } = useUserPosts(username);
+  const { data, error, isFetching, hasNextPage, isFetchingNextPage, fetchNextPage, refetch } = list;
   const posts = data?.pages.flatMap((page) => page.items);
 
-  if (isStatus(error, 403)) return <PrivateAccount />; // the account was closed a moment ago
   if (!posts && isFetching) {
     return (
       <p role="status" className="flex items-center justify-center gap-3 py-20 text-muted">
@@ -29,7 +41,7 @@ export function PostGrid({ username }: { username: string }) {
       </div>
     );
   }
-  if (posts.length === 0) return <EmptyState icon={Grid3x3} heading="h2" title={t('profile:empty.posts')} />;
+  if (posts.length === 0) return <EmptyState icon={icon} heading="h2" title={empty} />;
 
   return (
     <>
