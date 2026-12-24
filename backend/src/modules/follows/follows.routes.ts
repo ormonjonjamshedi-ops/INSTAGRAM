@@ -9,6 +9,7 @@ import {
   getPrivacy,
   listPeople,
   listRequests,
+  listSuggestions,
   rejectRequest,
   removeFollower,
   setPrivacy,
@@ -29,6 +30,11 @@ export function followRoutes(db: PrismaClient): Router {
     const me = res.locals.user as Me;
     await unfollow(db, me.id, String(req.params.id));
     res.status(204).end();
+  });
+
+  router.get('/suggestions', requireUser(db), async (req, res) => {
+    const me = res.locals.user as Me;
+    res.set('Cache-Control', 'no-store').json(await listSuggestions(db, me.id, readPage(req.query)));
   });
 
   // Два одинаковых адреса: /:username/followers и /:username/following.

@@ -164,3 +164,29 @@ export async function followCounts(db: PrismaClient, userId: string): Promise<{ 
   ]);
   return { followers, following };
 }
+
+/** Люди, на которых я ещё не подписан: новые в проекте сверху. */
+export async function listSuggestions(db: PrismaClient, myId: string, { limit, after }: Page) {
+  const users = await db.user.findMany({
+    where: {
+      id: { not: myId }, // себя не показываем
+      followers: { none: { followerId: myId, status: 'ACCEPTED' } }, // моих подписок тоже нет
+      ...(after && {
+        OR: [{ createdAt: { lt: after.date } }, { createdAt: after.date, id: { lt: after.id } }],
+      }),
+    },
+    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    take: limit + 1,
+    select: {
+      ...cardFields,
+      createdAt: true,
+      isPrivate: true,
+      followers: { where: { followerId: myId }, select: { status: true } },
+    },
+  });
+
+  const shown = users.slice(0, limit);
+  const last = shown.at(-1);
+  const items: Person[] = shown.map((user) => ({ ...toCard(user), followState: stateOf(user) }));
+  return { items, nextCursor: users.length > limit && last ? makeCursor({ date: last.createdAt, id: last.id }) : null };
+}

@@ -71,7 +71,7 @@ GET    /api/users/suggestions?cursor&limit       200 { items: Person[], nextCurs
 - [x] T3 — Дархостҳо: рӯйхат, шумора, қабул, рад · AC: 006-AC7, 006-AC8, 006-AC9, 006-AC10, 006-AC11 · files: backend/src/modules/follows/follows.routes.ts, backend/src/modules/follows/follows.schema.ts, backend/src/modules/follows/follows.service.ts, backend/tests/follows.test.ts
 - [x] T4 — Аккаунти кушода ва пӯшида · AC: 006-AC12, 006-AC13, 006-AC14, 006-AC15 · files: backend/src/modules/follows/follows.routes.ts, backend/src/modules/follows/follows.schema.ts, backend/src/modules/follows/follows.service.ts, backend/tests/follows.test.ts, tz/architecture.md
 - [x] T5 — Обуначиён, обунаҳо, нест кардани обуначӣ, шумораҳо · AC: 006-AC16, 006-AC17, 006-AC18, 006-AC29 · files: backend/src/modules/follows/follows.routes.ts, backend/src/modules/follows/follows.service.ts, backend/tests/follows.test.ts
-- [ ] T6 — Тавсияҳо бо `limit`, ва меҳмон дар ҳамаи роҳҳо · AC: 006-AC21, 006-AC22, 006-AC26 · files: backend/src/modules/follows/follows.routes.ts, backend/src/modules/follows/follows.service.ts, backend/tests/follows.test.ts
+- [x] T6 — Тавсияҳо бо `limit`, ва меҳмон дар ҳамаи роҳҳо · AC: 006-AC21, 006-AC22, 006-AC26 · files: backend/src/modules/follows/follows.routes.ts, backend/src/modules/follows/follows.service.ts, backend/tests/follows.test.ts
 
 ## Coverage matrix
 

@@ -40,6 +40,7 @@ const privacy = (who: Person) => send('get', '/api/me/privacy', who);
 const choose = (who: Person, body: object) => send('put', '/api/me/privacy', who).send(body);
 const list = (who: Person, username: string, side: 'followers' | 'following', query = '') =>
   send('get', `/api/users/${username}/${side}${query}`, who);
+const suggestions = (who: Person, query = '') => send('get', `/api/users/suggestions${query}`, who);
 const names = (res: request.Response) => res.body.items.map((item: { username: string }) => item.username);
 const rows = () => db.follow.findMany({ select: { followerId: true, targetId: true, status: true } });
 
@@ -376,5 +377,75 @@ describe('followers and following', () => {
     await setPrivate(owner.id, true);
     await follow(waiting, owner.id);
     expect(await followCounts(db, owner.id)).toEqual({ followers: 1, following: 1 });
+  });
+});
+
+describe('suggestions', () => {
+  it('[006-AC21] suggestions are new first, without me and my follows', async () => {
+    const [anna, me] = [await person('anna'), await person('me.me')];
+    const [bek, friend] = [await person('bek'), await person('friend')];
+    await follow(me, friend.id);
+    await follow(anna, me.id); // подписка на меня человека не прячет
+
+    const res = await suggestions(me);
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({
+      items: [
+        { id: bek.id, username: 'bek', fullName: 'bek', avatarUrl: null, followState: 'none' },
+        { id: anna.id, username: 'anna', fullName: 'anna', avatarUrl: null, followState: 'none' },
+      ],
+      nextCursor: null,
+    });
+  });
+
+  it('[006-AC21] ten at a time without repeats, and limit=5 for the right column', async () => {
+    const me = await person('me.me');
+    const createdAt = new Date();
+    await db.user.createMany({
+      data: Array.from({ length: 13 }, (_, i) => ({
+        fullName: `n${i}`, username: `user${i}`, email: `u${i}@example.com`, phone: `+7000000${i}`, passwordHash: 'x', createdAt,
+      })),
+    });
+    expect((await suggestions(me, '?limit=5')).body.items).toHaveLength(5);
+    const first = await suggestions(me);
+    const second = await suggestions(me, `?cursor=${first.body.nextCursor}`);
+    expect(first.body.items).toHaveLength(10);
+    expect(second.body.items).toHaveLength(3);
+    expect(second.body.nextCursor).toBeNull();
+    expect(new Set([...names(first), ...names(second)]).size).toBe(13);
+  });
+
+  it('[006-AC22] a waiting person stays with the right state', async () => {
+    const [me, closed] = [await person('me.me'), await person('closed', true)];
+    await follow(me, closed.id);
+    expect((await suggestions(me)).body.items[0]).toMatchObject({ username: 'closed', followState: 'requested' });
+    await setPrivate(closed.id, false);
+    expect((await suggestions(me)).body.items[0]).toMatchObject({ username: 'closed', followState: 'none' });
+    await follow(me, closed.id);
+    expect((await suggestions(me)).body.items).toEqual([]);
+  });
+});
+
+describe('guest', () => {
+  it('[006-AC26] a guest gets 401 everywhere', async () => {
+    const anna = await person('anna');
+    const guest: Person = { id: '', cookie: '' };
+    const all = [
+      follow(guest, anna.id),
+      unfollow(guest, anna.id),
+      requests(guest),
+      answer(guest, anna.id, 'accept'),
+      answer(guest, anna.id, 'reject'),
+      privacy(guest),
+      choose(guest, { isPrivate: true }),
+      list(guest, 'anna', 'followers'),
+      list(guest, 'anna', 'following'),
+      send('delete', `/api/me/followers/${anna.id}`, guest),
+      suggestions(guest),
+    ];
+    for (const res of await Promise.all(all)) {
+      expect(res.status).toBe(401);
+      expect(res.body).toEqual({ error: { code: 'UNAUTHENTICATED' } });
+    }
   });
 });
