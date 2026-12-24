@@ -1,40 +1,20 @@
 'use client';
 
 // /p/<id>: one post.
-import { CircleAlert, LoaderCircle } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import { Avatar } from '../../shared/ui/avatar';
-import { mainButton } from '../../shared/ui/button-style';
-import { EmptyState } from '../../shared/ui/empty-state';
-import { NotFoundPage } from '../../shell/not-found-page';
 import { profilePath } from '../profile/use-profile';
-import { isStatus, postDate, usePost, type PostView } from './api';
+import { postDate, postPath, usePost, type PostView } from './api';
 import { Carousel } from './carousel';
 import { DeletePost } from './delete-post';
 import { ShareButton } from './share-button';
+import { WithPost } from './with-post';
 
 export function PostPage() {
-  const { t } = useTranslation('post');
   const { id } = useParams<{ id: string }>();
-  const { data: post, error, isFetching, refetch } = usePost(id);
-
-  if (isStatus(error, 404)) return <NotFoundPage />; // hidden, deleted or never existed: the same page
-  if (post) return <PostCard key={post.id} post={post} />;
-  if (isFetching) {
-    return (
-      <p role="status" className="flex items-center justify-center gap-3 py-20 text-muted">
-        <LoaderCircle aria-hidden className="size-6 animate-spin" />
-        {t('loading')}
-      </p>
-    );
-  }
-  return (
-    <EmptyState icon={CircleAlert} title={t('failed')}>
-      <button type="button" className={mainButton} onClick={() => void refetch()}>{t('retry')}</button>
-    </EmptyState>
-  );
+  return <WithPost query={usePost(id)}>{(post) => <PostCard key={post.id} post={post} />}</WithPost>;
 }
 
 function PostCard({ post }: { post: PostView }) {
@@ -53,7 +33,12 @@ function PostCard({ post }: { post: PostView }) {
       <Carousel files={post.media} />
       <ShareButton postId={post.id} />
       {post.caption && <p className="text-sm wrap-anywhere whitespace-pre-line">{post.caption}</p>}
-      {post.viewer.isOwner && <DeletePost post={post} />}
+      {post.viewer.isOwner && (
+        <section className="mt-6 flex flex-col items-start gap-4 border-t border-border pt-4 text-sm">
+          <Link href={`${postPath(post.id)}/edit`} className="font-semibold hover:opacity-70">{t('editing.open')}</Link>
+          <DeletePost post={post} />
+        </section>
+      )}
     </article>
   );
 }

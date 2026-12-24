@@ -24,11 +24,24 @@ export const postDate = (date: string) => new Date(date).toLocaleString('ru-RU',
 
 export const isStatus = (error: Error | null, status: number) => error instanceof ApiError && error.status === status;
 
+const askPost = async (id: string) => (await api<{ post: PostView }>(`/posts/${encodeURIComponent(id)}`)).post;
+
 export function usePost(id: string) {
   return useQuery({
     queryKey: ['post', id],
-    queryFn: async () => (await api<{ post: PostView }>(`/posts/${encodeURIComponent(id)}`)).post,
+    queryFn: () => askPost(id),
     retry: false, // the page has its own "again" button
+  });
+}
+
+/** The post for the edit form. We ask once, when the form opens: a later answer must not disturb the person who writes. */
+export function usePostToEdit(id: string) {
+  return useQuery({
+    queryKey: ['post', id, 'edit'],
+    queryFn: () => askPost(id),
+    retry: false,
+    staleTime: Infinity, // do not ask again while the form is open
+    gcTime: 0, // forget it when the form closes: the next time we need the newest post
   });
 }
 
@@ -55,6 +68,18 @@ export function useCreatePost(onCreated: (post: PostView) => void) {
     onSuccess: (post) => {
       showPost(client, post);
       onCreated(post);
+    },
+  });
+}
+
+/** `onSaved` goes back to the page of the post. Saving the same thing twice is safe. */
+export function useSavePost(id: string, onSaved: () => void) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: PostDraft) => (await api<{ post: PostView }>(`/posts/${id}`, { method: 'PATCH', body })).post,
+    onSuccess: (post) => {
+      showPost(client, post);
+      onSaved();
     },
   });
 }
