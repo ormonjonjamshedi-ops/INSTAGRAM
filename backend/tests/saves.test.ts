@@ -187,3 +187,94 @@ describe('saving a post', () => {
     await reader.put(path).expect(404);
   });
 });
+
+describe('my saved posts', () => {
+  const list = async (user: TestUser, query = '') => {
+    const { body } = await user.get(`/api/me/saved${query}`).expect(200);
+    return { ids: body.items.map((post: { id: string }) => post.id) as string[], items: body.items, nextCursor: body.nextCursor as string | null };
+  };
+  /** Posts that the reader saved one after another. The first one is the oldest save. */
+  async function savedPosts(author: TestUser, reader: TestUser, count: number) {
+    const ids: string[] = [];
+    for (let i = 0; i < count; i += 1) {
+      // The dates of the posts go the other way: the list must look at the date of the save.
+      const post = await db.post.create({ data: { authorId: author.id, createdAt: new Date(2026, 0, 28 - i) } });
+      await db.savedPost.create({ data: { userId: reader.id, postId: post.id, createdAt: new Date(2026, 5, 1 + i) } });
+      ids.push(post.id);
+    }
+    return ids;
+  }
+
+  it('[010-AC1] [010-AC2] a post appears after saving and leaves after removing', async () => {
+    const [author, reader] = [await newUser('author'), await newUser('reader')];
+    const post = await newPost(author);
+    expect(await list(reader)).toEqual({ ids: [], items: [], nextCursor: null });
+    await reader.put(`/api/posts/${post.id}/save`).expect(204);
+    const { items } = await list(reader);
+    expect(items).toMatchObject([{ id: post.id, author: { username: 'author' }, viewer: { saved: true }, media: [{ url: post.photo }] }]);
+    await reader.delete(`/api/posts/${post.id}/save`).expect(204);
+    expect((await list(reader)).ids).toEqual([]);
+  });
+
+  it('[010-AC5] a guest gets no list', async () => {
+    await request(app).get('/api/me/saved').expect(401);
+  });
+
+  it('[010-AC6] newest saved first, ten at a time', async () => {
+    const [author, reader] = [await newUser('author'), await newUser('reader')];
+    const newestFirst = (await savedPosts(author, reader, 12)).reverse();
+    const first = await list(reader);
+    expect(first.ids).toEqual(newestFirst.slice(0, 10));
+    const second = await list(reader, `?cursor=${first.nextCursor}`);
+    expect(second).toMatchObject({ ids: newestFirst.slice(10), nextCursor: null });
+    await reader.get('/api/me/saved?cursor=wrong').expect(400);
+  });
+
+  it('[010-AC6] posts saved in the same moment are neither lost nor repeated', async () => {
+    const [author, reader] = [await newUser('author'), await newUser('reader')];
+    const ids = await savedPosts(author, reader, 5);
+    await db.savedPost.updateMany({ data: { createdAt: new Date(2026, 5, 1) } });
+    const first = await list(reader, '?limit=3');
+    const second = await list(reader, `?limit=3&cursor=${first.nextCursor}`);
+    expect([...first.ids, ...second.ids].sort()).toEqual([...ids].sort());
+  });
+
+  it('[010-AC7] nobody else gets my list', async () => {
+    const [author, reader] = [await newUser('author'), await newUser('reader')];
+    await savedPosts(author, reader, 1);
+    expect((await list(author)).ids).toEqual([]); // the author does not see who saved the post
+    await author.get('/api/users/reader/saved').expect(404);
+  });
+
+  it('[010-AC8] hidden posts are skipped, the page stays full, they come back with the right', async () => {
+    const [author, closed, reader] = [await newUser('author'), await newUser('closed'), await newUser('reader')];
+    const visible = await savedPosts(author, reader, 11);
+    const hidden = await newPost(closed);
+    await setPrivate(closed, true);
+    await save(reader, hidden.id); // the newest save
+
+    const first = await list(reader);
+    expect(first.ids).toEqual([...visible].reverse().slice(0, 10));
+    expect(first.nextCursor).not.toBeNull();
+
+    await accept(reader, closed);
+    expect((await list(reader)).ids[0]).toBe(hidden.id);
+    await db.post.delete({ where: { id: hidden.id } });
+    expect((await list(reader)).ids).toEqual(first.ids);
+  });
+
+  it('[010-AC10] [010-AC11] after closing only the posts saved before it stay', async () => {
+    const [author, reader] = [await newUser('author'), await newUser('reader')];
+    const [before, after] = [await newPost(author), await newPost(author)];
+    await save(reader, before.id);
+    await setPrivate(author, true);
+    await accept(reader, author);
+    await save(reader, after.id);
+    expect((await list(reader)).ids).toEqual([after.id, before.id]);
+
+    await author.delete(`/api/me/followers/${reader.id}`).expect(204);
+    expect((await list(reader)).ids).toEqual([before.id]);
+    await reader.get(`/api/posts/${before.id}`).expect(200);
+    await reader.get(`/api/posts/${after.id}`).expect(404);
+  });
+});
