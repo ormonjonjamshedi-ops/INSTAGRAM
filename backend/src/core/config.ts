@@ -13,7 +13,8 @@ const settingsRules = z.object({
   DATABASE_URL: z.string().min(1),
   // An empty line "PORT=" means the same as no line.
   PORT: z.preprocess((value) => (value === '' ? undefined : value), z.coerce.number().int().positive().default(3000)),
-  APP_ORIGIN: z.url().default('http://localhost:5173'),
+  // Without http:// the address is read wrongly, and every form of the site gets 403.
+  APP_ORIGIN: z.url({ protocol: /^https?$/ }).default('http://localhost:5173'),
 });
 
 /** Copies the settings from backend/.env into process.env. */
