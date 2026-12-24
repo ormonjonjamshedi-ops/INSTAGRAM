@@ -14,7 +14,7 @@ export async function removeForgottenFiles(db: PrismaClient, now = new Date()): 
       SELECT "id" FROM "Media" WHERE "id" = ANY(${files.map((file) => file.id)}) FOR UPDATE SKIP LOCKED`;
     const { count } = await tx.media.deleteMany({ where: { ...isForgotten, id: { in: free.map((file) => file.id) } } });
     return count;
-  });
+  }, { timeout: 60_000 }); // many big files need more than the usual 5 seconds
 }
 
 /** Cleans now and then every hour. */

@@ -31,7 +31,7 @@ export function useUploadList() {
   const [isTooMany, setIsTooMany] = useState(false);
 
   const jobs = useRef(new Map<string, Job>());
-  const extra = useRef<File[]>([]); // chosen, but there was no place for them
+  const line = useRef<Pick<Job, 'file' | 'kind'>[]>([]); // good files that wait for a free place
   const lastKey = useRef(0);
   const isOpen = useRef(true);
   // Two queues: every new task starts after the last one.
@@ -56,28 +56,31 @@ export function useUploadList() {
 
   function add(files: File[]) {
     setRefused([]);
-    setIsTooMany(false);
     choosing.current = choosing.current.then(async () => {
-      extra.current = [];
-      for (const file of files) await addOne(file);
+      for (const file of files) await check(file);
     });
   }
 
-  async function addOne(file: File) {
+  async function check(file: File) {
     const kind = await findKind(file).catch(() => null); // the file may be gone already
     if (!isOpen.current) return;
     if (!kind) return refuse(file.name, 'FILE_TYPE');
     if (file.size > limits[kind].bytes) return refuse(file.name, limits[kind].error);
-    if (jobs.current.size >= MAX_FILES) {
-      extra.current.push(file);
-      return setIsTooMany(true);
-    }
+    line.current.push({ file, kind });
+    fillPlaces();
+  }
 
-    const key = String((lastKey.current += 1));
-    const previewUrl = URL.createObjectURL(file);
-    jobs.current.set(key, { file, kind, previewUrl, stop: new AbortController() });
-    setItems((old) => [...old, { key, name: file.name, kind, previewUrl, state: 'waiting', progress: 0 }]);
-    start(key);
+  /** Takes files from the start of the line while there are free places. */
+  function fillPlaces() {
+    while (line.current.length > 0 && jobs.current.size < MAX_FILES) {
+      const { file, kind } = line.current.shift()!;
+      const key = String((lastKey.current += 1));
+      const previewUrl = URL.createObjectURL(file);
+      jobs.current.set(key, { file, kind, previewUrl, stop: new AbortController() });
+      setItems((old) => [...old, { key, name: file.name, kind, previewUrl, state: 'waiting', progress: 0 }]);
+      start(key);
+    }
+    setIsTooMany(line.current.length > 0);
   }
 
   function start(key: string) {
@@ -108,24 +111,16 @@ export function useUploadList() {
       if (error instanceof ApiError && [400, 413, 415].includes(error.status)) {
         drop(key);
         refuse(job.file.name, job.kind === 'video' && code === 'FILE_TOO_LARGE' ? 'VIDEO_FAILED' : code);
-        takeNextExtra();
+        fillPlaces(); // a refused file does not count, the next one takes its place
       } else {
         change(key, { state: 'failed', error: code });
       }
     }
   }
 
-  /** A refused file does not count, so its place goes to the next chosen file. */
-  function takeNextExtra() {
-    const next = extra.current.shift();
-    if (!next) return;
-    setIsTooMany(extra.current.length > 0);
-    choosing.current = choosing.current.then(() => addOne(next));
-  }
-
   /** The user does not want this file. */
   function remove(key: string) {
-    extra.current = [];
+    line.current = [];
     setIsTooMany(false);
     drop(key);
   }
