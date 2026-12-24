@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const css = readFileSync(new URL('./theme.css', `file://${import.meta.dirname.replaceAll('\\', '/')}/`), 'utf8');
@@ -12,5 +13,14 @@ describe('colours', () => {
     expect(b).toBeGreaterThan(Math.max(r!, g!));
     expect(css).toContain('--color-*: initial');
     expect(css).not.toMatch(/rgb\(|hsl\(|oklch\(/);
+  });
+
+  it('[001-AC21] components use only the tokens, never their own colours', () => {
+    const src = join(import.meta.dirname, '..');
+    const files = readdirSync(src, { recursive: true, encoding: 'utf8' }).filter((f) => /(?<!\.test)\.tsx?$/.test(f));
+    expect(files.length).toBeGreaterThan(10);
+    const ownColour = /#[0-9a-f]{3,8}\b|\b(rgb|hsl|oklch)a?\(/i;
+    expect(files.filter((f) => ownColour.test(readFileSync(join(src, f), 'utf8')))).toEqual([]);
+    expect(css).not.toMatch(/#[0-9a-f]{3,4}\b(?![0-9a-f])/i);
   });
 });

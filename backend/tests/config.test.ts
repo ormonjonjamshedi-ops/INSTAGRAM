@@ -15,4 +15,8 @@ describe('config', () => {
   it('[001-AC29] uses port 3000 by default', () => {
     expect(loadConfig({ DATABASE_URL: 'x' })).toEqual({ databaseUrl: 'x', port: 3000, appOrigin: 'http://localhost:5173' });
   });
+
+  it('[001-AC29] an empty PORT means the default port', () => {
+    expect(loadConfig({ DATABASE_URL: 'x', PORT: '' }).port).toBe(3000);
+  });
 });

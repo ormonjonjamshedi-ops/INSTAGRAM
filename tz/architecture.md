@@ -364,7 +364,7 @@ ALTER TABLE "MediaBlob" ALTER COLUMN "data" SET STORAGE EXTERNAL;
 | `APP_ORIGIN` | Суроғаи сайт, масалан `http://localhost:5173` |
 | `PORT` | Порти сервер |
 
-**Дар компютер:** Vite `/api`-ро ба `http://localhost:3000` мегузаронад, мисли Vercel. Ҳар аъзо базаи маҳаллии худро дорад.
+**Дар компютер:** Vite `/api`-ро ба сервери маҳаллӣ (порти `PORT` аз `backend/.env`, пешфарз 3000) мегузаронад, мисли Vercel. Ҳар аъзо базаи маҳаллии худро дорад.
 
 **Vercel:** папкаи асосӣ `frontend`, файли `frontend/vercel.json`:
 

@@ -72,4 +72,24 @@ describe('server status', () => {
     await wait(87000);
     expect(failed()).not.toBeNull();
   });
+
+  it('[001-AC13] retry asks the server again and can recover', async () => {
+    let up = false;
+    open(async () => (up ? ok() : new Response('', { status: 502 })));
+    await wait(90000);
+    const before = vi.mocked(fetch).mock.calls.length;
+    up = true;
+    fireEvent.click(screen.getByRole('button', { name: 'Аз нав' }));
+    await wait(100);
+    expect(vi.mocked(fetch).mock.calls.length).toBe(before + 1);
+    await wait(90000);
+    expect(waking()).toBeNull();
+    expect(failed()).toBeNull();
+  });
+
+  it('[001-AC11] one request cannot wait forever', async () => {
+    open(silent);
+    await wait(0);
+    expect(vi.mocked(fetch).mock.calls[0]?.[1]?.signal).toBeInstanceOf(AbortSignal);
+  });
 });
