@@ -37,6 +37,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
   localStorage.clear();
 });
@@ -236,7 +237,6 @@ describe('account', () => {
     expect(await screen.findByRole('img', { name: 'Lahza' })).toBeDefined();
     await waitFor(() => expect(stay).toHaveBeenCalledWith(null, '', '/login?next=%2Freels'));
     expect(screen.getByRole('img', { name: 'Lahza' })).toBeDefined();
-    stay.mockRestore();
   });
 
   it('[002-AC12] the password page is in More and confirms the change', async () => {
