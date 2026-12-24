@@ -7,7 +7,7 @@ import { authRoutes } from './modules/auth/auth.routes.js';
 import { followRequestRoutes, followRoutes, myFollowerRoutes, privacyRoutes } from './modules/follows/follows.routes.js';
 import { healthRoutes } from './modules/health/health.routes.js';
 import { mediaRoutes } from './modules/media/media.routes.js';
-import { postRoutes } from './modules/posts/posts.routes.js';
+import { postRoutes, userPostRoutes } from './modules/posts/posts.routes.js';
 import { meRoutes } from './modules/users/me.routes.js';
 import { usersRoutes } from './modules/users/users.routes.js';
 
@@ -28,6 +28,7 @@ export function createApp(db = prisma(), appOrigin = 'http://localhost:5173'): E
   app.use('/api/users', usersRoutes(db));
   app.use('/api/media', mediaRoutes(db));
   app.use('/api/posts', postRoutes(db));
+  app.use('/api/users', userPostRoutes(db));
 
   // These two stay last: they run when nothing above has answered.
   app.use(notFound);

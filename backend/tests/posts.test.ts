@@ -261,12 +261,12 @@ describe('editing a post', () => {
   });
 
   it('[005-AC25] a wrong change changes nothing', async () => {
+    const avatar = await setAvatar(anna);
     const [mine] = await photos(anna);
     const { post } = (await publish(anna, [mine!], 'old #tag').expect(201)).body;
     const [used] = await photos(anna);
     await publish(anna, [used!]).expect(201);
     const [foreign] = await photos(bobur);
-    const avatar = await setAvatar(anna);
     const [free] = await photos(anna);
 
     const changes = [
@@ -314,10 +314,13 @@ describe('the posts of a person', () => {
 
   it('[005-AC13] new first, ten at a time, every post once', async () => {
     const ids: string[] = [];
-    for (let i = 0; i < 12; i += 1) ids.push(await newPost(anna, String(i)));
+    for (let i = 0; i < 12; i += 1) {
+      const id = await newPost(anna, String(i));
+      // The first five are of the same moment: they must not be lost between two pages.
+      await db.post.update({ where: { id }, data: { createdAt: new Date(Date.UTC(2026, 0, Math.max(i, 4))) } });
+      ids.push(id);
+    }
     await newPost(bobur);
-    // Some posts of the same moment must not be lost between two pages.
-    await db.post.updateMany({ where: { id: { in: ids.slice(0, 5) } }, data: { createdAt: new Date('2026-01-01') } });
 
     const first = (await list(bobur).expect(200)).body;
     expect(first.items).toHaveLength(10);

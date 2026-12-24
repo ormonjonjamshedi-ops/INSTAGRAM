@@ -1,10 +1,11 @@
-// Posts: making a post, looking at it, and how it looks for the site.
-import { canViewPost } from '../../core/access.js';
+// Posts: making, showing, editing and deleting them.
+import { canViewContent, canViewPost } from '../../core/access.js';
 import { AppError } from '../../core/errors.js';
 import { mediaUrl } from '../../core/media-url.js';
+import { usernameRule } from '../../core/user-rules.js';
 import type { MediaKind, Prisma, PrismaClient } from '../../generated/prisma/client.js';
 import { findHashtags } from './hashtags.js';
-import type { NewPost } from './posts.schema.js';
+import { makeCursor, type NewPost, type Page, type PostChanges } from './posts.schema.js';
 
 export type PostView = {
   id: string;
@@ -81,6 +82,63 @@ export async function createPost(db: PrismaClient, myId: string, { caption, medi
     return post.id;
   });
   return getPost(db, myId, id);
+}
+
+/** Changes only what was sent. `mediaIds` is the whole new list: a file that is not in it is removed. */
+export async function editPost(db: PrismaClient, myId: string, id: string, { caption, mediaIds }: PostChanges): Promise<PostView> {
+  await checkOwner(db, myId, id);
+  await db.$transaction(async (tx) => {
+    await lockUser(tx, myId);
+    const { count } = await tx.post.updateMany({ where: { id }, data: { caption, editedAt: new Date() } });
+    if (count === 0) throw new AppError(404, 'NOT_FOUND'); // it was deleted a moment ago
+
+    if (mediaIds) {
+      await putFiles(tx, myId, id, mediaIds);
+      await tx.media.deleteMany({ where: { postId: id, id: { notIn: mediaIds } } });
+    }
+    if (caption !== undefined) {
+      await tx.postHashtag.deleteMany({ where: { postId: id } });
+      await saveHashtags(tx, id, caption);
+    }
+  });
+  return getPost(db, myId, id);
+}
+
+/** The database removes the files, comments, likes, saves and reposts itself (onDelete: Cascade). */
+export async function deletePost(db: PrismaClient, myId: string, id: string): Promise<void> {
+  await checkOwner(db, myId, id);
+  await db.post.deleteMany({ where: { id, authorId: myId } });
+}
+
+/** Whoever cannot see the post gets 404, so nobody learns that it exists. */
+async function checkOwner(db: PrismaClient, myId: string, id: string): Promise<void> {
+  const post = await getPost(db, myId, id);
+  if (!post.viewer.isOwner) throw new AppError(403, 'FORBIDDEN');
+}
+
+/** The posts of a person for his profile: new first. */
+export async function listPosts(db: PrismaClient, viewerId: string, typedName: string, { limit, after }: Page) {
+  const username = usernameRule.safeParse(typedName).data;
+  const author = username === undefined ? null : await db.user.findUnique({ where: { username }, select: { id: true } });
+  if (!author) throw new AppError(404, 'NOT_FOUND');
+  if (!(await canViewContent(db, viewerId, author.id))) throw new AppError(403, 'PRIVATE_ACCOUNT');
+
+  const rows = await db.post.findMany({
+    where: {
+      authorId: author.id,
+      ...(after && { OR: [{ createdAt: { lt: after.date } }, { createdAt: after.date, id: { lt: after.id } }] }),
+    },
+    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    take: limit + 1, // one more row shows that there is a next part
+    select: { id: true, createdAt: true },
+  });
+
+  const shown = rows.slice(0, limit);
+  const last = shown.at(-1);
+  return {
+    items: await toPostViews(db, viewerId, shown.map((row) => row.id)),
+    nextCursor: rows.length > limit && last ? makeCursor({ date: last.createdAt, id: last.id }) : null,
+  };
 }
 
 /**
