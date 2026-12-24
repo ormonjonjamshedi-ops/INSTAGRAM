@@ -27,10 +27,13 @@ async function person(username: string, isPrivate = false): Promise<Person> {
 }
 const setPrivate = (id: string, isPrivate: boolean) => db.user.update({ where: { id }, data: { isPrivate } });
 
-const send = (method: 'put' | 'delete', path: string, who: Person) =>
+const send = (method: 'get' | 'post' | 'put' | 'delete', path: string, who: Person) =>
   request(app)[method](path).set('Origin', ORIGIN).set('Cookie', who.cookie);
 const follow = (who: Person, id: string) => send('put', `/api/users/${id}/follow`, who);
 const unfollow = (who: Person, id: string) => send('delete', `/api/users/${id}/follow`, who);
+const requests = (who: Person, query = '') => send('get', `/api/me/follow-requests${query}`, who);
+const answer = (who: Person, id: string, word: 'accept' | 'reject') =>
+  send('post', `/api/me/follow-requests/${id}/${word}`, who);
 const rows = () => db.follow.findMany({ select: { followerId: true, targetId: true, status: true } });
 
 beforeEach(async () => {
@@ -113,5 +116,109 @@ describe('follow', () => {
     expect(res.status).toBe(404);
     expect(res.body.error.code).toBe('NOT_FOUND');
     expect(await rows()).toEqual([]);
+  });
+});
+
+describe('requests', () => {
+  it('[006-AC7] the owner sees only his waiting requests, newest first', async () => {
+    const [owner, other] = [await person('owner', true), await person('other', true)];
+    const [first, second, friend] = [await person('first'), await person('second'), await person('friend')];
+    await follow(first, owner.id);
+    await follow(second, owner.id);
+    await follow(second, other.id);
+    await follow(friend, owner.id);
+    await answer(owner, friend.id, 'accept');
+
+    const res = await requests(owner);
+    expect(res.status).toBe(200);
+    // Ровно эти поля: почты, телефона и пароля в ответе нет.
+    expect(res.body).toEqual({
+      items: [
+        { id: second.id, username: 'second', fullName: 'second', avatarUrl: null },
+        { id: first.id, username: 'first', fullName: 'first', avatarUrl: null },
+      ],
+      nextCursor: null,
+      total: 2,
+    });
+  });
+
+  it('[006-AC7] the list comes ten at a time without repeats, also with equal dates', async () => {
+    const owner = await person('owner', true);
+    const users = await db.user.createManyAndReturn({
+      data: Array.from({ length: 23 }, (_, i) => ({
+        fullName: `n${i}`, username: `user${i}`, email: `u${i}@example.com`, phone: `+7000000${i}`, passwordHash: 'x',
+      })),
+      select: { id: true },
+    });
+    const createdAt = new Date();
+    await db.follow.createMany({
+      data: users.map(({ id }) => ({ followerId: id, targetId: owner.id, status: 'PENDING' as const, createdAt })),
+    });
+
+    const seen: string[] = [];
+    const sizes: number[] = [];
+    let cursor: string | null = '';
+    while (cursor !== null) {
+      const { body } = await requests(owner, cursor && `?cursor=${cursor}`);
+      sizes.push(body.items.length);
+      seen.push(...body.items.map((item: { id: string }) => item.id));
+      cursor = body.nextCursor;
+    }
+    expect(sizes).toEqual([10, 10, 3]);
+    expect(new Set(seen).size).toBe(23);
+  });
+
+  it('[006-AC7] a bad page is refused', async () => {
+    const owner = await person('owner');
+    for (const query of ['?limit=0', '?limit=11', '?limit=abc', '?cursor=abc']) {
+      expect((await requests(owner, query)).status).toBe(400);
+    }
+  });
+
+  it('[006-AC8] accept makes a follower', async () => {
+    const [owner, anna] = [await person('owner', true), await person('anna')];
+    await follow(anna, owner.id);
+    expect((await answer(owner, anna.id, 'accept')).status).toBe(204);
+    expect(await rows()).toEqual([{ followerId: anna.id, targetId: owner.id, status: 'ACCEPTED' }]);
+    expect((await requests(owner)).body.items).toEqual([]);
+  });
+
+  it('[006-AC9] reject removes the request and a new one is possible', async () => {
+    const [owner, anna] = [await person('owner', true), await person('anna')];
+    await follow(anna, owner.id);
+    expect((await answer(owner, anna.id, 'reject')).status).toBe(204);
+    expect(await rows()).toEqual([]);
+    expect((await follow(anna, owner.id)).body).toEqual({ followState: 'requested' });
+  });
+
+  it('[006-AC10] the number follows accept, reject and cancel', async () => {
+    const owner = await person('owner', true);
+    const [a, b, c] = [await person('aaa'), await person('bbb'), await person('ccc')];
+    const total = async () => (await requests(owner, '?limit=1')).body.total;
+    for (const who of [a, b, c]) await follow(who, owner.id);
+    expect(await total()).toBe(3);
+    await answer(owner, a.id, 'accept');
+    expect(await total()).toBe(2);
+    await answer(owner, b.id, 'reject');
+    expect(await total()).toBe(1);
+    await unfollow(c, owner.id);
+    expect(await total()).toBe(0);
+  });
+
+  it('[006-AC11] a request of someone else cannot be accepted', async () => {
+    const [owner, anna, thief] = [await person('owner', true), await person('anna'), await person('thief')];
+    await follow(anna, owner.id);
+    for (const who of [thief, anna]) {
+      expect((await answer(who, anna.id, 'accept')).status).toBe(404);
+      expect((await answer(who, anna.id, 'reject')).status).toBe(404);
+    }
+    expect(await rows()).toEqual([{ followerId: anna.id, targetId: owner.id, status: 'PENDING' }]);
+  });
+
+  it('[006-AC11] reject does not remove an accepted follower', async () => {
+    const [owner, anna] = [await person('owner'), await person('anna')];
+    await follow(anna, owner.id);
+    expect((await answer(owner, anna.id, 'reject')).status).toBe(404);
+    expect(await rows()).toHaveLength(1);
   });
 });

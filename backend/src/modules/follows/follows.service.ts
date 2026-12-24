@@ -1,6 +1,7 @@
 // Правила подписок: кто на кого подписан и чей запрос ещё ждёт ответа.
 import { AppError } from '../../core/errors.js';
 import type { PrismaClient } from '../../generated/prisma/client.js';
+import { makeCursor, type Page } from './follows.schema.js';
 
 /** Что показывает кнопка: подписаться, запрос отправлен, вы подписаны. */
 export type FollowState = 'none' | 'requested' | 'following';
@@ -34,4 +35,57 @@ export async function follow(db: PrismaClient, myId: string, targetId: string): 
 /** Убирает мою подписку или мой запрос. Если их нет, ничего не происходит. */
 export async function unfollow(db: PrismaClient, myId: string, targetId: string): Promise<void> {
   await db.follow.deleteMany({ where: { followerId: myId, targetId } });
+}
+
+/** Что видно о человеке в списках. Почту и телефон сюда не добавлять. */
+export type UserCard = { id: string; username: string; fullName: string; avatarUrl: string | null };
+const cardFields = { id: true, username: true, fullName: true, avatarId: true } as const;
+
+function toCard(user: { id: string; username: string; fullName: string; avatarId: string | null }): UserCard {
+  const { id, username, fullName, avatarId } = user;
+  return { id, username, fullName, avatarUrl: avatarId && `/api/media/${avatarId}` };
+}
+
+/** Запросы, которые ждут моего ответа: новые сверху. total нужен для числа в меню. */
+export async function listRequests(db: PrismaClient, myId: string, { limit, after }: Page) {
+  const waiting = { targetId: myId, status: 'PENDING' } as const;
+  const [total, rows] = await Promise.all([
+    db.follow.count({ where: waiting }),
+    db.follow.findMany({
+      where: {
+        ...waiting,
+        // Следующая страница: всё, что старше последней показанной строки.
+        ...(after && {
+          OR: [{ createdAt: { lt: after.date } }, { createdAt: after.date, followerId: { lt: after.id } }],
+        }),
+      },
+      orderBy: [{ createdAt: 'desc' }, { followerId: 'desc' }],
+      take: limit + 1, // одна лишняя строка показывает, что есть ещё страница
+      select: { createdAt: true, follower: { select: cardFields } },
+    }),
+  ]);
+
+  const shown = rows.slice(0, limit);
+  const last = shown.at(-1);
+  const hasMore = rows.length > limit;
+  return {
+    items: shown.map((row) => toCard(row.follower)),
+    nextCursor: hasMore && last ? makeCursor({ date: last.createdAt, id: last.follower.id }) : null,
+    total,
+  };
+}
+
+/** Принимает запрос: человек становится моим подписчиком. */
+export async function acceptRequest(db: PrismaClient, myId: string, followerId: string): Promise<void> {
+  const { count } = await db.follow.updateMany({
+    where: { followerId, targetId: myId, status: 'PENDING' }, // только запрос ко мне
+    data: { status: 'ACCEPTED' },
+  });
+  if (count === 0) throw new AppError(404, 'NOT_FOUND');
+}
+
+/** Отклоняет запрос: строка удаляется, и человек может попросить снова. */
+export async function rejectRequest(db: PrismaClient, myId: string, followerId: string): Promise<void> {
+  const { count } = await db.follow.deleteMany({ where: { followerId, targetId: myId, status: 'PENDING' } });
+  if (count === 0) throw new AppError(404, 'NOT_FOUND');
 }

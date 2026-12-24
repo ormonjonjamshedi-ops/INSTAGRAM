@@ -2,7 +2,8 @@
 import { Router } from 'express';
 import { requireUser, type Me } from '../../core/auth.js';
 import type { PrismaClient } from '../../generated/prisma/client.js';
-import { follow, unfollow } from './follows.service.js';
+import { readPage } from './follows.schema.js';
+import { acceptRequest, follow, listRequests, rejectRequest, unfollow } from './follows.service.js';
 
 /** Всё, что начинается с /api/users. */
 export function followRoutes(db: PrismaClient): Router {
@@ -17,6 +18,30 @@ export function followRoutes(db: PrismaClient): Router {
   router.delete('/:id/follow', requireUser(db), async (req, res) => {
     const me = res.locals.user as Me;
     await unfollow(db, me.id, String(req.params.id));
+    res.status(204).end();
+  });
+
+  return router;
+}
+
+/** Запросы ко мне: всё, что начинается с /api/me/follow-requests. */
+export function followRequestRoutes(db: PrismaClient): Router {
+  const router = Router();
+
+  router.get('/', requireUser(db), async (req, res) => {
+    const me = res.locals.user as Me;
+    res.set('Cache-Control', 'no-store').json(await listRequests(db, me.id, readPage(req.query)));
+  });
+
+  router.post('/:userId/accept', requireUser(db), async (req, res) => {
+    const me = res.locals.user as Me;
+    await acceptRequest(db, me.id, String(req.params.userId));
+    res.status(204).end();
+  });
+
+  router.post('/:userId/reject', requireUser(db), async (req, res) => {
+    const me = res.locals.user as Me;
+    await rejectRequest(db, me.id, String(req.params.userId));
     res.status(204).end();
   });
 
