@@ -2,6 +2,8 @@
 import request from 'supertest';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { canReactToPost, canViewPost } from '../src/core/access.js';
+import type { Prisma, PrismaClient } from '../src/generated/prisma/client.js';
+import { savePost } from '../src/modules/saves/saves.service.js';
 import { app, db, newUser, ORIGIN, png, upload, type TestUser } from './support/people.js';
 
 /** A post with one photo. Returns the id of the post and the address of the photo. */
@@ -147,6 +149,18 @@ describe('saving a post', () => {
     await reader.delete(`/api/posts/${hidden.id}/save`).expect(204);
     await reader.delete(`/api/posts/${missing}/save`).expect(204);
     await reader.delete('/api/posts/%00/save').expect(204);
+  });
+
+  it('[010-AC4] a post deleted at the moment of saving is also not found', async () => {
+    const [author, reader] = [await newUser('author'), await newUser('reader')];
+    const post = await newPost(author);
+    // The author deletes the post after the check and before the save.
+    const createMany = async (args: Prisma.SavedPostCreateManyArgs) => {
+      await db.post.delete({ where: { id: post.id } });
+      return db.savedPost.createMany(args);
+    };
+    const slowDb = { post: db.post, savedPost: { createMany } } as unknown as PrismaClient;
+    await expect(savePost(slowDb, reader.id, post.id)).rejects.toMatchObject({ status: 404, code: 'NOT_FOUND' });
   });
 
   it('[010-AC5] a guest gets 401 everywhere', async () => {

@@ -8,6 +8,7 @@ import { followRequestRoutes, followRoutes, myFollowerRoutes, privacyRoutes } fr
 import { healthRoutes } from './modules/health/health.routes.js';
 import { mediaRoutes } from './modules/media/media.routes.js';
 import { meRoutes } from './modules/users/me.routes.js';
+import { saveRoutes } from './modules/saves/saves.routes.js';
 import { usersRoutes } from './modules/users/users.routes.js';
 
 export function createApp(db = prisma(), appOrigin = 'http://localhost:5173'): Express {
@@ -26,6 +27,7 @@ export function createApp(db = prisma(), appOrigin = 'http://localhost:5173'): E
   app.use('/api/users', followRoutes(db)); // стоит раньше usersRoutes: suggestions здесь не имя человека
   app.use('/api/users', usersRoutes(db));
   app.use('/api/media', mediaRoutes(db));
+  app.use('/api/posts', saveRoutes(db));
 
   // These two stay last: they run when nothing above has answered.
   app.use(notFound);

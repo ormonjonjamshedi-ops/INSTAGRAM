@@ -53,6 +53,7 @@
 - **Саҳифа:** саҳифаи холии функсияи шумо аллакай ҳаст: `frontend/src/features/<ном>/<ном>-page.tsx`. Танҳо онро пур кунед. Файли саҳифа бо `'use client'` сар мешавад. Барои суроғаи нав `frontend/src/app/(site)/<суроға>/page.tsx` созед, мисол дар `app/layout.tsx`. Линк: `next/link`.
 - **Форма:** `Form` ва `Field` аз `frontend/src/shared/ui/form.tsx`, номи майдонҳо ва хатоҳо дар `locales/*/form.json`. Дар сервер `check(қоидаҳо, req.body)` аз `core/check.ts`.
 - **Профил:** саҳифаи ҳар кас `/u/<username>`, линк: `profilePath(username)`. Сурати корбар: `<Avatar url={...} />`. Кӣ постҳоро мебинад: `canViewContent()` аз `backend/src/core/access.ts`.
+- **Ҳуқуқи пост:** дидан `canViewPost()`, like ва коммент `canReactToPost()`, рӯйхатҳо `visiblePosts()`, ҳама аз `backend/src/core/access.ts`. Барои like ва коммент `canViewPost()`-ро нагиред: касе, ки постро танҳо аз рӯи захира мебинад, like ва коммент монда наметавонад.
 - **Сурат:** пеш аз фиристодан `makeSmall(file)` аз `frontend/src/features/media/make-small.ts`, баъд `POST /api/media`.
 - **Файлҳои пост:** `useUploadList()` аз `frontend/src/features/media/use-upload-list.ts`: сурат ва видеоро хурд мекунад ва мефиристад. Файлҳои тайёр `state === "ready"` доранд, `item.media.id`-ро ба пост диҳед. Файли бе пост баъди 24 соат нест мешавад.
 - **Тугмаи тайёр:** `disabled`-ро аз тугма ё майдон гиред, вақте функсияаш кор мекунад.
