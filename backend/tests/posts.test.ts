@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { toPostViews } from '../src/modules/posts/posts.service.js';
-import { db, newUser, setAvatar, type TestUser } from './support/people.js';
+import { db, mp4, newUser, png, setAvatar, upload, uploadVideo, type TestUser } from './support/people.js';
 
 let anna: TestUser;
 let bobur: TestUser;
@@ -80,5 +80,139 @@ describe('the look of a post for other features', () => {
     expect(Object.keys(views[0]!.author).sort()).toEqual(['avatarUrl', 'fullName', 'id', 'username']);
     const text = JSON.stringify(views);
     for (const secret of [anna.email, anna.phone, '2000-12-31']) expect(text).not.toContain(secret);
+  });
+});
+
+/** Uploads photos for a post and returns their ids. */
+async function photos(user: TestUser, count = 1): Promise<string[]> {
+  const ids: string[] = [];
+  for (let i = 0; i < count; i += 1) ids.push((await upload(user, png()).expect(201)).body.media.id);
+  return ids;
+}
+const publish = (user: TestUser, mediaIds: string[], caption = '') => user.post('/api/posts', { caption, mediaIds });
+const idsOf = (post: { media: { id: string }[] }) => post.media.map((file) => file.id);
+/** What the database keeps: the free files must stay free after a refused post. */
+const stored = async () => ({ posts: await db.post.count(), taken: await db.media.count({ where: { NOT: { postId: null } } }) });
+
+describe('a new post', () => {
+  it('[005-AC1] photos and videos together, in the order of the list', async () => {
+    const [first, second] = await photos(anna, 2);
+    const video = (await uploadVideo(anna, mp4()).expect(201)).body.media.id;
+    const { body } = await publish(anna, [second!, video, first!], 'Салом').expect(201);
+    expect(idsOf(body.post)).toEqual([second, video, first]);
+    expect(body.post.media[1].kind).toBe('VIDEO');
+    expect(body.post).toMatchObject({ caption: 'Салом', author: { username: 'anna' }, viewer: { isOwner: true } });
+    expect((await anna.get(`/api/posts/${body.post.id}`).expect(200)).body.post).toEqual(body.post);
+  });
+
+  it('[005-AC1] one file and ten files are allowed, the text may be missing', async () => {
+    expect((await publish(anna, await photos(anna)).expect(201)).body.post.caption).toBe('');
+    await anna.post('/api/posts', { mediaIds: await photos(anna, 10) }).expect(201);
+    expect(await stored()).toEqual({ posts: 2, taken: 11 });
+  });
+
+  it('[005-AC2] a wrong list of files makes no post and takes no file', async () => {
+    const [mine, second] = await photos(anna, 2);
+    const [foreign] = await photos(bobur);
+    const avatar = await setAvatar(anna);
+    const [used] = await photos(anna);
+    await publish(anna, [used!]).expect(201);
+    const before = await stored();
+
+    const unknown = '00000000-0000-4000-8000-000000000000';
+    const lists: [string, string[]][] = [
+      ['TOO_SHORT', []],
+      ['TOO_LONG', await photos(anna, 11)],
+      ['INVALID', [mine!, second!, mine!]],
+      ['INVALID', [mine!, unknown]],
+      ['INVALID', [mine!, foreign!]],
+      ['INVALID', [mine!, used!]],
+      ['INVALID', [mine!, avatar]],
+      ['INVALID', [mine!, 'not-an-id\0']],
+    ];
+    for (const [reason, list] of lists) {
+      const res = await publish(anna, list, '#new').expect(400);
+      expect(res.body.error).toEqual({ code: 'VALIDATION_ERROR', fields: { mediaIds: reason } });
+    }
+    expect((await anna.post('/api/posts', { caption: 'a' }).expect(400)).body.error.fields).toEqual({ mediaIds: 'REQUIRED' });
+    expect(await stored()).toEqual(before);
+    expect(await db.hashtag.count()).toBe(0);
+    expect((await anna.get('/api/me')).body.user.avatarUrl).toBe(`/api/media/${avatar}`);
+  });
+
+  it('[005-AC2] two posts at the same moment cannot take one file', async () => {
+    const [shared, a, b] = await photos(anna, 3);
+    const results = await Promise.all([publish(anna, [a!, shared!]), publish(anna, [shared!, b!])]);
+    expect(results.map((res) => res.status).sort()).toEqual([201, 400]);
+    expect(await stored()).toEqual({ posts: 1, taken: 2 });
+  });
+
+  it('[005-AC2] a file does not become an avatar and a part of a post at the same moment', async () => {
+    const [file] = await photos(anna);
+    const [post, avatar] = await Promise.all([publish(anna, [file!]), anna.put('/api/me/avatar', { mediaId: file })]);
+    expect([post.status === 201, avatar.status === 200].filter(Boolean)).toHaveLength(1);
+  });
+
+  it('[005-AC3] 2200 characters are allowed, one more is not, spaces around are removed', async () => {
+    const [file] = await photos(anna);
+    const res = await publish(anna, [file!], 'ҷ'.repeat(2201)).expect(400);
+    expect(res.body.error.fields).toEqual({ caption: 'TOO_LONG' });
+    expect(await stored()).toEqual({ posts: 0, taken: 0 });
+    const { body } = await publish(anna, [file!], `  \n${'ҷ'.repeat(2200)} `).expect(201);
+    expect(body.post.caption).toBe('ҷ'.repeat(2200));
+    // A form sends a new line as two characters. In the post it is one.
+    const lines = await publish(anna, await photos(anna), 'one\r\ntwo').expect(201);
+    expect(lines.body.post.caption).toBe('one\ntwo');
+    await publish(anna, await photos(anna), 'a\0b').expect(400);
+  });
+
+  it('[005-AC4] hashtags: letters of any language, digits and _, no doubles', async () => {
+    const caption = '#Душанбе #душанбе #ғӯза_2026, #2026 (#日本) # #! #कि matn#tag';
+    const { body } = await publish(anna, await photos(anna), caption).expect(201);
+    const names = ['душанбе', 'ғӯза_2026', '2026', '日本', 'कि', 'tag'];
+    expect(body.post.hashtags).toEqual(names);
+    // The tables for the search know the same names, a second post adds no doubles.
+    await publish(anna, await photos(anna), '#ДУШАНБЕ').expect(201);
+    expect((await db.hashtag.findMany()).map((tag) => tag.name).sort()).toEqual([...names].sort());
+    expect(await db.postHashtag.count({ where: { hashtag: { name: 'душанбе' } } })).toBe(2);
+  });
+
+  it('[005-AC4] one letter written in two ways is one hashtag', async () => {
+    const { body } = await publish(anna, await photos(anna), '#\u0439 #\u0438\u0306').expect(201);
+    expect(body.post.hashtags).toEqual(['\u0439']);
+  });
+
+  it('[005-AC4] a word over 100 characters stays only text', async () => {
+    const caption = `#${'я'.repeat(100)} #${'ю'.repeat(101)}`;
+    const { body } = await publish(anna, await photos(anna), caption).expect(201);
+    expect(body.post.hashtags).toEqual(['я'.repeat(100)]);
+    expect(body.post.caption).toBe(caption);
+  });
+});
+
+const follow = (from: TestUser, to: TestUser, status: 'PENDING' | 'ACCEPTED') =>
+  db.follow.create({ data: { followerId: from.id, targetId: to.id, status } });
+
+describe('looking at a post', () => {
+  it('[005-AC5] everybody sees a post of an open account, followers one of a private account', async () => {
+    const id = await newPost(anna, 'Салом');
+    const { body, headers } = await bobur.get(`/api/posts/${id}`).expect(200);
+    expect(body.post).toMatchObject({ id, caption: 'Салом', author: { username: 'anna' }, viewer: { isOwner: false } });
+    expect(headers['cache-control']).toBe('no-store');
+    await setPrivate(anna);
+    await follow(bobur, anna, 'ACCEPTED');
+    await bobur.get(`/api/posts/${id}`).expect(200);
+    await anna.get(`/api/posts/${id}`).expect(200);
+  });
+
+  it('[005-AC6] a hidden, a deleted and an unknown post give the same answer', async () => {
+    const [hidden, deleted] = [await newPost(anna), await newPost(anna)];
+    await db.post.delete({ where: { id: deleted } });
+    await setPrivate(anna);
+    await follow(bobur, anna, 'PENDING');
+    for (const id of [hidden, deleted, 'unknown', '%00']) {
+      const res = await bobur.get(`/api/posts/${id}`).expect(404);
+      expect(res.body).toEqual({ error: { code: 'NOT_FOUND' } });
+    }
   });
 });
