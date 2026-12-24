@@ -10,7 +10,8 @@ export type Config = {
 // The rules every setting must follow.
 const settingsRules = z.object({
   DATABASE_URL: z.string().min(1),
-  PORT: z.coerce.number().int().positive().default(3000),
+  // An empty line "PORT=" means the same as no line.
+  PORT: z.preprocess((value) => (value === '' ? undefined : value), z.coerce.number().int().positive().default(3000)),
 });
 
 /** Copies the settings from backend/.env into process.env. */

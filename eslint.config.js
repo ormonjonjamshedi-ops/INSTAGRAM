@@ -8,8 +8,8 @@ export default tseslint.config(
   ...tseslint.configs.recommended,
   { rules: { '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }] } },
   {
-    files: ['frontend/src/**/*.tsx'],
-    ignores: ['**/*.test.tsx'],
+    files: ['frontend/src/**/*.{ts,tsx}'],
+    ignores: ['**/*.test.{ts,tsx}'],
     plugins: { 'react-hooks': reactHooks },
     rules: {
       ...reactHooks.configs.recommended.rules,
@@ -17,6 +17,11 @@ export default tseslint.config(
       'no-restricted-syntax': [
         'error',
         { selector: 'JSXText[value=/[A-Za-z\\u0400-\\u04FF]/]', message: 'Text belongs in locales/, use t().' },
+        {
+          selector: 'JSXAttribute[name.name=/^(aria-label|title|placeholder|alt)$/] Literal[value=/[A-Za-z\\u0400-\\u04FF]/]:not(CallExpression Literal)',
+          message: 'Text belongs in locales/, use t().',
+        },
+        { selector: 'JSXElement > JSXExpressionContainer > Literal[value=/[A-Za-z\\u0400-\\u04FF]/]', message: 'Text belongs in locales/, use t().' },
       ],
     },
   },

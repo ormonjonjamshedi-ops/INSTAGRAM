@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { resources } from './index';
 
@@ -25,5 +27,14 @@ describe('translations', () => {
 
   it('[001-AC17] a missing key is reported by name', () => {
     expect(missingKeys({ tg: { shell: { a: 'x', b: 'y' } }, ru: { shell: { a: 'x', b: ' ' } } })).toEqual(['ru:shell.b']);
+  });
+
+  it('[001-AC17] every key used on a page exists', () => {
+    const src = join(import.meta.dirname, '../..');
+    const pages = readdirSync(src, { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.tsx') && !f.includes('.test.'));
+    const used = pages.flatMap((f) => [...readFileSync(join(src, f), 'utf8').matchAll(/\bt\('([^']+)'/g)].map((m) => m[1]));
+    expect(used.length).toBeGreaterThan(5);
+    const known = Object.values(resources.tg as Tree).flatMap((tree) => keys(tree as Tree, ''));
+    expect(used.filter((key) => !known.includes(key ?? ''))).toEqual([]);
   });
 });

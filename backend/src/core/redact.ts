@@ -13,6 +13,14 @@ export function redact(text: string, databaseUrl: string): string {
   return lines.join('\n').replace(/postgres(ql)?:\/\/\S+/g, '***');
 }
 
+function decode(text: string): string {
+  try {
+    return decodeURIComponent(text);
+  } catch {
+    return text; // A lone "%" cannot be decoded, so keep the text as it is.
+  }
+}
+
 function findSecrets(databaseUrl: string): string[] {
   const secrets = [databaseUrl];
 
@@ -21,7 +29,7 @@ function findSecrets(databaseUrl: string): string[] {
     const databaseName = url.pathname.slice(1); // "/lahza" -> "lahza"
     secrets.push(url.password, url.username, url.host, url.hostname, databaseName);
     // Special characters look different inside an address: "@" is written as "%40". Hide both forms.
-    secrets.push(decodeURIComponent(url.password), decodeURIComponent(url.username));
+    secrets.push(decode(url.password), decode(url.username));
   }
 
   // Longest first, so that a short secret does not break a longer one.
