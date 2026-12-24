@@ -128,6 +128,23 @@ describe('login page', () => {
     }
   });
 
+  it.each([
+    ['/login', '/api/auth/login', 'Даромадан'],
+    ['/register', '/api/auth/register', 'Сохтани аккаунт'],
+  ])('[002-AC17] %s without network keeps the text and shows an error', async (page, address, button) => {
+    answers[address] = () => Promise.reject(new TypeError('no network'));
+    open(page);
+    await type('Email', 'anna@example.com');
+    window.dispatchEvent(new Event('offline')); // the browser says: the network is gone
+    try {
+      await press(button);
+      expect((await screen.findByRole('alert')).textContent).toBe('Сервер ҷавоб намедиҳад. Аз нав кӯшиш кунед.');
+      expect(valueOf('Email')).toBe('anna@example.com');
+    } finally {
+      window.dispatchEvent(new Event('online'));
+    }
+  });
+
   it('[002-AC17] the page is open while the server is silent', async () => {
     answers['/api/health'] = answers['/api/me'] = () => new Promise(() => {});
     open('/login');
