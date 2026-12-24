@@ -103,3 +103,4 @@ Must NOT: the schema does not change (`git diff main -- backend/prisma` is empty
 - 2026-12-24 — T1–T3 have one red and one green commit together, T4–T6 too: they share the test helpers (`src/test/fake-video.ts` is new).
 - 2026-12-24 — Not in the plan: `frontend/next.config.ts` and `proxy.test.ts`. Next.js let only 10 MB through; the walk in the browser found it, now the limit is 16 MB.
 - 2026-12-24 — An older test changed because of this spec: 024-AC11, the button on "New post" works now.
+- 2026-12-24 — Review: D9 changed. The cleaner locks the free files and checks again before `DELETE`, because one `DELETE` could remove a photo that becomes an avatar at that moment. The list keeps all chosen files in one line, so a refused file gives its place to the next one.

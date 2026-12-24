@@ -3,7 +3,7 @@
 Where we are. Updated by the workflow; read at session start.
 
 ## Now
-- 004 (файлҳо): код тайёр, ревю ва merge мондааст.
+- 004 (файлҳо): код ва ревю тайёр, merge мондааст.
 - 001: танҳо T11 (Vercel) мондааст, бо қарори Ормон дар охир.
 
 ## Done
