@@ -1,7 +1,8 @@
 // Saved posts: who may still see them after the account becomes private.
+import request from 'supertest';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { canReactToPost, canViewPost } from '../src/core/access.js';
-import { db, newUser, png, upload, type TestUser } from './support/people.js';
+import { app, db, newUser, ORIGIN, png, upload, type TestUser } from './support/people.js';
 
 /** A post with one photo. Returns the id of the post and the address of the photo. */
 async function newPost(author: TestUser) {
@@ -89,5 +90,86 @@ describe('an account that became private', () => {
     await setPrivate(author, true);
     expect(await canViewPost(db, stranger.id, post.id)).toBe(false);
     await stranger.get(post.photo).expect(404);
+  });
+});
+
+describe('saving a post', () => {
+  const rows = (user: TestUser) => db.savedPost.findMany({ where: { userId: user.id } });
+
+  it('[010-AC1] a saved post is kept, my own post too', async () => {
+    const [author, reader] = [await newUser('author'), await newUser('reader')];
+    const post = await newPost(author);
+    await reader.put(`/api/posts/${post.id}/save`).expect(204);
+    await author.put(`/api/posts/${post.id}/save`).expect(204);
+    expect(await rows(reader)).toMatchObject([{ postId: post.id, keepVisible: false }]);
+    expect(await rows(author)).toMatchObject([{ postId: post.id }]);
+  });
+
+  it('[010-AC2] a removed post leaves only my list', async () => {
+    const [author, reader] = [await newUser('author'), await newUser('reader')];
+    const post = await newPost(author);
+    await save(reader, post.id);
+    await save(author, post.id);
+    await reader.delete(`/api/posts/${post.id}/save`).expect(204);
+    expect(await rows(reader)).toEqual([]);
+    expect(await rows(author)).toHaveLength(1);
+    expect(await db.post.count()).toBe(1);
+  });
+
+  it('[010-AC3] saving twice keeps one row and the first date', async () => {
+    const [author, reader] = [await newUser('author'), await newUser('reader')];
+    const post = await newPost(author);
+    const path = `/api/posts/${post.id}/save`;
+    // Two presses at the same moment.
+    const answers = await Promise.all([reader.put(path), reader.put(path)]);
+    expect(answers.map((res) => res.status)).toEqual([204, 204]);
+
+    const createdAt = new Date('2026-01-01T00:00:00Z');
+    await db.savedPost.updateMany({ data: { createdAt, keepVisible: true } });
+    await reader.put(path).expect(204);
+    expect(await rows(reader)).toEqual([{ userId: reader.id, postId: post.id, createdAt, keepVisible: true }]);
+
+    await reader.delete(path).expect(204);
+    await reader.delete(path).expect(204);
+  });
+
+  it('[010-AC4] a hidden and a missing post give the same answer', async () => {
+    const [author, reader] = [await newUser('author'), await newUser('reader')];
+    const hidden = await newPost(author);
+    await setPrivate(author, true);
+    const missing = '00000000-0000-4000-8000-000000000000';
+    for (const id of [hidden.id, missing, 'no-such-post', '%00']) {
+      const res = await reader.put(`/api/posts/${id}/save`).expect(404);
+      expect(res.body).toEqual({ error: { code: 'NOT_FOUND' } });
+    }
+    expect(await rows(reader)).toEqual([]);
+    // Removing says nothing about the post.
+    await reader.delete(`/api/posts/${hidden.id}/save`).expect(204);
+    await reader.delete(`/api/posts/${missing}/save`).expect(204);
+    await reader.delete('/api/posts/%00/save').expect(204);
+  });
+
+  it('[010-AC5] a guest gets 401 everywhere', async () => {
+    const author = await newUser('author');
+    const post = await newPost(author);
+    const path = `/api/posts/${post.id}/save`;
+    await save(author, post.id);
+    await request(app).put(path).set('Origin', ORIGIN).expect(401);
+    await request(app).delete(path).set('Origin', ORIGIN).expect(401);
+    expect(await db.savedPost.count()).toBe(1);
+  });
+
+  it('[010-AC14] after removing the save the post is hidden again', async () => {
+    const [author, reader] = [await newUser('author'), await newUser('reader')];
+    const post = await newPost(author);
+    const path = `/api/posts/${post.id}/save`;
+    await reader.put(path).expect(204);
+    await setPrivate(author, true);
+    await reader.put(path).expect(204); // it is saved already, nothing changes
+    await reader.get(post.photo).expect(200);
+
+    await reader.delete(path).expect(204);
+    await reader.get(post.photo).expect(404);
+    await reader.put(path).expect(404);
   });
 });
