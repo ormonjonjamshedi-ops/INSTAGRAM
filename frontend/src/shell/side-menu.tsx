@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import { useMe } from '../features/auth/use-me';
+import { useRequestCount } from '../features/follow/api';
 import { profilePath } from '../features/profile/use-profile';
 import { iconStyle, itemStyle, nameStyle } from './item-style';
 import { MenuLogo } from './logo';
@@ -52,8 +53,27 @@ function MenuLink({ item }: { item: MenuItem }) {
   return (
     <Link href={address} aria-current={isActive ? 'page' : undefined} className={itemStyle}>
       {/* The page that is open now has a filled icon and bold text. */}
-      {Icon && <Icon filled={isActive} className={iconStyle} />}
+      {Icon && item.key !== 'notifications' && <Icon filled={isActive} className={iconStyle} />}
+      {Icon && item.key === 'notifications' && (
+        <span className="relative shrink-0">
+          <Icon filled={isActive} className={iconStyle} />
+          <RequestBadge />
+        </span>
+      )}
       <span className={`${nameStyle} ${isActive ? 'font-bold' : ''}`}>{t(`menu.${item.key}`)}</span>
     </Link>
+  );
+}
+
+/** Число запросов на подписку поверх значка. Если запросов нет, ничего не рисуем. */
+function RequestBadge() {
+  const { t } = useTranslation('follow');
+  const count = useRequestCount();
+  if (count === 0) return null;
+  return (
+    <span className="absolute -top-1.5 -right-1.5 min-w-4.5 rounded-full bg-accent px-1 text-center text-[11px] leading-4.5 font-semibold text-on-accent">
+      <span aria-hidden>{count > 99 ? '99+' : count}</span>
+      <span className="sr-only">{t('waiting', { number: count })}</span>
+    </span>
   );
 }

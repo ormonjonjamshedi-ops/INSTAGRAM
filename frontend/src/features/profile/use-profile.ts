@@ -1,6 +1,7 @@
 // The profile of any person, as the server shows it to me.
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../shared/api/client';
+import type { FollowState } from '../follow/api';
 
 export type Profile = {
   id: string;
@@ -11,6 +12,7 @@ export type Profile = {
   phone: string | null; // null = hidden from me
   counts: { posts: number; followers: number; following: number };
   isMe: boolean;
+  followState: FollowState; // какую кнопку подписки показать
   isPrivate: boolean;
   canViewContent: boolean; // false = a private account that I do not follow
 };

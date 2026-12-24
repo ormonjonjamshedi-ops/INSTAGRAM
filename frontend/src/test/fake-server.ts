@@ -10,7 +10,7 @@ export const anna: Me = {
 
 export const profileOf = (user: Me, changes: Partial<Profile> = {}): Profile => ({
   id: user.id, username: user.username, fullName: user.fullName, bio: user.bio, avatarUrl: user.avatarUrl, phone: null,
-  counts: { posts: 0, followers: 0, following: 0 }, isMe: true, isPrivate: false, canViewContent: true, ...changes,
+  counts: { posts: 0, followers: 0, following: 0 }, isMe: true, followState: 'none', isPrivate: false, canViewContent: true, ...changes,
 });
 
 export const refuse = (status: number, code: string, fields?: Record<string, string>) =>
@@ -40,6 +40,10 @@ export function startFakeServer(me: Me | null = anna) {
     if (!state.me) return refuse(401, 'UNAUTHENTICATED');
     if (what === 'GET /me' || what === 'POST /auth/register') return saved();
     if (what === `GET /users/${state.me.username}`) return Response.json({ profile: profileOf(state.me) });
+    const path = what.split('?')[0]!;
+    if (path === 'GET /me/follow-requests') return Response.json({ items: [], nextCursor: null, total: 0 });
+    if (/^GET \/users\/(suggestions|[^/]+\/(followers|following))$/.test(path)) return Response.json({ items: [], nextCursor: null });
+    if (path === 'GET /me/privacy') return Response.json({ isPrivate: false });
     if (what === 'PATCH /me') Object.assign((state.me = { ...state.me }), body);
     if (what.startsWith('POST /media')) return Response.json({ media: { id: 'photo', url: '/api/media/photo' } }, { status: 201 });
     if (what === 'PUT /me/avatar') state.me = { ...state.me, avatarUrl: '/api/media/photo' };

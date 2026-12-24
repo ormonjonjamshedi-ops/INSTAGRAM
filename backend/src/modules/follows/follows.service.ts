@@ -139,12 +139,12 @@ export async function listPeople(db: PrismaClient, myId: string, username: strin
 
   const people = rows.slice(0, limit).map((row) => ({ date: row.createdAt, user: isFollowers ? row.follower : row.target }));
   const last = people.at(-1);
-  const items: Person[] = people.map(({ user }) => ({ ...toCard(user), followState: stateOf(user) }));
+  const items: Person[] = people.map(({ user }) => ({ ...toCard(user), followState: followStateOf(user) }));
   return { items, nextCursor: rows.length > limit && last ? makeCursor({ date: last.date, id: last.user.id }) : null };
 }
 
-/** Какую кнопку показать мне рядом с человеком. */
-function stateOf(user: { isPrivate: boolean; followers: { status: 'PENDING' | 'ACCEPTED' }[] }): FollowState {
+/** Какую кнопку показать мне рядом с человеком. Профиль тоже спрашивает здесь. */
+export function followStateOf(user: { isPrivate: boolean; followers: { status: 'PENDING' | 'ACCEPTED' }[] }): FollowState {
   const mine = user.followers[0];
   if (mine?.status === 'ACCEPTED') return 'following';
   // Аккаунт открыли, пока запрос ждал: снова показываем кнопку «подписаться».
@@ -187,6 +187,6 @@ export async function listSuggestions(db: PrismaClient, myId: string, { limit, a
 
   const shown = users.slice(0, limit);
   const last = shown.at(-1);
-  const items: Person[] = shown.map((user) => ({ ...toCard(user), followState: stateOf(user) }));
+  const items: Person[] = shown.map((user) => ({ ...toCard(user), followState: followStateOf(user) }));
   return { items, nextCursor: users.length > limit && last ? makeCursor({ date: last.createdAt, id: last.id }) : null };
 }

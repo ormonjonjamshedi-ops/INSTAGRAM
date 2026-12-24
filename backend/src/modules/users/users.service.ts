@@ -6,6 +6,7 @@ import { mediaUrl } from '../../core/media-url.js';
 import { isPasswordRight } from '../../core/password.js';
 import { refuseTaken, usernameRule } from '../../core/user-rules.js';
 import type { PrismaClient } from '../../generated/prisma/client.js';
+import { followStateOf } from '../follows/follows.service.js';
 
 type Changes = {
   fullName?: string; username?: string; phone?: string; bio?: string; birthDate?: string | null; phoneVisible?: boolean;
@@ -57,6 +58,7 @@ export async function getProfile(db: PrismaClient, viewerId: string, typedName: 
     where: { username },
     select: {
       id: true, username: true, fullName: true, bio: true, avatarId: true, phone: true, phoneVisible: true, isPrivate: true,
+      followers: { where: { followerId: viewerId }, select: { status: true } }, // моя подписка на этого человека
       _count: {
         select: { posts: true, followers: { where: { status: 'ACCEPTED' } }, following: { where: { status: 'ACCEPTED' } } },
       },
@@ -64,7 +66,7 @@ export async function getProfile(db: PrismaClient, viewerId: string, typedName: 
   });
   if (!user) throw new AppError(404, 'NOT_FOUND');
 
-  const { avatarId, phone, phoneVisible, _count: counts, ...open } = user;
+  const { avatarId, phone, phoneVisible, followers, _count: counts, ...open } = user;
   const canView = await canViewContent(db, viewerId, user.id);
   return {
     ...open,
@@ -72,6 +74,7 @@ export async function getProfile(db: PrismaClient, viewerId: string, typedName: 
     phone: phoneVisible && canView ? phone : null,
     counts,
     isMe: viewerId === user.id,
+    followState: followStateOf({ isPrivate: user.isPrivate, followers }),
     canViewContent: canView,
   };
 }
