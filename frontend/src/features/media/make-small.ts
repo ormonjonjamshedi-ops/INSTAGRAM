@@ -1,9 +1,8 @@
 // Makes a photo small before it goes to the server.
 import { ApiError } from '../../shared/api/client';
+import { findKind, limits } from './file-kind';
 
-const MB = 1024 * 1024;
-const MAX_CHOSEN = 10 * MB; // the file of the user
-const MAX_SENT = 3 * MB; // the file for the server
+const MAX_SENT = 3 * 1024 * 1024; // the file for the server
 const MAX_SIDE = 1440; // pixels
 const QUALITIES = [0.85, 0.7, 0.5, 0.3];
 
@@ -11,8 +10,8 @@ export type SmallPhoto = { file: Blob; width: number; height: number };
 
 /** Stops with FILE_TOO_LARGE, FILE_TYPE or FILE_BROKEN when the file is not good. */
 export async function makeSmall(file: File): Promise<SmallPhoto> {
-  if (file.size > MAX_CHOSEN) throw new ApiError(413, 'FILE_TOO_LARGE');
-  if (!(await isPhoto(file))) throw new ApiError(415, 'FILE_TYPE');
+  if (file.size > limits.photo.bytes) throw new ApiError(413, limits.photo.error);
+  if ((await findKind(file)) !== 'photo') throw new ApiError(415, 'FILE_TYPE');
 
   const picture = await createImageBitmap(file).catch(() => {
     throw new ApiError(415, 'FILE_BROKEN');
@@ -43,13 +42,4 @@ export async function makeSmall(file: File): Promise<SmallPhoto> {
     }
   }
   throw new ApiError(413, 'FILE_TOO_LARGE');
-}
-
-/** Looks at the first bytes, because the name of a file can lie. The server does the same. */
-async function isPhoto(file: File): Promise<boolean> {
-  const bytes = new Uint8Array(await file.slice(0, 12).arrayBuffer());
-  const start = String.fromCharCode(...bytes);
-  return start.startsWith('\xff\xd8\xff')
-    || start.startsWith('\x89PNG\r\n\x1a\n')
-    || (start.startsWith('RIFF') && start.endsWith('WEBP'));
 }

@@ -23,7 +23,6 @@
   },
   "create": {
     "title": "New post",
-    "place": "A place for photos and videos",
-    "choose": "Choose from computer"
+    "place": "A place for photos and videos"
   }
 }

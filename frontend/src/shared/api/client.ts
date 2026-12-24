@@ -16,17 +16,18 @@ export class ApiError extends Error {
   }
 }
 
-/** `body` is an object (sent as JSON) or a file. */
-type Options = { method?: 'POST' | 'PUT' | 'PATCH' | 'DELETE'; body?: unknown };
+/** `body` is an object (sent as JSON) or a file. `signal` stops the request. */
+type Options = { method?: 'POST' | 'PUT' | 'PATCH' | 'DELETE'; body?: unknown; signal?: AbortSignal; timeLimit?: number };
 
-export async function api<T = void>(path: string, { method, body }: Options = {}): Promise<T> {
+export async function api<T = void>(path: string, { method, body, signal, timeLimit = TIME_LIMIT }: Options = {}): Promise<T> {
   const isFile = body instanceof Blob;
+  const tooLate = AbortSignal.timeout(timeLimit);
   try {
     const response = await fetch(`/api${path}`, {
       method: method ?? 'GET',
       headers: body === undefined ? undefined : { 'Content-Type': isFile ? body.type : 'application/json' },
       body: body === undefined || isFile ? body : JSON.stringify(body),
-      signal: AbortSignal.timeout(TIME_LIMIT),
+      signal: signal ? AbortSignal.any([signal, tooLate]) : tooLate,
     });
     if (response.status === 204) return undefined as T;
 

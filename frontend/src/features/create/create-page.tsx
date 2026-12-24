@@ -1,20 +1,65 @@
 'use client';
 
-// A new post. Features 004 (files) and 005 (posts) will make it work.
-import { Images } from 'lucide-react';
+// A new post: the files are chosen and uploaded here. Feature 005 adds the text and the button "publish".
+import { CircleAlert, Images } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { mainButton } from '../../shared/ui/button-style';
 import { EmptyState } from '../../shared/ui/empty-state';
+import { useUploadList } from '../media/use-upload-list';
+import { FileTile } from './file-tile';
 
 export function CreatePage() {
   const { t } = useTranslation('pages');
+  const { items, refused, isTooMany, add, remove, retry } = useUploadList();
   return (
     <div className="overflow-hidden rounded-xl border border-border">
       <h1 className="border-b border-border py-3 text-center font-semibold">{t('create.title')}</h1>
-      <div className="flex min-h-[55dvh] items-center justify-center px-4">
-        <EmptyState icon={Images} heading="h2" title={t('create.place')}>
-          <button type="button" disabled className={mainButton}>{t('create.choose')}</button>
-        </EmptyState>
+      <Problems refused={refused} isTooMany={isTooMany} />
+      {items.length === 0 ? (
+        <div className="flex min-h-[55dvh] items-center justify-center px-4">
+          <EmptyState icon={Images} heading="h2" title={t('create.place')}>
+            <ChooseFiles onChoose={add} />
+          </EmptyState>
+        </div>
+      ) : (
+        <div className="flex min-h-[55dvh] flex-col items-center gap-6 p-4">
+          <ul className="grid w-full grid-cols-2 gap-4 sm:grid-cols-3">
+            {items.map((item) => (
+              <FileTile key={item.key} item={item} onRemove={() => remove(item.key)} onRetry={() => retry(item.key)} />
+            ))}
+          </ul>
+          <ChooseFiles onChoose={add} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ChooseFiles({ onChoose }: { onChoose: (files: File[]) => void }) {
+  const { t } = useTranslation('media');
+  return (
+    <label className={`${mainButton} has-focus-visible:outline-2 has-focus-visible:outline-offset-2`}>
+      {t('choose')}
+      <input type="file" multiple accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime,.mov" className="sr-only"
+        onChange={(event) => {
+          onChoose([...(event.target.files ?? [])]);
+          event.target.value = ''; // the same file can be chosen again
+        }} />
+    </label>
+  );
+}
+
+function Problems({ refused, isTooMany }: Pick<ReturnType<typeof useUploadList>, 'refused' | 'isTooMany'>) {
+  const { t, i18n } = useTranslation('media');
+  if (refused.length === 0 && !isTooMany) return null;
+  return (
+    <div role="alert" className="flex gap-2 border-b border-border bg-surface px-4 py-3 text-sm">
+      <CircleAlert aria-hidden className="size-5 shrink-0" />
+      <div className="min-w-0 space-y-1 wrap-anywhere">
+        {isTooMany && <p>{t('tooMany')}</p>}
+        {refused.map(({ name, error }, i) => (
+          <p key={i}>{name}: {t(i18n.exists(`media:errors.${error}`) ? `errors.${error}` : 'errors.UNKNOWN')}</p>
+        ))}
       </div>
     </div>
   );

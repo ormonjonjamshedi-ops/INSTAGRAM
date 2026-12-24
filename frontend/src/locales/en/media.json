@@ -1,0 +1,25 @@
+{
+  "choose": "Choose files",
+  "remove": "Remove: {{name}}",
+  "retry": "Try again",
+  "retryFile": "Try again: {{name}}",
+  "video": "Video: {{name}}",
+  "tooMany": "Only 10 files are allowed, the rest were not added",
+  "state": {
+    "waiting": "Waiting",
+    "preparing": "Preparing",
+    "percent": "Preparing: {{percent}}%",
+    "sending": "Uploading",
+    "ready": "Ready"
+  },
+  "errors": {
+    "FILE_TYPE": "Only JPG, PNG, WebP, MP4, WebM or MOV",
+    "FILE_TOO_LARGE": "The photo is too large (up to 10 MB)",
+    "FILE_BROKEN": "The file is broken",
+    "VIDEO_TOO_LARGE": "The video is too large (up to 50 MB)",
+    "VIDEO_TOO_LONG": "The video is longer than 30 seconds",
+    "VIDEO_FAILED": "This video could not be prepared. Choose another one",
+    "NO_ANSWER": "The server does not answer",
+    "UNKNOWN": "The file was not uploaded"
+  }
+}
