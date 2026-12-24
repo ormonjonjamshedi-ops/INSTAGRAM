@@ -66,9 +66,9 @@ describe('shell', () => {
 
   it('[001-AC23] the menu shows only the icon of the logo', async () => {
     await open();
-    const logo = within(menu()).getByText('Lahza').parentElement!;
-    expect(logo.querySelectorAll('svg')).toHaveLength(1);
-    expect(within(logo).getByText('Lahza').className).toBe('sr-only'); // only for screen readers
+    const logo = within(menu()).getByRole('img', { name: 'Lahza' }); // screen readers hear the name
+    expect(logo.getAttribute('src')).toContain('svg');
+    expect(within(menu()).queryByText('Lahza')).toBeNull();
   });
 
   it('[024-AC1] the menu is closed: only icons, the names appear on mouse over', async () => {
@@ -85,7 +85,7 @@ describe('shell', () => {
 
   it('[001-AC23] Lahza in the menu and the tab title', async () => {
     await open('/menyu-nest');
-    expect(within(menu()).getByText('Lahza')).toBeDefined();
+    expect(within(menu()).getByRole('img', { name: 'Lahza' })).toBeDefined();
     expect(readFileSync(`${import.meta.dirname}/../../index.html`, 'utf8')).toContain('<title>Lahza</title>');
   });
 });
