@@ -1,9 +1,9 @@
 // The menu of the site.
-// Computer: a column on the left. Phone: the name and five icons on top, five icons at the bottom.
+// Computer: a column on the left. Phone: the logo and five icons on top, five icons at the bottom.
 import { useTranslation } from 'react-i18next';
 import { NavLink } from 'react-router';
-import { APP_NAME } from './brand';
 import { iconStyle, itemStyle } from './item-style';
+import { MenuLogo } from './logo';
 import { menuItems, phoneBottom, type MenuItem, type MenuKey } from './menu';
 import { MoreMenu } from './more-menu';
 
@@ -20,9 +20,7 @@ function placeOf(key: MenuKey): string {
 export function SideMenu() {
   return (
     <nav className="sticky top-0 z-10 flex shrink-0 items-center justify-between border-b border-border bg-bg px-3 md:items-stretch md:justify-start md:h-dvh md:w-18 md:flex-col md:border-b-0 md:p-3 xl:w-61">
-      <span className="block py-2.5 text-xl font-bold tracking-tight md:pt-4 md:pb-4 md:text-center md:text-base xl:px-3 xl:text-left xl:text-2xl">
-        {APP_NAME}
-      </span>
+      <MenuLogo />
 
       <ul className="flex md:min-h-0 md:flex-1 md:flex-col">
         {menuItems.map((item) => (
