@@ -37,8 +37,8 @@ function rememberSaves(isSaved = false) {
 }
 
 describe('the save button', () => {
-  const save = () => main().findByRole('button', { name: 'Захира кардан' });
-  const unsave = () => main().findByRole('button', { name: 'Аз захира гирифтан' });
+  const save = () => screen.findByRole('button', { name: 'Захира кардан' });
+  const unsave = () => screen.findByRole('button', { name: 'Аз захира гирифтан' });
 
   it('[010-AC15] saves, and a second press takes the post out', async () => {
     rememberSaves();
@@ -64,7 +64,7 @@ describe('the save button', () => {
     server.answers['PUT /posts/7/save'] = noNetwork;
     openSite('/p/7');
     await userEvent.click(await save());
-    expect((await main().findByRole('alert')).textContent).toBe('Нашуд. Аз нав кӯшиш кунед.');
+    expect((await screen.findByRole('alert')).textContent).toBe('Нашуд. Аз нав кӯшиш кунед.');
     server.answers['PUT /posts/7/save'] = works;
     await userEvent.click(await save());
     await unsave();
@@ -82,6 +82,7 @@ describe('the save button', () => {
     await waitFor(() => expect(sent()).toHaveLength(1));
     await userEvent.click(button);
     expect(sent()).toEqual(['PUT /posts/7/save']);
+    server.answers['GET /posts/7'] = () => Response.json({ post: postOf('7', true) });
     answer(noContent());
     await unsave();
   });
