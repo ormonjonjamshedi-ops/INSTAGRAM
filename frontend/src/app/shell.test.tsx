@@ -6,11 +6,17 @@ import { createMemoryRouter } from 'react-router';
 import { App } from './app';
 import { routes } from './router';
 
-const open = (path = '/') => render(<App router={createMemoryRouter(routes, { initialEntries: [path] })} />);
+const user = { id: '1', fullName: 'Anna', username: 'anna', email: 'anna@example.com', phone: '+992901234567' };
+
+/** The shell is only for a logged-in user, so the fake server knows one. */
+async function open(path = '/') {
+  render(<App router={createMemoryRouter(routes, { initialEntries: [path] })} />);
+  await screen.findByRole('navigation');
+}
 const menu = () => screen.getByRole('navigation');
 
 beforeEach(() => {
-  vi.stubGlobal('fetch', async () => new Response('{"status":"ok","database":"ok"}'));
+  vi.stubGlobal('fetch', async (url: string) => Response.json(url === '/api/me' ? { user } : { status: 'ok', database: 'ok' }));
 });
 afterEach(() => {
   cleanup();
@@ -19,20 +25,14 @@ afterEach(() => {
 });
 
 describe('shell', () => {
-  it('[001-AC9] shell renders without a session', () => {
-    open();
-    expect(menu()).toBeDefined();
-    expect(screen.getByRole('main')).toBeDefined();
-  });
-
-  it('[001-AC2] shows only enabled menu items', () => {
-    open();
+  it('[001-AC2] shows only enabled menu items', async () => {
+    await open();
     const items = within(menu()).getAllByRole('listitem').map((li) => li.textContent);
     expect(items).toEqual(['Асосӣ', 'Бештар']);
   });
 
   it('[001-AC3] opens the page and marks the item active', async () => {
-    open('/nothing-here');
+    await open('/nothing-here');
     const home = within(menu()).getByRole('link', { name: 'Асосӣ' });
     expect(home.getAttribute('aria-current')).toBeNull();
     await userEvent.click(home);
@@ -41,7 +41,7 @@ describe('shell', () => {
   });
 
   it('[001-AC4] More opens language and theme choices', async () => {
-    open();
+    await open();
     expect(screen.queryByRole('button', { name: 'Русский' })).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: 'Бештар' }));
     for (const name of ['Тоҷикӣ', 'Русский', 'English', 'Равшан', 'Торик']) {
@@ -53,25 +53,25 @@ describe('shell', () => {
     expect(within(menu()).getByRole('link', { name: 'Главная' })).toBeDefined();
   });
 
-  it('[001-AC5] empty suggestions message', () => {
-    open();
+  it('[001-AC5] empty suggestions message', async () => {
+    await open();
     expect(within(screen.getByRole('complementary')).getByText('Ҳоло тавсия нест')).toBeDefined();
   });
 
-  it('[001-AC6] empty home message', () => {
-    open();
+  it('[001-AC6] empty home message', async () => {
+    await open();
     expect(within(screen.getByRole('main')).getByText('Ҳоло пост нест')).toBeDefined();
   });
 
-  it('[001-AC7] unknown address shows unavailable page with home link', () => {
-    open('/menyu-nest');
+  it('[001-AC7] unknown address shows unavailable page with home link', async () => {
+    await open('/menyu-nest');
     const main = screen.getByRole('main');
     expect(within(main).getByText('Саҳифа дастрас нест')).toBeDefined();
     expect(within(main).getByRole('link').getAttribute('href')).toBe('/');
   });
 
-  it('[001-AC23] Lahza in the menu and the tab title', () => {
-    open('/menyu-nest');
+  it('[001-AC23] Lahza in the menu and the tab title', async () => {
+    await open('/menyu-nest');
     expect(within(menu()).getByText('Lahza')).toBeDefined();
     expect(readFileSync(`${import.meta.dirname}/../../index.html`, 'utf8')).toContain('<title>Lahza</title>');
   });
