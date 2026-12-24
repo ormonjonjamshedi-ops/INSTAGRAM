@@ -1,0 +1,35 @@
+{
+  "edit": "Edit profile",
+  "posts": "posts",
+  "followers": "followers",
+  "following": "following",
+  "sections": "Profile sections",
+  "tabs": {
+    "posts": "Posts",
+    "reposts": "Reposts",
+    "saved": "Saved"
+  },
+  "empty": {
+    "posts": "No posts yet",
+    "reposts": "No reposts yet",
+    "saved": "Nothing saved yet"
+  },
+  "loading": "The profile is loading",
+  "failed": "The profile did not load",
+  "retry": "Try again",
+  "save": "Save",
+  "account": "Password and deleting the account",
+  "photo": {
+    "choose": "Choose a photo",
+    "remove": "Remove the photo",
+    "sending": "The photo is being saved",
+    "retry": "Try again",
+    "errors": {
+      "FILE_TOO_LARGE": "The photo is over 10 MB",
+      "FILE_TYPE": "Only JPG, PNG or WebP",
+      "FILE_BROKEN": "The file is broken, choose another photo",
+      "NO_ANSWER": "The server does not answer. Try again.",
+      "UNKNOWN": "Something went wrong. Try again."
+    }
+  }
+}

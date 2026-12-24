@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
-import { Field, Form, GuestPage } from './auth-form';
+import { Field, Form } from '../../shared/ui/form';
+import { GuestPage } from './guest-page';
 import { useEnter } from './use-me';
 
 export function LoginPage() {

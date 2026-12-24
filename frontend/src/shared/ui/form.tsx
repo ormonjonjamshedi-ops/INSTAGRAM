@@ -1,35 +1,8 @@
-// The parts shared by the login, registration and password forms.
+// The parts of every form: the form itself and one field with its error.
 import { CircleAlert, Eye, EyeOff } from 'lucide-react';
 import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LogoName } from '../../shell/logo';
-import { ApiError } from '../../shared/api/client';
-import { languages } from '../../shared/i18n';
-import { ServerStatusBanner } from '../../shared/server-status/server-status-banner';
-
-/** The whole page of a guest: the logo, the form and the languages. */
-export function GuestPage({ children }: { children: ReactNode }) {
-  const { t, i18n } = useTranslation('shell');
-
-  return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-6 px-4 py-8">
-      <div className="w-full max-w-[350px]">
-        <ServerStatusBanner />
-        <h1 className="mb-8 flex justify-center"><LogoName className="h-18" /></h1>
-        {children}
-      </div>
-
-      <div className="flex gap-4 text-xs text-muted">
-        {languages.map((language) => (
-          <button key={language} type="button" aria-pressed={language === i18n.language} onClick={() => void i18n.changeLanguage(language)}
-            className={`cursor-pointer hover:underline ${language === i18n.language ? 'font-semibold text-text' : ''}`}>
-            {t(`language.${language}`)}
-          </button>
-        ))}
-      </div>
-    </main>
-  );
-}
+import { ApiError } from '../api/client';
 
 type FormProps = {
   button: string;
@@ -41,7 +14,7 @@ type FormProps = {
 
 /** Collects the fields and sends them. The server checks them, so noValidate switches off the checks of the browser. */
 export function Form({ button, isSending, error, onSend, children }: FormProps) {
-  const { t, i18n } = useTranslation('auth');
+  const { t, i18n } = useTranslation('form');
 
   function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -51,7 +24,7 @@ export function Form({ button, isSending, error, onSend, children }: FormProps) 
 
   // Errors of fields are shown next to the fields. Here is only the common one.
   const hasFieldErrors = error instanceof ApiError && Object.keys(error.fields).length > 0;
-  const code = error instanceof ApiError && i18n.exists(`auth:errors.${error.code}`) ? error.code : 'UNKNOWN';
+  const code = error instanceof ApiError && i18n.exists(`form:errors.${error.code}`) ? error.code : 'UNKNOWN';
 
   return (
     <form noValidate onSubmit={send} className="flex flex-col gap-3">
@@ -73,18 +46,29 @@ export function Form({ button, isSending, error, onSend, children }: FormProps) 
 type FieldProps = {
   name: string;
   error: Error | null; // the answer of the server for the whole form
-  type?: 'text' | 'email' | 'tel' | 'password';
-  autoComplete: string;
+  type?: 'text' | 'email' | 'tel' | 'password' | 'date';
+  autoComplete?: string;
   placeholder?: string;
+  defaultValue?: string;
+  isLong?: boolean; // a text of several lines
+  isReadOnly?: boolean; // only shown, never sent
 };
 
-export function Field({ name, error, type = 'text', autoComplete, placeholder }: FieldProps) {
-  const { t } = useTranslation('auth');
+export function Field({ name, error, type = 'text', autoComplete, placeholder, defaultValue, isLong = false, isReadOnly = false }: FieldProps) {
+  const { t } = useTranslation('form');
   const id = useId();
   const [isVisible, setIsVisible] = useState(false); // only for passwords
   const isPassword = type === 'password';
   const EyeIcon = isVisible ? Eye : EyeOff;
   const code = error instanceof ApiError ? error.fields[name] : undefined;
+  const inputProps = {
+    id, autoComplete, placeholder, defaultValue,
+    name: isReadOnly ? undefined : name, // a field without a name is not sent
+    readOnly: isReadOnly,
+    'aria-invalid': code !== undefined,
+    'aria-describedby': code && `${id}-error`,
+    className: `w-full rounded-lg border bg-surface px-3 py-2.5 text-base placeholder:text-muted read-only:text-muted ${isPassword ? 'pr-12 [&::-ms-reveal]:hidden' : ''} ${code ? 'border-text' : 'border-border'}`,
+  };
 
   return (
     <div className="flex flex-col gap-1">
@@ -92,9 +76,9 @@ export function Field({ name, error, type = 'text', autoComplete, placeholder }:
         {t(`fields.${name}`)}
       </label>
       <div className="relative">
-        <input id={id} name={name} type={isPassword && isVisible ? 'text' : type} autoComplete={autoComplete} placeholder={placeholder} autoCapitalize="none"
-          aria-invalid={code !== undefined} aria-describedby={code && `${id}-error`}
-          className={`w-full rounded-lg border bg-surface px-3 py-2.5 text-base placeholder:text-muted ${isPassword ? 'pr-12 [&::-ms-reveal]:hidden' : ''} ${code ? 'border-text' : 'border-border'}`} />
+        {isLong
+          ? <textarea rows={4} {...inputProps} />
+          : <input type={isPassword && isVisible ? 'text' : type} autoCapitalize="none" {...inputProps} />}
         {isPassword && (
           <button type="button" aria-label={t(isVisible ? 'hidePassword' : 'showPassword')} onClick={() => setIsVisible(!isVisible)}
             className="absolute inset-y-0 right-0 flex w-12 cursor-pointer items-center justify-center rounded-lg text-muted hover:text-text">

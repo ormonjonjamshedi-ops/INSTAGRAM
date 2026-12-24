@@ -1,10 +1,12 @@
 // Registration, login, logout and the change of the password.
 import { Router } from 'express';
-import { endSession, meFields, requireUser, startSession, type Me } from '../../core/auth.js';
+import { endSession, meFields, requireUser, startSession, toMe, type Me } from '../../core/auth.js';
+import { check } from '../../core/check.js';
 import { AppError } from '../../core/errors.js';
+import { hashPassword, isPasswordRight, pretendToCheck } from '../../core/password.js';
+import { refuseTaken } from '../../core/user-rules.js';
 import type { PrismaClient } from '../../generated/prisma/client.js';
-import { changePasswordRules, check, cleanEmail, loginRules, registerRules } from './auth.rules.js';
-import { hashPassword, isPasswordRight, pretendToCheck } from './password.js';
+import { changePasswordRules, cleanEmail, loginRules, registerRules } from './auth.rules.js';
 
 const MAX_TRIES = 5;
 const LOCK_TIME = 15 * 60 * 1000; // 15 minutes
@@ -19,7 +21,7 @@ export function authRoutes(db: PrismaClient, appOrigin: string): Router {
 
     let user: Me;
     try {
-      user = await db.user.create({ data: { ...person, passwordHash }, select: meFields });
+      user = toMe(await db.user.create({ data: { ...person, passwordHash }, select: meFields }));
     } catch (error) {
       // Someone could take the same name a moment ago. Then this check stops the request.
       await refuseTaken(db, person);
@@ -41,14 +43,14 @@ export function authRoutes(db: PrismaClient, appOrigin: string): Router {
     }
 
     const isLastTry = await useOneTry(db, user.id);
-    const { passwordHash, ...me } = user;
+    const { passwordHash, ...row } = user;
     if (!(await isPasswordRight(password, passwordHash))) {
       throw isLastTry ? new AppError(423, 'ACCOUNT_LOCKED') : new AppError(401, 'INVALID_CREDENTIALS');
     }
 
     await db.user.update({ where: { id: user.id }, data: { failedLoginCount: 0, lockedUntil: null } });
     await startSession(db, res, user.id, appOrigin);
-    res.json({ user: me satisfies Me });
+    res.json({ user: toMe(row) });
   });
 
   router.post('/logout', async (req, res) => {
@@ -75,33 +77,6 @@ export function authRoutes(db: PrismaClient, appOrigin: string): Router {
   });
 
   return router;
-}
-
-/** GET /api/me: who am I? */
-export function meRoutes(db: PrismaClient): Router {
-  const router = Router();
-  router.get('/', requireUser(db), (_req, res) => {
-    res.set('Cache-Control', 'no-store').json({ user: res.locals.user as Me });
-  });
-  return router;
-}
-
-/** Stops the request when the username, the email or the phone belongs to someone else. */
-async function refuseTaken(db: PrismaClient, person: { username: string; email: string; phone: string }): Promise<void> {
-  const { username, email, phone } = person;
-  const others = await db.user.findMany({
-    where: { OR: [{ username }, { email }, { phone }] },
-    select: { username: true, email: true, phone: true },
-  });
-  if (others.length === 0) return;
-
-  const fields: Record<string, string> = {};
-  for (const other of others) {
-    if (other.username === username) fields.username = 'USERNAME_TAKEN';
-    if (other.email === email) fields.email = 'EMAIL_TAKEN';
-    if (other.phone === phone) fields.phone = 'PHONE_TAKEN';
-  }
-  throw new AppError(409, 'CONFLICT', fields);
 }
 
 /**

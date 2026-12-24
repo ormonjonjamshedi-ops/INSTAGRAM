@@ -1,0 +1,53 @@
+{
+  "fields": {
+    "fullName": "Полное имя",
+    "username": "Username",
+    "phone": "Телефон",
+    "email": "Email",
+    "password": "Пароль",
+    "currentPassword": "Текущий пароль",
+    "newPassword": "Новый пароль",
+    "bio": "О себе",
+    "birthDate": "Дата рождения",
+    "phoneVisible": "Показывать телефон в профиле"
+  },
+  "fieldErrors": {
+    "REQUIRED": "Заполните это поле",
+    "INVALID": "Неверное значение",
+    "TOO_SHORT": "Не меньше 8 символов",
+    "username": {
+      "INVALID": "3–30 символов: буквы a–z, цифры, точка и _",
+      "USERNAME_TAKEN": "Этот username занят",
+      "NOT_ALLOWED": "Этот username нельзя занять"
+    },
+    "phone": {
+      "INVALID": "Номер с + и кодом страны, 8–15 цифр",
+      "PHONE_TAKEN": "Этот телефон занят"
+    },
+    "email": {
+      "INVALID": "Неверный формат email",
+      "EMAIL_TAKEN": "Этот email занят"
+    },
+    "currentPassword": {
+      "WRONG_PASSWORD": "Текущий пароль неверный"
+    },
+    "TOO_LONG": "Слишком длинно",
+    "bio": {
+      "TOO_LONG": "До 150 символов"
+    },
+    "birthDate": {
+      "IN_FUTURE": "Дата не может быть в будущем"
+    },
+    "password": {
+      "WRONG_PASSWORD": "Неверный пароль"
+    }
+  },
+  "errors": {
+    "INVALID_CREDENTIALS": "Неверный email или пароль",
+    "ACCOUNT_LOCKED": "После 5 ошибок аккаунт заблокирован. Попробуйте через 15 минут.",
+    "NO_ANSWER": "Сервер не отвечает. Попробуйте ещё раз.",
+    "UNKNOWN": "Произошла ошибка. Попробуйте ещё раз."
+  },
+  "showPassword": "Показать пароль",
+  "hidePassword": "Скрыть пароль"
+}

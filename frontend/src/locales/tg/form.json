@@ -1,0 +1,53 @@
+{
+  "fields": {
+    "fullName": "Номи пурра",
+    "username": "Username",
+    "phone": "Телефон",
+    "email": "Email",
+    "password": "Парол",
+    "currentPassword": "Пароли ҳозира",
+    "newPassword": "Пароли нав",
+    "bio": "Bio",
+    "birthDate": "Санаи таваллуд",
+    "phoneVisible": "Телефонро дар профил нишон додан"
+  },
+  "fieldErrors": {
+    "REQUIRED": "Ин майдонро пур кунед",
+    "INVALID": "Ин қимат нодуруст аст",
+    "TOO_SHORT": "Ақаллан 8 аломат",
+    "username": {
+      "INVALID": "3–30 аломат: ҳарфҳои a–z, рақам, нуқта ва _",
+      "USERNAME_TAKEN": "Ин username банд аст",
+      "NOT_ALLOWED": "Ин username-ро гирифтан мумкин нест"
+    },
+    "phone": {
+      "INVALID": "Рақамро бо + ва рамзи кишвар нависед, 8–15 рақам",
+      "PHONE_TAKEN": "Ин телефон банд аст"
+    },
+    "email": {
+      "INVALID": "Шакли email нодуруст аст",
+      "EMAIL_TAKEN": "Ин email банд аст"
+    },
+    "currentPassword": {
+      "WRONG_PASSWORD": "Пароли ҳозира нодуруст аст"
+    },
+    "TOO_LONG": "Хеле дароз аст",
+    "bio": {
+      "TOO_LONG": "То 150 аломат"
+    },
+    "birthDate": {
+      "IN_FUTURE": "Сана дар оянда буда наметавонад"
+    },
+    "password": {
+      "WRONG_PASSWORD": "Парол нодуруст аст"
+    }
+  },
+  "errors": {
+    "INVALID_CREDENTIALS": "Email ё парол нодуруст аст",
+    "ACCOUNT_LOCKED": "Баъди 5 хато аккаунт баста шуд. Баъди 15 дақиқа аз нав кӯшиш кунед.",
+    "NO_ANSWER": "Сервер ҷавоб намедиҳад. Аз нав кӯшиш кунед.",
+    "UNKNOWN": "Хато шуд. Аз нав кӯшиш кунед."
+  },
+  "showPassword": "Нишон додани парол",
+  "hidePassword": "Пинҳон кардани парол"
+}

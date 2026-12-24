@@ -4,6 +4,8 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
+import { useMe } from '../features/auth/use-me';
+import { profilePath } from '../features/profile/use-profile';
 import { iconStyle, itemStyle, nameStyle } from './item-style';
 import { MenuLogo } from './logo';
 import { menuItems, phoneBottom, type MenuItem, type MenuKey } from './menu';
@@ -40,9 +42,10 @@ export function SideMenu() {
 
 function MenuLink({ item }: { item: MenuItem }) {
   const { t } = useTranslation('shell');
-  const pathname = usePathname();
+  const me = useMe();
+  const pathname = usePathname().toLowerCase(); // /u/ANNA is the same page as /u/anna
   const Icon = item.icon;
-  const address = item.to ?? '/';
+  const address = item.key === 'profile' && me ? profilePath(me.username) : (item.to ?? '/');
   // An inner page also counts: /notifications/requests belongs to the notifications.
   const isActive = pathname === address || (address !== '/' && pathname.startsWith(`${address}/`));
 

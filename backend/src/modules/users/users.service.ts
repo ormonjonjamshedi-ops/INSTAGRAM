@@ -1,0 +1,77 @@
+// What a user can do with his own account, and what others see of it.
+import { canViewContent } from '../../core/access.js';
+import { meFields, toMe, type Me } from '../../core/auth.js';
+import { AppError } from '../../core/errors.js';
+import { mediaUrl } from '../../core/media-url.js';
+import { isPasswordRight } from '../../core/password.js';
+import { refuseTaken, usernameRule } from '../../core/user-rules.js';
+import type { PrismaClient } from '../../generated/prisma/client.js';
+
+type Changes = {
+  fullName?: string; username?: string; phone?: string; bio?: string; birthDate?: string | null; phoneVisible?: boolean;
+};
+
+export async function editMe(db: PrismaClient, id: string, { birthDate, ...rest }: Changes): Promise<Me> {
+  // undefined = do not touch, null = remove
+  const data = { ...rest, birthDate: birthDate ? new Date(birthDate) : birthDate };
+  await refuseTaken(db, rest, id);
+  try {
+    return toMe(await db.user.update({ where: { id }, data, select: meFields }));
+  } catch (error) {
+    // Someone could take the same name a moment ago. Then this check stops the request.
+    await refuseTaken(db, rest, id);
+    throw error;
+  }
+}
+
+/** Puts a new photo, or removes it when mediaId is null. The old file is not needed any more. */
+export async function setAvatar(db: PrismaClient, id: string, mediaId: string | null): Promise<Me> {
+  return db.$transaction(async (tx) => {
+    // FOR UPDATE: two requests of one user wait for each other, so no old file is forgotten.
+    const [user] = await tx.$queryRaw<{ avatarId: string | null }[]>`SELECT "avatarId" FROM "User" WHERE "id" = ${id} FOR UPDATE`;
+    if (mediaId) {
+      const file = await tx.media.findFirst({ where: { id: mediaId, ownerId: id, postId: null, kind: 'IMAGE' }, select: { id: true } });
+      if (!file) throw new AppError(404, 'NOT_FOUND');
+    }
+
+    const me = await tx.user.update({ where: { id }, data: { avatarId: mediaId }, select: meFields });
+    const old = user?.avatarId;
+    if (old && old !== mediaId) await tx.media.deleteMany({ where: { id: old } });
+    return toMe(me);
+  });
+}
+
+/** The database removes the posts, comments, likes and all the rest itself (onDelete: Cascade). */
+export async function deleteMe(db: PrismaClient, id: string, password: string): Promise<void> {
+  const { passwordHash } = await db.user.findUniqueOrThrow({ where: { id }, select: { passwordHash: true } });
+  if (!(await isPasswordRight(password, passwordHash))) {
+    throw new AppError(400, 'VALIDATION_ERROR', { password: 'WRONG_PASSWORD' });
+  }
+  await db.user.deleteMany({ where: { id } });
+}
+
+/** The profile as `viewerId` sees it. Never add the email or the birthday here. */
+export async function getProfile(db: PrismaClient, viewerId: string, typedName: string) {
+  const username = usernameRule.safeParse(typedName).data;
+  const user = username === undefined ? null : await db.user.findUnique({
+    where: { username },
+    select: {
+      id: true, username: true, fullName: true, bio: true, avatarId: true, phone: true, phoneVisible: true, isPrivate: true,
+      _count: {
+        select: { posts: true, followers: { where: { status: 'ACCEPTED' } }, following: { where: { status: 'ACCEPTED' } } },
+      },
+    },
+  });
+  if (!user) throw new AppError(404, 'NOT_FOUND');
+
+  const { avatarId, phone, phoneVisible, _count: counts, ...open } = user;
+  const canView = await canViewContent(db, viewerId, user.id);
+  return {
+    ...open,
+    avatarUrl: mediaUrl(avatarId),
+    phone: phoneVisible && canView ? phone : null,
+    counts,
+    isMe: viewerId === user.id,
+    canViewContent: canView,
+  };
+}
