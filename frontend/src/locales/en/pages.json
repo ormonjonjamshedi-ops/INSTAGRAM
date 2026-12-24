@@ -25,22 +25,5 @@
     "title": "New post",
     "place": "A place for photos and videos",
     "choose": "Choose from computer"
-  },
-  "profile": {
-    "edit": "Edit profile",
-    "posts": "posts",
-    "followers": "followers",
-    "following": "following",
-    "sections": "Profile sections",
-    "tabs": {
-      "posts": "Posts",
-      "reposts": "Reposts",
-      "saved": "Saved"
-    },
-    "empty": {
-      "posts": "No posts yet",
-      "reposts": "No reposts yet",
-      "saved": "Nothing saved yet"
-    }
   }
 }

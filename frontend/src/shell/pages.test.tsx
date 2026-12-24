@@ -1,10 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { anna as user, startFakeServer } from '../test/fake-server';
 import { address, openSite } from '../test/open-site';
 import { menuItems, phoneBottom } from './menu';
-
-const user = { id: '1', fullName: 'Anna Karimova', username: 'anna', email: 'anna@example.com', phone: '+992901234567' };
 
 async function open(path = '/') {
   openSite(path);
@@ -15,7 +14,7 @@ const main = () => within(screen.getByRole('main'));
 const isDisabled = (element: HTMLElement) => (element as HTMLButtonElement | HTMLInputElement).disabled;
 
 beforeEach(() => {
-  vi.stubGlobal('fetch', async (url: string) => Response.json(url === '/api/me' ? { user } : { status: 'ok', database: 'ok' }));
+  startFakeServer(user);
 });
 afterEach(() => {
   cleanup();
@@ -29,7 +28,7 @@ const pages = [
   ['Паёмҳо', '/messages'],
   ['Огоҳиномаҳо', '/notifications'],
   ['Сохтан', '/create'],
-  ['Профил', '/profile'],
+  ['Профил', '/u/anna'],
 ] as const;
 
 describe('menu', () => {
@@ -64,7 +63,7 @@ describe('menu', () => {
     const me = within(screen.getByRole('complementary')).getByRole('link');
     expect(me.textContent).toBe('annaAnna Karimova');
     await userEvent.click(me);
-    expect(address()).toBe('/profile');
+    expect(address()).toBe('/u/anna');
   });
 
   it.each(pages)('[024-AC3] [025-AC3] %s opens %s and becomes active', async (name, path) => {
@@ -123,12 +122,12 @@ describe('pages', () => {
   });
 
   it('[024-AC10] profile shows the real user, zeros and tabs', async () => {
-    await open('/profile');
-    expect(main().getByRole('heading', { name: 'anna' })).toBeDefined();
+    await open('/u/anna');
+    expect(await main().findByRole('heading', { name: 'anna' })).toBeDefined();
     expect(main().getByText('Anna Karimova')).toBeDefined();
     expect(main().getAllByRole('listitem').map((li) => li.textContent)).toEqual(['0 пост', '0 обуначӣ', '0 обуна']);
 
-    const texts = { Постҳо: 'Ҳоло пост нест', Репостҳо: 'Ҳоло репост нест', Захира: 'Ҳоло захира нест' };
+    const texts = { Постҳо: 'Ҳоло пост нест', Репостҳо: 'Ҳоло репост нест', Захирашуда: 'Ҳоло захира нест' };
     expect(main().getAllByRole('tab').map((tab) => tab.textContent)).toEqual(Object.keys(texts));
     for (const [name, text] of Object.entries(texts)) {
       await userEvent.click(main().getByRole('tab', { name }));
@@ -142,7 +141,6 @@ describe('pages', () => {
     ['/search', 'searchbox', 'Ҷустуҷӯ'],
     ['/messages', 'button', 'Паём навиштан'],
     ['/create', 'button', 'Интихоб аз компютер'],
-    ['/profile', 'button', 'Таҳрири профил'],
   ])('[024-AC11] unfinished controls are disabled: %s', async (path, role, name) => {
     await open(path);
     expect(isDisabled(main().getByRole(role, { name }))).toBe(true);
@@ -150,13 +148,13 @@ describe('pages', () => {
 
   it.each([
     ['ru', '/search', 'Поиска пока нет'],
-    ['ru', '/profile', 'Пока нет публикаций'],
+    ['ru', '/u/anna', 'Пока нет публикаций'],
     ['en', '/messages', 'Your messages'],
     ['en', '/create', 'New post'],
   ])('[024-AC12] pages in three languages: %s %s', async (language, path, text) => {
     localStorage.setItem('lahza.lang', language);
     await open(path);
-    expect(main().getByText(text)).toBeDefined();
+    expect(await main().findByText(text)).toBeDefined();
     expect(screen.getByRole('main').textContent).not.toMatch(/[ӣӯҳҷқғ]/i);
   });
 });

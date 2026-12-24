@@ -125,6 +125,18 @@ describe('follow', () => {
     expect(res.body.error.code).toBe('NOT_FOUND');
     expect(await rows()).toEqual([]);
   });
+
+  it('[006-AC28] a broken address gives 404 and not a server error', async () => {
+    const anna = await person('anna');
+    for (const res of [
+      await follow(anna, '%00'),
+      await unfollow(anna, '%00'),
+      await answer(anna, '%00', 'accept'),
+      await answer(anna, '%00', 'reject'),
+      await list(anna, '%00', 'followers'),
+      await send('delete', '/api/me/followers/%00', anna),
+    ]) expect(res.status).toBe(404);
+  });
 });
 
 describe('requests', () => {

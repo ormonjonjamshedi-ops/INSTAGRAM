@@ -51,6 +51,9 @@
 - **Дархост ба сервер:** `api()` аз `frontend/src/shared/api/client.ts` бо TanStack Query.
 - **Матн:** `frontend/src/locales/{tg,ru,en}/<ном>.json`. Файл худкор бор мешавад. Матн дар компонент хатои lint аст.
 - **Саҳифа:** саҳифаи холии функсияи шумо аллакай ҳаст: `frontend/src/features/<ном>/<ном>-page.tsx`. Танҳо онро пур кунед. Файли саҳифа бо `'use client'` сар мешавад. Барои суроғаи нав `frontend/src/app/(site)/<суроға>/page.tsx` созед, мисол дар `app/layout.tsx`. Линк: `next/link`.
+- **Форма:** `Form` ва `Field` аз `frontend/src/shared/ui/form.tsx`, номи майдонҳо ва хатоҳо дар `locales/*/form.json`. Дар сервер `check(қоидаҳо, req.body)` аз `core/check.ts`.
+- **Профил:** саҳифаи ҳар кас `/u/<username>`, линк: `profilePath(username)`. Сурати корбар: `<Avatar url={...} />`. Кӣ постҳоро мебинад: `canViewContent()` аз `backend/src/core/access.ts`.
+- **Сурат:** пеш аз фиристодан `makeSmall(file)` аз `frontend/src/features/media/make-small.ts`, баъд `POST /api/media`.
 - **Тугмаи тайёр:** `disabled`-ро аз тугма ё майдон гиред, вақте функсияаш кор мекунад.
 - **Саҳифаи холӣ:** `EmptyState` аз `frontend/src/shared/ui/empty-state.tsx`.
 - **Ранг:** танҳо `bg`, `surface`, `border`, `text`, `muted`, `accent`, `on-accent` (матн дар рӯи кабуд).

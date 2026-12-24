@@ -2,8 +2,9 @@
 import { render } from '@testing-library/react';
 import type { ComponentType } from 'react';
 import SiteLayout from '../app/(site)/layout';
+import WelcomeLayout from '../app/welcome/layout';
 import { Providers } from '../shell/providers';
-import { usePathname } from './next-navigation';
+import { knownAddresses, matchAddress, usePathname } from './next-navigation';
 
 const files = import.meta.glob<ComponentType>('../app/**/page.tsx', { eager: true, import: 'default' });
 
@@ -14,12 +15,15 @@ const pages = Object.entries(files).map(([file, Page]) => ({
   Page,
 }));
 
+knownAddresses.push(...pages.map((page) => page.address));
+
 export const addresses = pages.map((page) => page.address).filter((address) => !address.includes('['));
 
 function OpenPage() {
   const pathname = usePathname();
-  const found = pages.find((page) => page.address === pathname) ?? pages.find((page) => page.address === '/[...rest]')!;
+  const found = pages.find((page) => matchAddress(page.address, pathname)) ?? pages.find((page) => page.address === '/[...rest]')!;
   const page = <found.Page />;
+  if (found.address.startsWith('/welcome/')) return <WelcomeLayout>{page}</WelcomeLayout>;
   return found.hasMenu ? <SiteLayout>{page}</SiteLayout> : page;
 }
 

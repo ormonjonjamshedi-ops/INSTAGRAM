@@ -1,6 +1,8 @@
 // Адреса подписок. Сами правила лежат в follows.service.ts.
 import { Router } from 'express';
 import { requireUser, type Me } from '../../core/auth.js';
+import { AppError } from '../../core/errors.js';
+import { hasNoZero } from '../../core/user-rules.js';
 import type { PrismaClient } from '../../generated/prisma/client.js';
 import { readPage, readPrivacy } from './follows.schema.js';
 import {
@@ -22,13 +24,13 @@ export function followRoutes(db: PrismaClient): Router {
 
   router.put('/:id/follow', requireUser(db), async (req, res) => {
     const me = res.locals.user as Me;
-    const followState = await follow(db, me.id, String(req.params.id));
+    const followState = await follow(db, me.id, fromAddress(req.params.id));
     res.json({ followState });
   });
 
   router.delete('/:id/follow', requireUser(db), async (req, res) => {
     const me = res.locals.user as Me;
-    await unfollow(db, me.id, String(req.params.id));
+    await unfollow(db, me.id, fromAddress(req.params.id));
     res.status(204).end();
   });
 
@@ -41,7 +43,7 @@ export function followRoutes(db: PrismaClient): Router {
   for (const side of ['followers', 'following'] as const) {
     router.get(`/:username/${side}`, requireUser(db), async (req, res) => {
       const me = res.locals.user as Me;
-      const list = await listPeople(db, me.id, String(req.params.username), side, readPage(req.query));
+      const list = await listPeople(db, me.id, fromAddress(req.params.username), side, readPage(req.query));
       res.set('Cache-Control', 'no-store').json(list);
     });
   }
@@ -60,13 +62,13 @@ export function followRequestRoutes(db: PrismaClient): Router {
 
   router.post('/:userId/accept', requireUser(db), async (req, res) => {
     const me = res.locals.user as Me;
-    await acceptRequest(db, me.id, String(req.params.userId));
+    await acceptRequest(db, me.id, fromAddress(req.params.userId));
     res.status(204).end();
   });
 
   router.post('/:userId/reject', requireUser(db), async (req, res) => {
     const me = res.locals.user as Me;
-    await rejectRequest(db, me.id, String(req.params.userId));
+    await rejectRequest(db, me.id, fromAddress(req.params.userId));
     res.status(204).end();
   });
 
@@ -98,9 +100,16 @@ export function myFollowerRoutes(db: PrismaClient): Router {
 
   router.delete('/:userId', requireUser(db), async (req, res) => {
     const me = res.locals.user as Me;
-    await removeFollower(db, me.id, String(req.params.userId));
+    await removeFollower(db, me.id, fromAddress(req.params.userId));
     res.status(204).end();
   });
 
   return router;
+}
+
+/** Берёт id или имя из адреса. Символ \0 база не принимает, значит такого человека нет. */
+function fromAddress(part: unknown): string {
+  const text = String(part);
+  if (!hasNoZero(text)) throw new AppError(404, 'NOT_FOUND');
+  return text;
 }

@@ -1,44 +1,82 @@
 'use client';
 
-// The profile of the person who is logged in. Feature 003 will add the photo, the bio and editing.
-import { Bookmark, Grid3x3, Repeat2 } from 'lucide-react';
+// /u/<username>: the profile of any person. My own one also has "Edit profile" and the saved posts.
+import { Bookmark, CircleAlert, Grid3x3, LoaderCircle, Repeat2 } from 'lucide-react';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { mainButton } from '../../shared/ui/button-style';
+import { ApiError } from '../../shared/api/client';
 import { Avatar } from '../../shared/ui/avatar';
+import { mainButton } from '../../shared/ui/button-style';
 import { EmptyState } from '../../shared/ui/empty-state';
-import { useMe } from '../auth/use-me';
+import { NotFoundPage } from '../../shell/not-found-page';
+import { useProfile, type Profile } from './use-profile';
 
-const tabs = [
+export function ProfilePage() {
+  const { t } = useTranslation('profile');
+  const { username } = useParams<{ username: string }>();
+  const { data: profile, error, isFetching, refetch } = useProfile(username);
+
+  if (error instanceof ApiError && error.status === 404) return <NotFoundPage />;
+  if (profile) return <ProfileView key={profile.id} profile={profile} />;
+  if (isFetching) {
+    return (
+      <p role="status" className="flex items-center justify-center gap-3 py-20 text-muted">
+        <LoaderCircle aria-hidden className="size-6 animate-spin" />
+        {t('loading')}
+      </p>
+    );
+  }
+  return (
+    <EmptyState icon={CircleAlert} title={t('failed')}>
+      <button type="button" className={mainButton} onClick={() => void refetch()}>{t('retry')}</button>
+    </EmptyState>
+  );
+}
+
+function ProfileView({ profile }: { profile: Profile }) {
+  const { t } = useTranslation('profile');
+  const { counts } = profile;
+  return (
+    <>
+      <header className="flex items-center gap-5 pb-8 md:gap-10">
+        <Avatar url={profile.avatarUrl} className="size-20 md:size-36" />
+        <div className="flex min-w-0 flex-col items-start gap-3">
+          <h1 className="max-w-full text-xl break-words">{profile.username}</h1>
+          <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+            <li><b>{counts.posts}</b> {t('posts')}</li>
+            <li><b>{counts.followers}</b> {t('followers')}</li>
+            <li><b>{counts.following}</b> {t('following')}</li>
+          </ul>
+          <div className="max-w-full text-sm">
+            <p className="font-semibold break-words">{profile.fullName}</p>
+            {profile.bio && <p className="break-words whitespace-pre-line">{profile.bio}</p>}
+            {profile.phone && <a href={`tel:${profile.phone}`} className="text-accent hover:opacity-70">{profile.phone}</a>}
+          </div>
+          {profile.isMe && <Link href="/settings/profile" className={mainButton}>{t('edit')}</Link>}
+        </div>
+      </header>
+      <ProfileTabs isMe={profile.isMe} />
+    </>
+  );
+}
+
+// Features 005, 011 and 010 fill these three parts.
+const allTabs = [
   { key: 'posts', icon: Grid3x3 },
   { key: 'reposts', icon: Repeat2 },
   { key: 'saved', icon: Bookmark },
 ] as const;
 
-export function ProfilePage() {
-  const { t } = useTranslation('pages');
-  const me = useMe();
-  const [openTab, setOpenTab] = useState<(typeof tabs)[number]>(tabs[0]);
-  if (!me) return null;
+function ProfileTabs({ isMe }: { isMe: boolean }) {
+  const { t } = useTranslation('profile');
+  const tabs = allTabs.filter((tab) => tab.key !== 'saved' || isMe); // only I see what I have saved
+  const [openTab, setOpenTab] = useState<(typeof allTabs)[number]>(allTabs[0]);
 
   return (
     <>
-      <header className="flex items-center gap-5 pb-8 md:gap-10">
-        <Avatar className="size-20 md:size-36" />
-        <div className="flex min-w-0 flex-col items-start gap-3">
-          <h1 className="max-w-full text-xl break-words">{me.username}</h1>
-          {/* Nobody can post or follow yet, so the numbers are really 0. Features 005 and 006 will count them. */}
-          <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
-            <li><b>0</b> {t('profile.posts')}</li>
-            <li><b>0</b> {t('profile.followers')}</li>
-            <li><b>0</b> {t('profile.following')}</li>
-          </ul>
-          <p className="max-w-full text-sm font-semibold break-words">{me.fullName}</p>
-          <button type="button" disabled className={mainButton}>{t('profile.edit')}</button>
-        </div>
-      </header>
-
-      <div role="tablist" aria-label={t('profile.sections')} className="flex border-t border-border">
+      <div role="tablist" aria-label={t('sections')} className="flex border-t border-border">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const isOpen = tab === openTab;
@@ -47,13 +85,13 @@ export function ProfilePage() {
               onClick={() => setOpenTab(tab)}
               className={`-mt-px flex flex-1 cursor-pointer items-center justify-center gap-2 border-t py-3 text-xs font-semibold ${isOpen ? 'border-text' : 'border-transparent text-muted'}`}>
               <Icon aria-hidden className="size-4" />
-              {t(`profile.tabs.${tab.key}`)}
+              {t(`tabs.${tab.key}`)}
             </button>
           );
         })}
       </div>
-      <div id="profile-panel" role="tabpanel" aria-label={t(`profile.tabs.${openTab.key}`)}>
-        <EmptyState icon={openTab.icon} heading="h2" title={t(`profile.empty.${openTab.key}`)} />
+      <div id="profile-panel" role="tabpanel" aria-label={t(`tabs.${openTab.key}`)}>
+        <EmptyState icon={openTab.icon} heading="h2" title={t(`empty.${openTab.key}`)} />
       </div>
     </>
   );

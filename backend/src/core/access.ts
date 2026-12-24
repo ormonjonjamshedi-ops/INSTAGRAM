@@ -1,22 +1,14 @@
-// Кто что может видеть. Все функции проекта спрашивают здесь и не пишут свою проверку.
+// Who may see what. Every module asks here and does not write its own check.
 import type { PrismaClient } from '../generated/prisma/client.js';
 
-/** Может ли зритель видеть посты и списки этого аккаунта? */
+/** Posts, lists and the phone: the owner, everybody for an open account, accepted followers for a private one. */
 export async function canViewContent(db: PrismaClient, viewerId: string, ownerId: string): Promise<boolean> {
-  // Берём из базы: закрыт ли аккаунт и подписан ли на него зритель.
-  const owner = await db.user.findUnique({
-    where: { id: ownerId },
-    select: {
-      isPrivate: true,
-      // Считается только принятая подписка. Запрос в ожидании прав не даёт.
-      followers: { where: { followerId: viewerId, status: 'ACCEPTED' }, select: { followerId: true } },
-    },
+  if (viewerId === ownerId) return true;
+  const owner = await db.user.findFirst({
+    where: { id: ownerId, OR: [{ isPrivate: false }, { followers: { some: { followerId: viewerId, status: 'ACCEPTED' } } }] },
+    select: { id: true },
   });
-  if (!owner) return false; // такого аккаунта нет
-
-  const isMine = viewerId === ownerId; // это мой аккаунт
-  const isFollower = owner.followers.length > 0; // я принятый подписчик
-  return isMine || !owner.isPrivate || isFollower;
+  return owner !== null;
 }
 
 /**

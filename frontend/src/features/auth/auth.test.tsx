@@ -66,6 +66,8 @@ describe('guest', () => {
     open('/settings/account');
     await userEvent.click(await screen.findByRole('link', { name: 'Бақайдгирӣ' }));
     await press('Сохтани аккаунт');
+    await userEvent.click(await screen.findByRole('button', { name: 'Гузаштан' })); // the photo (003)
+    await userEvent.click(await screen.findByRole('button', { name: 'Давом' })); // friends (003)
     await waitFor(() => expect(address()).toBe('/settings/account'));
   });
 
@@ -180,7 +182,7 @@ describe('registration page', () => {
     await type('Email', 'anna@example.com');
     await type('Парол', 'first-password');
     await press('Сохтани аккаунт');
-    expect(await screen.findByRole('navigation')).toBeDefined();
+    expect(await screen.findByRole('heading', { name: 'Сурати профил' })).toBeDefined(); // the first step (003)
     const { fullName, username, phone, email } = user;
     expect(sent[0]).toEqual({ url: '/api/auth/register', body: { fullName, username, phone, email, password: 'first-password' } });
   });

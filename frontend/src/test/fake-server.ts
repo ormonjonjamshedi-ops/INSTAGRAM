@@ -1,0 +1,54 @@
+// A small fake server for the tests. It remembers what the site has sent.
+import { vi } from 'vitest';
+import type { Me } from '../features/auth/use-me';
+import type { Profile } from '../features/profile/use-profile';
+
+export const anna: Me = {
+  id: '1', fullName: 'Anna Karimova', username: 'anna', email: 'anna@example.com', phone: '+992901234567',
+  bio: '', birthDate: null, phoneVisible: false, avatarUrl: null,
+};
+
+export const profileOf = (user: Me, changes: Partial<Profile> = {}): Profile => ({
+  id: user.id, username: user.username, fullName: user.fullName, bio: user.bio, avatarUrl: user.avatarUrl, phone: null,
+  counts: { posts: 0, followers: 0, following: 0 }, isMe: true, isPrivate: false, canViewContent: true, ...changes,
+});
+
+export const refuse = (status: number, code: string, fields?: Record<string, string>) =>
+  Response.json({ error: { code, fields } }, { status });
+export const noNetwork = () => Promise.reject(new TypeError('no network'));
+
+type Answer = () => Response | Promise<Response>;
+
+/** `answers` has keys like "PATCH /me". `state.me` is the user of the session, null is a guest. */
+export function startFakeServer(me: Me | null = anna) {
+  const state = {
+    me,
+    sent: [] as { what: string; body: unknown }[],
+    answers: {} as Record<string, Answer>,
+  };
+  const saved = () => Response.json({ user: state.me });
+
+  vi.stubGlobal('fetch', async (url: string, init: RequestInit = {}) => {
+    const what = `${init.method ?? 'GET'} ${url.replace('/api', '')}`;
+    const body = typeof init.body === 'string' ? JSON.parse(init.body) : init.body;
+    if (init.method && init.method !== 'GET') state.sent.push({ what, body });
+    const own = state.answers[what] ?? state.answers[what.split('?')[0]!];
+    if (own) return own();
+
+    if (what === 'GET /health') return Response.json({ status: 'ok', database: 'ok' });
+    if (what === 'POST /auth/register') state.me = anna;
+    if (!state.me) return refuse(401, 'UNAUTHENTICATED');
+    if (what === 'GET /me' || what === 'POST /auth/register') return saved();
+    if (what === `GET /users/${state.me.username}`) return Response.json({ profile: profileOf(state.me) });
+    if (what === 'PATCH /me') Object.assign((state.me = { ...state.me }), body);
+    if (what.startsWith('POST /media')) return Response.json({ media: { id: 'photo', url: '/api/media/photo' } }, { status: 201 });
+    if (what === 'PUT /me/avatar') state.me = { ...state.me, avatarUrl: '/api/media/photo' };
+    if (what === 'DELETE /me/avatar') state.me = { ...state.me, avatarUrl: null };
+    if (what === 'DELETE /me') {
+      state.me = null;
+      return new Response(null, { status: 204 });
+    }
+    return ['PATCH /me', 'PUT /me/avatar', 'DELETE /me/avatar'].includes(what) ? saved() : refuse(404, 'NOT_FOUND');
+  });
+  return state;
+}
