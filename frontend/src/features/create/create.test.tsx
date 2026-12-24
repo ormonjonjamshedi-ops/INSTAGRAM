@@ -106,6 +106,37 @@ describe('choosing', () => {
     expect(main().getByText(/Танҳо 10 файл/)).toBeDefined();
   });
 
+  it('[004-AC2] files of the first selection stand before the second one', async () => {
+    const openVideo = longVideo();
+    await open();
+    choose(videoFile('long.mp4'), ...Array.from({ length: 10 }, (_, i) => named(`a${i}.png`)));
+    await main().findByText(/Танҳо 10 файл/);
+    choose(photo('gif', 100, 'wrong.gif'), named('b.png'));
+    await main().findByText(/wrong.gif/);
+    openVideo();
+    await waitFor(() => expect(main().getAllByText('Тайёр')).toHaveLength(10));
+    expect(tiles()).toEqual(Array.from({ length: 10 }, (_, i) => `a${i}.png`));
+    expect(main().getByText(/Танҳо 10 файл/)).toBeDefined(); // b.png was not taken
+  });
+
+  it('[004-AC2] a place that is free while we still read the files goes to the first of them', async () => {
+    const openVideo = longVideo();
+    const slow = named('slow.png');
+    let read = () => {};
+    slow.slice = () => ({ arrayBuffer: () => new Promise((done) => { read = () => done(new TextEncoder().encode('GIF89a').buffer); }) }) as never;
+    const late = named('late.png');
+    await open();
+    choose(videoFile('long.mp4'), ...Array.from({ length: 11 }, (_, i) => named(`a${i}.png`)), slow, late);
+    await waitFor(() => expect(tiles()).toHaveLength(10));
+    await new Promise((done) => setTimeout(done, 50));
+    openVideo();
+    await main().findByText(/long.mp4: /);
+    read();
+    await waitFor(() => expect(main().getAllByText('Тайёр')).toHaveLength(10));
+    await main().findByText(/slow.png: /);
+    expect(tiles()).toEqual(Array.from({ length: 10 }, (_, i) => `a${i}.png`));
+  });
+
   it('[004-AC4] a removed file stops', async () => {
     video.waits = true;
     await open();
