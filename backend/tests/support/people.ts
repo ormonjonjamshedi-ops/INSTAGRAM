@@ -33,6 +33,16 @@ const PNG_START = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 /** A file that looks like a PNG and has the wanted size. */
 export const png = (size = 100) => Buffer.concat([PNG_START, Buffer.alloc(size - PNG_START.length)]);
 
+/** A file that starts like an MP4 and has the wanted size. Every byte after the start is its own number, 0 to 250. */
+export const mp4 = (size = 1000, brand = 'isom') => {
+  const file = Buffer.from(Array.from({ length: 1000 }, (_, i) => i % 251));
+  const whole = Buffer.concat([file, Buffer.alloc(Math.max(0, size - file.length))]).subarray(0, size);
+  whole.write(`ftyp${brand}`, 4, 'latin1');
+  return whole;
+};
+export const uploadVideo = (user: TestUser, file = mp4(), query = 'width=1280&height=720&durationSec=12.5') =>
+  upload(user, file, 'video/mp4', query);
+
 export const upload = (user: TestUser, file: Buffer, type = 'image/png', query = 'width=100&height=80') =>
   request(app).post(`/api/media?${query}`).set('Origin', ORIGIN).set('Cookie', user.cookie).set('Content-Type', type).send(file);
 
