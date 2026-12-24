@@ -107,7 +107,7 @@ modules/likes/
 | Муҳаммадалӣ | `posts`, `media`, `comments` | сохтан ва таҳрири пост, фишурдан, саҳифаи пост, карусел, мубодила, комментҳо (Q-140) |
 | Амрулло | `follows`, `feed`, `likes`, `reposts`, `core/access` | лента, панҷ тугмаи зери пост, махфияти аккаунт, тугмаи follow, дархостҳо, ёфтани дӯстон, like, репост |
 
-`core/access`-ро Амрулло дар функсияи 006 месозад. Истиснои захираро Ормон дар 010, истиснои репостро Амрулло дар 011 илова мекунад.
+`canViewContent`-и `core/access`-ро Ормон дар 003 месозад (телефони профили пӯшида), боқимондаро Амрулло дар функсияи 006. Истиснои захираро Ормон дар 010, истиснои репостро Амрулло дар 011 илова мекунад.
 
 Файлҳои умумӣ, ки бе розигии Ормон иваз намешаванд: `schema.prisma`, `core/`, `shared/`, `app.ts`, `app/`, `shell/`.
 
@@ -192,6 +192,7 @@ canViewPost(viewerId, postId): Promise<boolean>
 | Ормон | `POST /auth/register`, `/auth/login`, `/auth/logout` | Аккаунт ва сессия |
 | Ормон | `POST /auth/password` | Иваз бо пароли кӯҳна (Q-022) |
 | Ормон | `GET /me`, `PATCH /me`, `DELETE /me` | Худам; таҳрир, аз ҷумла телефон, вале на email (Q-137); нест кардан бо парол (Q-107) |
+| Ормон | `PUT, DELETE /me/avatar` | Гузоштан ва нест кардани сурати профил |
 | Ормон | `GET /users/:username` | Профил |
 | Ормон | `GET /me/saved` | Захирашуда |
 | Ормон | `PUT, DELETE /posts/:id/save` | Захира |
@@ -199,7 +200,7 @@ canViewPost(viewerId, postId): Promise<boolean>
 | Муҳаммадалӣ | `GET /comments/:id/replies` | Ҷавобҳо |
 | Муҳаммадалӣ | `DELETE /comments/:id` | Нависанда ё соҳиби пост (Q-055) |
 | Муҳаммадалӣ | `PUT, DELETE /comments/:id/like` | Like ба коммент |
-| Муҳаммадалӣ | `POST /media` | Боркунии як файл |
+| Муҳаммадалӣ | `POST /media` | Боркунии як файл; қисми суратро Ормон дар 003 месозад (CR-005) |
 | Муҳаммадалӣ | `GET /media/:id` | Худи файл |
 | Муҳаммадалӣ | `GET /users/:username/posts` | Таби постҳои профил |
 | Муҳаммадалӣ | `POST /posts` | `{ caption, mediaIds }` |
