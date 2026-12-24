@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import { Avatar } from '../../shared/ui/avatar';
+import { Comments } from '../comments/comments';
 import { profilePath } from '../profile/use-profile';
 import { SaveButton } from '../saves/save-button';
 import { postDate, postPath, usePost, type PostView } from './api';
@@ -43,6 +44,7 @@ function PostCard({ post }: { post: PostView }) {
           <DeletePost post={post} />
         </section>
       )}
+      <Comments post={post} />
     </article>
   );
 }

@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { mainButton } from '../../shared/ui/button-style';
 import type { UploadItem } from '../media/use-upload-list';
 import type { PostDraft } from './api';
+import { countLetters } from './count-letters';
 import { FileList } from './file-list';
 import { MAX_FILES, usePostFiles } from './use-post-files';
 
@@ -55,11 +56,6 @@ export function PostForm({ title, caption = '', saved = [], button, isSending, e
       </div>
     </fieldset>
   );
-}
-
-/** Counts as the server does: a new line is one letter, spaces around the text do not count. */
-function countLetters(text: string): number {
-  return text.replaceAll('\r\n', '\n').trim().length;
 }
 
 function Problem({ children }: { children: ReactNode }) {
