@@ -9,6 +9,8 @@ export function createQueryClient(): QueryClient {
   }
 
   const client: QueryClient = new QueryClient({
+    // Without network a form must fail at once and show an error, not wait silently for the network.
+    defaultOptions: { mutations: { networkMode: 'always' } },
     queryCache: new QueryCache({ onError: forgetUser }),
     mutationCache: new MutationCache({ onError: forgetUser }),
   });
