@@ -18,7 +18,6 @@ _Requested by **Muhammadali** · [project thread](https://claude.ai/code/project
 
 - `app.ts`: танҳо як import ва ду сатри пайваст. `frontend/src/test/fake-server.ts`: рӯйхати холии комментҳо.
 - `tz/changes/CR-008.md` (draft) ва CR-007 тасдиқи туро интизоранд.
-- Як commit танҳо ҳуҷҷати 005 аст: видеои воқеии телефон. Он баъди merge-и PR 3 push шуда буд.
 
 ## Барои Амрулло
 
