@@ -56,13 +56,13 @@ useUploadList(): { items: UploadItem[]; refused: { name: string; error: string }
 
 ## Tasks
 
-- [ ] T1 — The server takes MP4 and refuses the rest; a video cannot be an avatar · AC: 004-AC12, 004-AC16 · files: backend/src/modules/media/media.routes.ts, backend/src/modules/media/media.service.ts, backend/tests/media.test.ts, backend/tests/support/people.ts
-- [ ] T2 — Who may see a file, and a part of a video · AC: 004-AC13, 004-AC14 · files: backend/src/modules/media/media.routes.ts, backend/src/modules/media/media.service.ts, backend/src/modules/media/range.ts, backend/tests/media.test.ts
-- [ ] T3 — The cleaner of forgotten files · AC: 004-AC15 · files: backend/src/modules/media/media.cleaner.ts, backend/src/server.ts, backend/tests/media.test.ts
-- [ ] T4 — Making a video small · AC: 004-AC6, 004-AC7, 004-AC8 · files: frontend/package.json, package-lock.json, frontend/src/features/media/make-video.ts, frontend/src/features/media/file-kind.ts, frontend/src/features/media/make-small.ts, frontend/src/features/media/make-video.test.ts
-- [ ] T5 — The list of files: one by one, stop, again · AC: 004-AC1, 004-AC2, 004-AC4, 004-AC5, 004-AC10, 004-AC11 · files: frontend/src/features/media/use-upload-list.ts, frontend/src/shared/api/client.ts, frontend/src/features/create/create.test.tsx
-- [ ] T6 — The screen "New post": choosing, states, player, three languages · AC: 004-AC1, 004-AC3, 004-AC9, 004-AC17 · files: frontend/src/features/create/create-page.tsx, frontend/src/features/create/file-tile.tsx, frontend/src/locales/tg/media.json, frontend/src/locales/ru/media.json, frontend/src/locales/en/media.json, frontend/src/features/create/create.test.tsx, frontend/src/shell/pages.test.tsx
-- [ ] T7 — Walk in the browser with real MP4, WebM and MOV files, README, evidence · AC: 004-AC6, 004-AC9, 004-AC17 · files: README.md, changes/004-media/evidence.md
+- [x] T1 — The server takes MP4 and refuses the rest; a video cannot be an avatar · AC: 004-AC12, 004-AC16 · files: backend/src/modules/media/media.routes.ts, backend/src/modules/media/media.service.ts, backend/tests/media.test.ts, backend/tests/support/people.ts
+- [x] T2 — Who may see a file, and a part of a video · AC: 004-AC13, 004-AC14 · files: backend/src/modules/media/media.routes.ts, backend/src/modules/media/media.service.ts, backend/src/modules/media/range.ts, backend/tests/media.test.ts
+- [x] T3 — The cleaner of forgotten files · AC: 004-AC15 · files: backend/src/modules/media/media.cleaner.ts, backend/src/server.ts, backend/tests/media.test.ts
+- [x] T4 — Making a video small · AC: 004-AC6, 004-AC7, 004-AC8 · files: frontend/package.json, package-lock.json, frontend/src/features/media/make-video.ts, frontend/src/features/media/file-kind.ts, frontend/src/features/media/make-small.ts, frontend/src/features/media/make-video.test.ts
+- [x] T5 — The list of files: one by one, stop, again · AC: 004-AC1, 004-AC2, 004-AC4, 004-AC5, 004-AC10, 004-AC11 · files: frontend/src/features/media/use-upload-list.ts, frontend/src/shared/api/client.ts, frontend/src/features/create/create.test.tsx
+- [x] T6 — The screen "New post": choosing, states, player, three languages · AC: 004-AC1, 004-AC3, 004-AC9, 004-AC17 · files: frontend/src/features/create/create-page.tsx, frontend/src/features/create/file-tile.tsx, frontend/src/locales/tg/media.json, frontend/src/locales/ru/media.json, frontend/src/locales/en/media.json, frontend/src/features/create/create.test.tsx, frontend/src/shell/pages.test.tsx
+- [x] T7 — Walk in the browser with real MP4, WebM and MOV files, README, evidence · AC: 004-AC6, 004-AC9, 004-AC17 · files: README.md, changes/004-media/evidence.md
 - [ ] T8 — After the site is published (001, T11): 15 MB through Vercel · AC: 004-AC18 · files: changes/004-media/evidence.md
 
 ## Coverage matrix
@@ -100,3 +100,6 @@ Must NOT: the schema does not change (`git diff main -- backend/prisma` is empty
 
 ## Log
 - 2026-12-24 — created.
+- 2026-12-24 — T1–T3 have one red and one green commit together, T4–T6 too: they share the test helpers (`src/test/fake-video.ts` is new).
+- 2026-12-24 — Not in the plan: `frontend/next.config.ts` and `proxy.test.ts`. Next.js let only 10 MB through; the walk in the browser found it, now the limit is 16 MB.
+- 2026-12-24 — An older test changed because of this spec: 024-AC11, the button on "New post" works now.

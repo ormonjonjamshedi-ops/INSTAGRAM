@@ -54,6 +54,7 @@
 - **Форма:** `Form` ва `Field` аз `frontend/src/shared/ui/form.tsx`, номи майдонҳо ва хатоҳо дар `locales/*/form.json`. Дар сервер `check(қоидаҳо, req.body)` аз `core/check.ts`.
 - **Профил:** саҳифаи ҳар кас `/u/<username>`, линк: `profilePath(username)`. Сурати корбар: `<Avatar url={...} />`. Кӣ постҳоро мебинад: `canViewContent()` аз `backend/src/core/access.ts`.
 - **Сурат:** пеш аз фиристодан `makeSmall(file)` аз `frontend/src/features/media/make-small.ts`, баъд `POST /api/media`.
+- **Файлҳои пост:** `useUploadList()` аз `frontend/src/features/media/use-upload-list.ts`: сурат ва видеоро хурд мекунад ва мефиристад. Файлҳои тайёр `state === "ready"` доранд, `item.media.id`-ро ба пост диҳед. Файли бе пост баъди 24 соат нест мешавад.
 - **Тугмаи тайёр:** `disabled`-ро аз тугма ё майдон гиред, вақте функсияаш кор мекунад.
 - **Саҳифаи холӣ:** `EmptyState` аз `frontend/src/shared/ui/empty-state.tsx`.
 - **Ранг:** танҳо `bg`, `surface`, `border`, `text`, `muted`, `accent`, `on-accent` (матн дар рӯи кабуд).
