@@ -64,10 +64,11 @@ describe('shell', () => {
     expect(within(main).getByRole('link').getAttribute('href')).toBe('/');
   });
 
-  it('[001-AC23] the menu shows the logo: the icon and the written name', async () => {
+  it('[001-AC23] the menu shows only the icon of the logo', async () => {
     await open();
     const logo = within(menu()).getByText('Lahza').parentElement!;
-    expect(logo.querySelectorAll('svg[aria-hidden="true"]')).toHaveLength(2);
+    expect(logo.querySelectorAll('svg')).toHaveLength(1);
+    expect(within(logo).getByText('Lahza').className).toBe('sr-only'); // only for screen readers
   });
 
   it('[001-AC23] Lahza in the menu and the tab title', async () => {
