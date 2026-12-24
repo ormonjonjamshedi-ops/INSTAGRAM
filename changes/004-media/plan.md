@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 change: "004"
 spec: changes/004-media/spec.md
 created: 2026-12-24
