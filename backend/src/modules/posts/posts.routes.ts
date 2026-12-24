@@ -3,9 +3,10 @@ import { Router } from 'express';
 import { requireUser, type Me } from '../../core/auth.js';
 import { check } from '../../core/check.js';
 import { AppError } from '../../core/errors.js';
+import { readPage } from '../../core/page.js';
 import { hasNoZero } from '../../core/user-rules.js';
 import type { PrismaClient } from '../../generated/prisma/client.js';
-import { createRules, editRules, readPage } from './posts.schema.js';
+import { createRules, editRules } from './posts.schema.js';
 import { createPost, deletePost, editPost, getPost, listPosts } from './posts.service.js';
 
 export function postRoutes(db: PrismaClient): Router {

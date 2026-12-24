@@ -2,10 +2,11 @@
 import { canViewContent, canViewPost } from '../../core/access.js';
 import { AppError } from '../../core/errors.js';
 import { mediaUrl } from '../../core/media-url.js';
+import { makeCursor, type Page } from '../../core/page.js';
 import { usernameRule } from '../../core/user-rules.js';
 import type { MediaKind, Prisma, PrismaClient } from '../../generated/prisma/client.js';
 import { findHashtags } from './hashtags.js';
-import { makeCursor, type NewPost, type Page, type PostChanges } from './posts.schema.js';
+import type { NewPost, PostChanges } from './posts.schema.js';
 
 export type PostView = {
   id: string;
