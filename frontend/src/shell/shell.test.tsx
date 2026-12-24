@@ -65,7 +65,7 @@ describe('shell', () => {
   it('[001-AC23] the closed menu shows only the icon of the logo', async () => {
     await open();
     const logo = within(menu()).getByRole('img', { name: 'Lahza' }); // screen readers hear the name
-    expect(logo.getAttribute('src')).toContain('svg');
+    expect(logo.getAttribute('src')).toBe('/logo-mark.svg');
     expect(within(menu()).queryByText('Lahza')).toBeNull();
   });
 

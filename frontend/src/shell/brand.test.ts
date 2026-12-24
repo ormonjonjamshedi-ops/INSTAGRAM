@@ -3,7 +3,8 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const src = join(import.meta.dirname, '..');
-const files = readdirSync(src, { recursive: true, withFileTypes: true })
+const files = [src, join(src, '../public')]
+  .flatMap((folder) => readdirSync(folder, { recursive: true, withFileTypes: true }))
   .filter((d) => d.isFile() && !/\.test\.tsx?$/.test(d.name))
   .map((d) => join(d.parentPath, d.name));
 
