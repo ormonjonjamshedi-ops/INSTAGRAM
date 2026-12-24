@@ -1,0 +1,32 @@
+{
+  "title": "Post",
+  "loading": "The post is loading",
+  "failed": "The post did not load",
+  "retry": "Try again",
+  "files": "Files of the post",
+  "previous": "Previous file",
+  "next": "Next file",
+  "position": "{{number}} of {{total}}",
+  "photo": "Photo {{number}} of {{total}}",
+  "video": "Video {{number}} of {{total}}",
+  "share": {
+    "button": "Share",
+    "done": "Link copied",
+    "failed": "The link was not copied. Try again."
+  },
+  "deleting": {
+    "open": "Delete",
+    "question": "Delete the post? Its files, comments and likes will be deleted too. This cannot be undone.",
+    "yes": "Yes, delete",
+    "cancel": "Cancel",
+    "failed": "The post was not deleted. Try again."
+  },
+  "list": {
+    "loading": "The posts are loading",
+    "failed": "The posts did not load",
+    "more": "Show more",
+    "open": "Post, {{date}}",
+    "hasVideo": "Has a video",
+    "hasMany": "Has several files"
+  }
+}
