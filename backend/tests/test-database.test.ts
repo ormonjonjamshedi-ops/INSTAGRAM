@@ -25,6 +25,14 @@ describe('test database guard', () => {
     expect(() => assertTestDatabase({ DATABASE_URL: main, TEST_DATABASE_URL: url })).toThrow(/TEST_DATABASE_URL/);
   });
 
+  it('[001-AC31] refuses when both settings name the same *_test database', () => {
+    const env = {
+      DATABASE_URL: 'postgresql://u:p@localhost:5432/lahza_test',
+      TEST_DATABASE_URL: 'postgresql://x:y@127.0.0.1/lahza_test',
+    };
+    expect(() => assertTestDatabase(env)).toThrow('is the same database as DATABASE_URL');
+  });
+
   it('[001-AC31] accepts a separate local *_test database', () => {
     const url = 'postgresql://u:p@localhost:5432/lahza_test';
     expect(assertTestDatabase({ DATABASE_URL: main, TEST_DATABASE_URL: url })).toBe(url);

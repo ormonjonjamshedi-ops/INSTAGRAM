@@ -1,9 +1,15 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import { loadEnv } from 'vite';
 import { defineConfig } from 'vitest/config';
 
-export default defineConfig({
-  plugins: [react(), tailwindcss()],
-  server: { port: 5173, strictPort: true, proxy: { '/api': 'http://localhost:3000' } },
-  test: { environment: 'jsdom', include: ['src/**/*.test.{ts,tsx}'], passWithNoTests: true },
+export default defineConfig(({ mode }) => {
+  // The server and the site read the same PORT from backend/.env.
+  const { PORT = '3000' } = loadEnv(mode, `${import.meta.dirname}/../backend`, 'PORT');
+
+  return {
+    plugins: [react(), tailwindcss()],
+    server: { port: 5173, strictPort: true, proxy: { '/api': `http://localhost:${PORT}` } },
+    test: { environment: 'jsdom', include: ['src/**/*.test.{ts,tsx}'], passWithNoTests: true },
+  };
 });
