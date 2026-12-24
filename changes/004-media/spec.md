@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 size: M
 branch: work/2026-12-23-001-app-skeleton
 created: 2026-12-24

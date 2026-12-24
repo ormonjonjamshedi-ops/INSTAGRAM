@@ -57,8 +57,8 @@ backend/
     server.ts              оғози сервер
     core/                  config, prisma, errors, auth middleware, access
     modules/
-      auth/ users/ saves/                 Ормон
-      posts/ media/ comments/             Муҳаммадалӣ
+      auth/ users/ saves/ media/          Ормон
+      posts/ comments/                    Муҳаммадалӣ
       follows/ feed/ likes/ reposts/      Амрулло
   tests/                   тестҳо, як файл барои ҳар модул
 frontend/
@@ -103,8 +103,8 @@ modules/likes/
 
 | Масъул | Сервер | Сайт |
 |---|---|---|
-| Ормон | `core`, `auth`, `users`, `saves`, схемаи база | бақайдгирӣ, даромадан, профил, танзимот, захира, `app`, `shared` |
-| Муҳаммадалӣ | `posts`, `media`, `comments` | сохтан ва таҳрири пост, фишурдан, саҳифаи пост, карусел, мубодила, комментҳо (Q-140) |
+| Ормон | `core`, `auth`, `users`, `saves`, `media` (CR-006), схемаи база | бақайдгирӣ, даромадан, профил, танзимот, захира, интихоб ва фишурдани файлҳо, `app`, `shared` |
+| Муҳаммадалӣ | `posts`, `comments` | сохтан ва таҳрири пост, саҳифаи пост, карусел, мубодила, комментҳо (Q-140) |
 | Амрулло | `follows`, `feed`, `likes`, `reposts`, `core/access` | лента, панҷ тугмаи зери пост, махфияти аккаунт, тугмаи follow, дархостҳо, ёфтани дӯстон, like, репост |
 
 `canViewContent`-и `core/access`-ро Ормон дар 003 месозад (телефони профили пӯшида), боқимондаро Амрулло дар функсияи 006. Истиснои захираро Ормон дар 010, истиснои репостро Амрулло дар 011 илова мекунад.
@@ -200,8 +200,8 @@ canViewPost(viewerId, postId): Promise<boolean>
 | Муҳаммадалӣ | `GET /comments/:id/replies` | Ҷавобҳо |
 | Муҳаммадалӣ | `DELETE /comments/:id` | Нависанда ё соҳиби пост (Q-055) |
 | Муҳаммадалӣ | `PUT, DELETE /comments/:id/like` | Like ба коммент |
-| Муҳаммадалӣ | `POST /media` | Боркунии як файл; қисми суратро Ормон дар 003 месозад (CR-005) |
-| Муҳаммадалӣ | `GET /media/:id` | Худи файл |
+| Ормон | `POST /media` | Боркунии як файл: сурат аз 003 (CR-005), видео аз 004 (CR-006) |
+| Ормон | `GET /media/:id` | Худи файл |
 | Муҳаммадалӣ | `GET /users/:username/posts` | Таби постҳои профил |
 | Муҳаммадалӣ | `POST /posts` | `{ caption, mediaIds }` |
 | Муҳаммадалӣ | `GET, PATCH, DELETE /posts/:id` | Дидан; таҳрир ва нест кардан танҳо соҳиб |
