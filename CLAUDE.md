@@ -1,6 +1,6 @@
 # Lahza
 
-Educational Instagram clone for an exam (deadline 2026-12-26). React site in `frontend/`, Node.js API in `backend/`, TypeScript, PostgreSQL + Prisma. Check UI changes in the browser.
+Educational Instagram clone for an exam (deadline 2026-12-26). Next.js (React) site in `frontend/`, Node.js API in `backend/`, TypeScript, PostgreSQL + Prisma. Check UI changes in the browser.
 Type: web · base branch: `main` · client-facing language: `tg`.
 The flow (idea → TZ → spec → plan → build → verify → archive) lives in the `aw` plugin; see `docs/WORKFLOW.md`.
 

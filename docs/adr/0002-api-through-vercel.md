@@ -9,6 +9,8 @@
 ## Decision
 Ҳама дархостҳо ба `/api/...`-и домени сайт мераванд. Vercel онҳоро бо `rewrites` ба Render мегузаронад. Дар компютер ҳамин корро proxy-и Vite мекунад.
 
+*Навсозӣ 2026-12-24 ([ADR-0004](0004-nextjs.md)):* `rewrites` акнун дар `frontend/next.config.ts` аст, ҳам барои Vercel, ҳам барои компютер. `vercel.json` ва proxy-и Vite дигар нестанд.
+
 ## Alternatives considered
 - **CORS ва cookie бо `SameSite=None`** — дар Safari ва браузерҳои дигар cookie-и бегона баста мешавад, даромадан кор намекунад.
 - **Токен дар `localStorage`** — `<img>` ва `<video>` онро намефиристанд, ва скрипти бегона онро дуздида метавонад.

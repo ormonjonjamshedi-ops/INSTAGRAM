@@ -34,10 +34,10 @@ API_URL                            танзими нав дар Vercel, ихти
 
 ## Tasks
 
-- [ ] T1 — Next.js, танзим, `rewrites`, Tailwind, ESLint; нест кардани Vite ва React Router аз сайт · AC: 025-AC1, 025-AC6 · files: package-lock.json, frontend/package.json, frontend/next.config.ts, frontend/postcss.config.mjs, frontend/vitest.config.ts, frontend/tsconfig.json, frontend/vite.config.ts, frontend/index.html, frontend/vercel.json, frontend/src/main.tsx, frontend/src/proxy.test.ts, eslint.config.js, .gitignore
-- [ ] T2 — `src/shell/`, суроғаҳо дар `src/app/`, меню ва линкҳо бо `next/link` · AC: 025-AC2, 025-AC3, 025-AC4 · files: frontend/src/app/, frontend/src/shell/, frontend/src/features/
-- [ ] T3 — Муҳофизи саҳифаҳо, даромадан, забон ва намуд бе хатои hydration · AC: 025-AC5, 025-AC7 · files: frontend/src/features/auth/, frontend/src/shared/i18n/index.ts, frontend/src/shell/providers.tsx
-- [ ] T4 — Ҳамаи тестҳо бо роутери тестӣ, санҷиш дар браузер, ҳуҷҷатҳо · AC: 025-AC8, 025-AC2, 025-AC7 · files: frontend/src/test/, frontend/src/shell/, frontend/src/features/auth/auth.test.tsx, README.md, tz/architecture.md, CLAUDE.md, docs/adr/0002-api-through-vercel.md
+- [x] T1 — Next.js, танзим, `rewrites`, Tailwind, ESLint; нест кардани Vite ва React Router аз сайт · AC: 025-AC1, 025-AC6 · files: package-lock.json, frontend/package.json, frontend/next.config.ts, frontend/postcss.config.mjs, frontend/vitest.config.ts, frontend/tsconfig.json, frontend/vite.config.ts, frontend/index.html, frontend/vercel.json, frontend/src/main.tsx, frontend/src/proxy.test.ts, eslint.config.js, .gitignore
+- [x] T2 — `src/shell/`, суроғаҳо дар `src/app/`, меню ва линкҳо бо `next/link` · AC: 025-AC2, 025-AC3, 025-AC4 · files: frontend/src/app/, frontend/src/shell/, frontend/src/features/
+- [x] T3 — Муҳофизи саҳифаҳо, даромадан, забон ва намуд бе хатои hydration · AC: 025-AC5, 025-AC7 · files: frontend/src/features/auth/, frontend/src/shared/i18n/index.ts, frontend/src/shell/providers.tsx
+- [x] T4 — Ҳамаи тестҳо бо роутери тестӣ, санҷиш дар браузер, ҳуҷҷатҳо · AC: 025-AC8, 025-AC2, 025-AC7 · files: frontend/src/test/, frontend/src/shell/, frontend/src/features/auth/auth.test.tsx, README.md, tz/architecture.md, CLAUDE.md, docs/adr/0002-api-through-vercel.md
 
 ## Coverage matrix
 
@@ -60,3 +60,7 @@ API_URL                            танзими нав дар Vercel, ихти
 
 ## Log
 - 2026-12-24 — сохта шуд.
+- 2026-12-24 — ↔ T1–T3 бо як commit: байни онҳо сайт кушода намешавад.
+- 2026-12-24 — ↔ Тестҳои 001, 002, 023, 024 танҳо роҳи кушодани саҳифаро иваз карданд (`openSite`), `index.html` → `metadata`. `[001-AC24]` акнун `PORT`-ро танҳо аз `backend/.env` месанҷад: Next.js дар `process.env.PORT` порти худро менависад.
+- 2026-12-24 — Илова: `devIndicators: false` (нишонаи Next.js «Бештар»-ро мепӯшонд), `agentRules: false`, расмҳои логотип дар `public/`, `frontend/server-address.ts`.
+- 2026-12-24 — Браузер (порти 5174, базаи тестӣ): бақайдгирӣ, баромадан, даромадан, `?next=`, 9 саҳифа бо кушодани мустақим ва бо меню, 360 ва 1280 px, русӣ ва торик, хатои hydration нест.
