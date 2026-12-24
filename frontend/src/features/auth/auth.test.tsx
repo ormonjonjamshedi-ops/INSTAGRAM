@@ -218,6 +218,27 @@ describe('account', () => {
     expect(screen.queryByRole('navigation')).toBeNull();
   });
 
+  it('[025-AC5] after logout the Back button remembers the page again', async () => {
+    open('/reels');
+    await userEvent.click(await screen.findByRole('link', { name: 'Профил' }));
+    await press('Бештар');
+    await press('Баромадан');
+    await waitFor(() => expect(address()).toBe('/login'));
+    window.history.back();
+    await waitFor(() => expect(address()).toBe('/login?next=%2Freels'));
+  });
+
+  it('[025-AC5] the logo is on the screen while another page opens', async () => {
+    isLoggedIn = false;
+    const stay = vi.spyOn(window.history, 'replaceState');
+    open('/reels');
+    stay.mockImplementation(() => {}); // a slow connection: the login page has not come yet
+    expect(await screen.findByRole('img', { name: 'Lahza' })).toBeDefined();
+    await waitFor(() => expect(stay).toHaveBeenCalledWith(null, '', '/login?next=%2Freels'));
+    expect(screen.getByRole('img', { name: 'Lahza' })).toBeDefined();
+    stay.mockRestore();
+  });
+
   it('[002-AC12] the password page is in More and confirms the change', async () => {
     open('/');
     await press('Бештар');
