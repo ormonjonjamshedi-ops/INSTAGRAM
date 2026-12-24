@@ -64,7 +64,7 @@ GET    /api/me/saved?cursor&limit     200 { items: PostView[], nextCursor }   40
 
 - [x] T1 — Ҳуқуқ: `visiblePosts`, истиснои захира дар `canViewPost`, `canReactToPost`, ва `keepVisible` ҳангоми пӯшидани аккаунт · AC: 010-AC10, 010-AC11, 010-AC12, 010-AC13, 010-AC14 · files: backend/src/core/access.ts, backend/src/modules/follows/follows.service.ts, backend/tests/saves.test.ts, tz/architecture.md
 - [x] T2 — Захира ва баровардан · AC: 010-AC1, 010-AC2, 010-AC3, 010-AC4, 010-AC5, 010-AC14 · files: backend/src/modules/saves/saves.routes.ts, backend/src/modules/saves/saves.service.ts, backend/src/app.ts, backend/tests/saves.test.ts
-- [ ] T3 — Далелҳо, README ва матни PR-и якум · AC: 010-AC13 · files: README.md, changes/010-saved/evidence.md
+- [x] T3 — Далелҳо, README ва матни PR-и якум · AC: 010-AC13 · files: README.md, changes/010-saved/evidence.md
 
 Қисми 2, шохаи нав аз `main` баъди merge-и қисми 1-и 005:
 

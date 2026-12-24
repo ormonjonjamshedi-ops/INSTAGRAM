@@ -4,6 +4,7 @@ Where we are. Updated by the workflow; read at session start.
 
 ## Now
 - 004 (файлҳо): код ва ревю тайёр, merge мондааст.
+- 010 (захира): қисми 1, сервер, тайёр; қисми 2 баъди merge-и 005.
 - 001: танҳо T11 (Vercel) мондааст, бо қарори Ормон дар охир.
 
 ## Done
