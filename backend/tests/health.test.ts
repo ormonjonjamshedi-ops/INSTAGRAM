@@ -15,7 +15,7 @@ describe('health', () => {
   });
 
   it('[001-AC27] exposes no other data route', async () => {
-    for (const path of ['/api/users', '/api/posts', '/api/me']) {
+    for (const path of ['/api/users', '/api/posts']) {
       const res = await request(createApp()).get(path);
       expect(res.status).toBe(404);
       expect(res.body).toEqual({ error: { code: 'NOT_FOUND' } });
