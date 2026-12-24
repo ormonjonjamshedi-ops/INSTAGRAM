@@ -1,6 +1,6 @@
 {
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://RENDER-HOST.invalid/api/:path*" },
+    { "source": "/api/:path*", "destination": "https://lahza-api-ntaj.onrender.com/api/:path*" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

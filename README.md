@@ -53,5 +53,5 @@
 
 ## Нашр
 
-- **Render** (сервер): `render.yaml`. `DATABASE_URL` дастӣ дар панели Render гузошта мешавад. Ҷадвалҳоро сервер ҳангоми оғоз худаш месозад.
-- **Vercel** (сайт): папкаи асосӣ `frontend`. Дар `frontend/vercel.json` `RENDER-HOST.invalid`-ро ба суроғаи хидмати Render иваз кунед.
+- **Render** (сервер): `render.yaml`. `DATABASE_URL` дастӣ дар панели Render гузошта мешавад. Ҷадвалҳоро сервер ҳангоми оғоз худаш месозад. Хидмат бо линки ҷамъиятии репозиторий сохта шудааст, барои ҳамин баъди push дар Render «Manual Deploy» лозим аст.
+- **Vercel** (сайт): папкаи асосӣ `frontend`. Суроғаи сервер дар `frontend/vercel.json` аст: `https://lahza-api-ntaj.onrender.com`. Агар хидмати Render иваз шавад, онро дар ҳамон ҷо иваз кунед.
