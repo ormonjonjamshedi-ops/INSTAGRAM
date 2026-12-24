@@ -2,8 +2,16 @@
 import { Router } from 'express';
 import { requireUser, type Me } from '../../core/auth.js';
 import type { PrismaClient } from '../../generated/prisma/client.js';
-import { readPage } from './follows.schema.js';
-import { acceptRequest, follow, listRequests, rejectRequest, unfollow } from './follows.service.js';
+import { readPage, readPrivacy } from './follows.schema.js';
+import {
+  acceptRequest,
+  follow,
+  getPrivacy,
+  listRequests,
+  rejectRequest,
+  setPrivacy,
+  unfollow,
+} from './follows.service.js';
 
 /** Всё, что начинается с /api/users. */
 export function followRoutes(db: PrismaClient): Router {
@@ -43,6 +51,25 @@ export function followRequestRoutes(db: PrismaClient): Router {
     const me = res.locals.user as Me;
     await rejectRequest(db, me.id, String(req.params.userId));
     res.status(204).end();
+  });
+
+  return router;
+}
+
+/** Открыт мой аккаунт или закрыт: /api/me/privacy. */
+export function privacyRoutes(db: PrismaClient): Router {
+  const router = Router();
+
+  router.get('/', requireUser(db), async (_req, res) => {
+    const me = res.locals.user as Me;
+    res.set('Cache-Control', 'no-store').json({ isPrivate: await getPrivacy(db, me.id) });
+  });
+
+  router.put('/', requireUser(db), async (req, res) => {
+    const me = res.locals.user as Me;
+    const isPrivate = readPrivacy(req.body);
+    await setPrivacy(db, me.id, isPrivate);
+    res.json({ isPrivate });
   });
 
   return router;

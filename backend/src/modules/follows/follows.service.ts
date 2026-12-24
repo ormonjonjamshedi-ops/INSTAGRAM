@@ -89,3 +89,18 @@ export async function rejectRequest(db: PrismaClient, myId: string, followerId: 
   const { count } = await db.follow.deleteMany({ where: { followerId, targetId: myId, status: 'PENDING' } });
   if (count === 0) throw new AppError(404, 'NOT_FOUND');
 }
+
+/** Закрыт ли мой аккаунт? Новый аккаунт всегда открыт: так записано в базе. */
+export async function getPrivacy(db: PrismaClient, myId: string): Promise<boolean> {
+  const me = await db.user.findUniqueOrThrow({ where: { id: myId }, select: { isPrivate: true } });
+  return me.isPrivate;
+}
+
+/**
+ * Открывает или закрывает мой аккаунт. Подписки специально не трогаем:
+ * подписчики остаются, а старые запросы ждут моего ответа.
+ */
+export async function setPrivacy(db: PrismaClient, myId: string, isPrivate: boolean): Promise<void> {
+  // Функция 010 добавит здесь исключение для сохранённых постов (R-024).
+  await db.user.update({ where: { id: myId }, data: { isPrivate } });
+}

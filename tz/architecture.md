@@ -204,7 +204,7 @@ canViewPost(viewerId, postId): Promise<boolean>
 | Муҳаммадалӣ | `GET /users/:username/posts` | Таби постҳои профил |
 | Муҳаммадалӣ | `POST /posts` | `{ caption, mediaIds }` |
 | Муҳаммадалӣ | `GET, PATCH, DELETE /posts/:id` | Дидан; таҳрир ва нест кардан танҳо соҳиб |
-| Амрулло | `PUT /me/privacy` | Кушода ё пӯшида кардани аккаунт (R-017) |
+| Амрулло | `GET, PUT /me/privacy` | Ҳолати аккаунт; кушода ё пӯшида кардани он (R-017) |
 | Амрулло | `PUT, DELETE /users/:id/follow` | Follow ё дархост; бекор кардан |
 | Амрулло | `GET /users/:username/followers`, `/following` | Рӯйхатҳо |
 | Амрулло | `DELETE /me/followers/:userId` | Нест кардани обуначӣ (Q-035) |

@@ -37,3 +37,12 @@ function readCursor(cursor: string): Place {
   }
   return { date, id };
 }
+
+const privacyRules = z.strictObject({ isPrivate: z.boolean() });
+
+/** Читает { isPrivate: true } из тела запроса. */
+export function readPrivacy(body: unknown): boolean {
+  const result = privacyRules.safeParse(body);
+  if (!result.success) throw new AppError(400, 'VALIDATION_ERROR', { isPrivate: 'INVALID' });
+  return result.data.isPrivate;
+}

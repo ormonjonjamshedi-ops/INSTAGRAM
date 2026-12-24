@@ -34,6 +34,8 @@ const unfollow = (who: Person, id: string) => send('delete', `/api/users/${id}/f
 const requests = (who: Person, query = '') => send('get', `/api/me/follow-requests${query}`, who);
 const answer = (who: Person, id: string, word: 'accept' | 'reject') =>
   send('post', `/api/me/follow-requests/${id}/${word}`, who);
+const privacy = (who: Person) => send('get', '/api/me/privacy', who);
+const choose = (who: Person, body: object) => send('put', '/api/me/privacy', who).send(body);
 const rows = () => db.follow.findMany({ select: { followerId: true, targetId: true, status: true } });
 
 beforeEach(async () => {
@@ -220,5 +222,51 @@ describe('requests', () => {
     await follow(anna, owner.id);
     expect((await answer(owner, anna.id, 'reject')).status).toBe(404);
     expect(await rows()).toHaveLength(1);
+  });
+});
+
+describe('privacy', () => {
+  it('[006-AC12] a new account is open', async () => {
+    expect((await privacy(await person('anna'))).body).toEqual({ isPrivate: false });
+  });
+
+  it('[006-AC13] the choice is stored, only for me', async () => {
+    const [anna, bek] = [await person('anna'), await person('bek')];
+    const res = await choose(anna, { isPrivate: true });
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ isPrivate: true });
+    expect((await privacy(anna)).body).toEqual({ isPrivate: true });
+    expect((await privacy(bek)).body).toEqual({ isPrivate: false });
+
+    await choose(anna, { isPrivate: false });
+    expect((await privacy(anna)).body).toEqual({ isPrivate: false });
+  });
+
+  it('[006-AC13] a wrong choice is refused', async () => {
+    const anna = await person('anna');
+    for (const body of [{}, { isPrivate: 'yes' }, { isPrivate: true, role: 'ADMIN' }]) {
+      expect((await choose(anna, body)).status).toBe(400);
+    }
+    expect((await privacy(anna)).body).toEqual({ isPrivate: false });
+  });
+
+  it('[006-AC14] opening keeps the requests waiting', async () => {
+    const owner = await person('owner', true);
+    const [first, second] = [await person('first'), await person('second')];
+    await follow(first, owner.id);
+    await follow(second, owner.id);
+    await choose(owner, { isPrivate: false });
+    expect((await requests(owner)).body.total).toBe(2);
+
+    // Один подписался сам: второй запрос всё ещё ждёт.
+    await follow(first, owner.id);
+    expect((await requests(owner)).body.total).toBe(1);
+  });
+
+  it('[006-AC15] closing keeps the followers', async () => {
+    const [owner, anna] = [await person('owner'), await person('anna')];
+    await follow(anna, owner.id);
+    await choose(owner, { isPrivate: true });
+    expect(await rows()).toEqual([{ followerId: anna.id, targetId: owner.id, status: 'ACCEPTED' }]);
   });
 });
