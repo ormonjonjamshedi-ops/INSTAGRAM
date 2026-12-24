@@ -34,11 +34,14 @@ export function usePost(id: string) {
 
 type Page = { items: PostView[]; nextCursor: string | null };
 
-/** The posts of a person, ten at a time. */
-export function useUserPosts(username: string) {
+/** The posts of a person. */
+export const useUserPosts = (username: string) => usePostList(['user', username, 'posts'], `/users/${username}/posts`);
+
+/** A long list of posts, ten at a time. */
+export function usePostList(queryKey: string[], path: string) {
   return useInfiniteQuery({
-    queryKey: ['user', username, 'posts'],
-    queryFn: ({ pageParam }) => api<Page>(`/users/${username}/posts?limit=10${pageParam && `&cursor=${pageParam}`}`),
+    queryKey,
+    queryFn: ({ pageParam }) => api<Page>(`${path}?limit=10${pageParam && `&cursor=${pageParam}`}`),
     initialPageParam: '',
     getNextPageParam: (page) => page.nextCursor,
     retry: false,

@@ -133,6 +133,8 @@ modules/likes/
 ```ts
 canViewContent(viewerId, ownerId): Promise<boolean>
 canViewPost(viewerId, postId): Promise<boolean>
+canReactToPost(viewerId, postId): Promise<boolean>
+visiblePosts(viewerId): Prisma.PostWhereInput
 ```
 
 **`canViewContent`** `true` аст, агар бинанда худи соҳиб бошад, ё аккаунт кушода бошад, ё бинанда follow-и `ACCEPTED` дошта бошад. `PENDING` ҳуқуқ намедиҳад.
@@ -142,6 +144,8 @@ canViewPost(viewerId, postId): Promise<boolean>
 1. `canViewContent(бинанда, муаллиф)`;
 2. бинанда постро захира кардааст ва `keepVisible = true`;
 3. касе постро репост кардааст ва `canViewContent(бинанда, репосткунанда)`.
+
+**`canReactToPost`** барои like ва коммент аст: банди 1 ё 3, вале на банди 2. Захира танҳо ҳуқуқи дидан медиҳад (Q-150), барои ҳамин like ва коммент `canViewPost`-ро истифода намебаранд. **`visiblePosts`** ҳамон се банди `canViewPost` аст, ҳамчун шарт барои рӯйхатҳо.
 
 Бандҳои 2 ва 3 истиснои Q-099 мебошанд. Онҳо чунин кор мекунанд:
 
