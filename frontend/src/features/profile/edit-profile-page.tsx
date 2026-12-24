@@ -9,7 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { api, ApiError } from '../../shared/api/client';
 import { Field, Form } from '../../shared/ui/form';
 import { useMe, useShowMe, type Me } from '../auth/use-me';
-import { PhotoPicker } from './photo-picker';
+import { PhotoPicker, useSavePhoto } from './photo-picker';
 import { profilePath } from './use-profile';
 
 type Values = Record<string, string>;
@@ -19,6 +19,7 @@ export function EditProfilePage() {
   const router = useRouter();
   const me = useMe();
   const showMe = useShowMe();
+  const photo = useSavePhoto();
   const { mutate, error, isPending } = useMutation({
     mutationFn: save,
     onSuccess: async ({ user }) => {
@@ -31,8 +32,8 @@ export function EditProfilePage() {
   return (
     <section className="mx-auto max-w-[350px]">
       <h1 className="mb-6 text-xl font-bold">{t('edit')}</h1>
-      <PhotoPicker me={me} />
-      <Form button={t('save')} isSending={isPending} error={error} onSend={(values, form) => mutate({ values, form })}>
+      <PhotoPicker me={me} photo={photo} />
+      <Form button={t('save')} isSending={isPending || photo.isPending} error={error} onSend={(values, form) => mutate({ values, form })}>
         <Field name="fullName" autoComplete="name" defaultValue={me.fullName} error={error} />
         <Field name="username" autoComplete="username" defaultValue={me.username} error={error} />
         <Field name="bio" isLong defaultValue={me.bio} error={error} />

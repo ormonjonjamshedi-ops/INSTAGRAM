@@ -38,7 +38,8 @@ export function useShowMe() {
   return useCallback(async (user: Me) => {
     await client.cancelQueries({ queryKey: ['me'] }); // an old answer must not replace the new one
     client.setQueryData(['me'], user);
-    client.removeQueries({ queryKey: ['user'] }); // the profiles are asked again when they open
+    // Forget the old profiles. If one is open now, it is asked again at once.
+    await client.resetQueries({ queryKey: ['user'] });
   }, [client]);
 }
 

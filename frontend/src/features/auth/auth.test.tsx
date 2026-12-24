@@ -66,8 +66,8 @@ describe('guest', () => {
     open('/settings/account');
     await userEvent.click(await screen.findByRole('link', { name: 'Бақайдгирӣ' }));
     await press('Сохтани аккаунт');
-    await userEvent.click(await screen.findByRole('link', { name: 'Гузаштан' })); // the photo (003)
-    await userEvent.click(await screen.findByRole('link', { name: 'Давом' })); // friends (003)
+    await userEvent.click(await screen.findByRole('button', { name: 'Гузаштан' })); // the photo (003)
+    await userEvent.click(await screen.findByRole('button', { name: 'Давом' })); // friends (003)
     await waitFor(() => expect(address()).toBe('/settings/account'));
   });
 

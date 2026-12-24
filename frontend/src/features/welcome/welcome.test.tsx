@@ -15,7 +15,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   localStorage.clear();
 });
-const click = async (name: string) => userEvent.click(await screen.findByRole('link', { name }));
+const click = async (name: string) => userEvent.click(await screen.findByRole('button', { name }));
 const register = async () => userEvent.click(await screen.findByRole('button', { name: 'Сохтани аккаунт' }));
 
 describe('after the registration', () => {

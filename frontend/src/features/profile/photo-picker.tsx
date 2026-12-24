@@ -9,14 +9,20 @@ import { makeSmall } from '../media/make-small';
 
 const badFile = ['FILE_TOO_LARGE', 'FILE_TYPE', 'FILE_BROKEN'];
 
-export function PhotoPicker({ me }: { me: Me }) {
-  const { t, i18n } = useTranslation('profile');
+/** Saves a photo; null removes it. The page keeps it, so that its own button can wait while `isPending`. */
+export function useSavePhoto() {
   const showMe = useShowMe();
-  // null = remove the photo. After a failure `variables` still has the chosen file.
-  const { mutate, variables, error, isPending } = useMutation({
+  return useMutation({
     mutationFn: (file: File | null) => (file ? sendPhoto(file) : api<{ user: Me }>('/me/avatar', { method: 'DELETE' })),
     onSuccess: ({ user }) => showMe(user),
   });
+}
+
+type PhotoPickerProps = { me: Me; photo: ReturnType<typeof useSavePhoto> };
+
+export function PhotoPicker({ me, photo }: PhotoPickerProps) {
+  const { t, i18n } = useTranslation('profile');
+  const { mutate, variables, error, isPending } = photo; // after a failure `variables` still has the chosen file
   const code = error instanceof ApiError && i18n.exists(`profile:photo.errors.${error.code}`) ? error.code : 'UNKNOWN';
 
   return (
