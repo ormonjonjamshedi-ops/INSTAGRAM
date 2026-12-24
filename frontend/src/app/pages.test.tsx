@@ -29,26 +29,24 @@ afterEach(() => {
 
 const pages = [
   ['Ҷустуҷӯ', '/search'],
-  ['Explore', '/explore'],
   ['Reels', '/reels'],
   ['Паёмҳо', '/messages'],
   ['Огоҳиномаҳо', '/notifications'],
-  ['Дархостҳо', '/requests'],
   ['Сохтан', '/create'],
   ['Профил', '/profile'],
 ] as const;
 
 describe('menu', () => {
-  it('[024-AC1] menu has all ten items in order', async () => {
+  it('[024-AC1] menu has the items in order', async () => {
     await open();
     const names = menu().getAllByRole('listitem').map((li) => li.textContent);
-    expect(names).toEqual(['Асосӣ', 'Reels', 'Паёмҳо', 'Ҷустуҷӯ', 'Explore', 'Огоҳиномаҳо', 'Дархостҳо', 'Сохтан', 'Профил', 'Бештар']);
+    expect(names).toEqual(['Асосӣ', 'Reels', 'Паёмҳо', 'Ҷустуҷӯ', 'Огоҳиномаҳо', 'Сохтан', 'Профил', 'Бештар']);
   });
 
   it('[024-AC2] phone places: five at the bottom, the rest on top', () => {
     expect(phoneBottom).toEqual(['home', 'search', 'create', 'reels', 'profile']);
     const top = menuItems.map((item) => item.key).filter((key) => !phoneBottom.includes(key));
-    expect(top).toEqual(['messages', 'explore', 'notifications', 'requests', 'more']);
+    expect(top).toEqual(['messages', 'notifications', 'more']);
   });
 
   it('[024-AC3] only the open page has a filled icon', async () => {
@@ -96,11 +94,7 @@ describe('pages', () => {
     expect(main().getByText('Ҳоло ҷустуҷӯ нест')).toBeDefined();
   });
 
-  it('[024-AC6] explore and reels', async () => {
-    await open('/explore');
-    expect(screen.getByTestId('explore-grid').children.length).toBe(9);
-    expect(main().getByText('Ҳоло ин ҷо чизе нест')).toBeDefined();
-    cleanup();
+  it('[024-AC6] reels', async () => {
     await open('/reels');
     expect(main().getByText('Ҳоло reels нест')).toBeDefined();
   });
@@ -111,14 +105,19 @@ describe('pages', () => {
     expect(within(main().getByRole('region', { name: 'Сӯҳбат' })).getByText('Паёмҳои шумо')).toBeDefined();
   });
 
-  it('[024-AC8] notifications and requests', async () => {
-    await open('/notifications');
+  it('[024-AC8] requests are inside notifications', async () => {
+    const router = await open('/notifications');
     expect(main().getByRole('heading', { name: 'Огоҳиномаҳо' })).toBeDefined();
     expect(main().getByText('Ҳоло огоҳинома нест')).toBeDefined();
-    cleanup();
-    await open('/requests');
+
+    await userEvent.click(main().getByRole('link', { name: /^Дархостҳо/ }));
+    expect(router.state.location.pathname).toBe('/notifications/requests');
     expect(main().getByRole('heading', { name: 'Дархостҳо' })).toBeDefined();
     expect(main().getByText('Ҳоло дархост нест')).toBeDefined();
+    expect(menu().getByRole('link', { name: 'Огоҳиномаҳо' }).getAttribute('aria-current')).toBe('page');
+
+    await userEvent.click(main().getByRole('link', { name: 'Огоҳиномаҳо' }));
+    expect(router.state.location.pathname).toBe('/notifications');
   });
 
   it('[024-AC9] create page', async () => {
