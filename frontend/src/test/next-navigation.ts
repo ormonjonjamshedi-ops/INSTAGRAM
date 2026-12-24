@@ -8,12 +8,15 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
-function go(address: string) {
-  window.history.pushState(null, '', address);
+function go(address: string, how: 'pushState' | 'replaceState') {
+  window.history[how](null, '', address);
   listeners.forEach((listener) => listener());
 }
 
-const router = { push: go, replace: go };
+const router = {
+  push: (address: string) => go(address, 'pushState'),
+  replace: (address: string) => go(address, 'replaceState'),
+};
 
 export function useRouter() {
   return router;
