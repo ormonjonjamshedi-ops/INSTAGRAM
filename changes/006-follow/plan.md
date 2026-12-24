@@ -66,8 +66,8 @@ GET    /api/users/suggestions?cursor&limit       200 { items: Person[], nextCurs
 
 ## Tasks
 
-- [ ] T1 — `core/access`: ҳуқуқи дидани мӯҳтаво ва пост. Баъди он push ва хабар ба гурӯҳ · AC: 006-AC19, 006-AC20 · files: backend/src/core/access.ts, backend/tests/access.test.ts
-- [ ] T2 — Follow ва бекор кардан · AC: 006-AC1, 006-AC2, 006-AC3, 006-AC4, 006-AC5, 006-AC6, 006-AC28 · files: backend/src/modules/follows/follows.routes.ts, backend/src/modules/follows/follows.service.ts, backend/src/app.ts, backend/tests/follows.test.ts
+- [x] T1 — `core/access`: ҳуқуқи дидани мӯҳтаво ва пост. Баъди он push ва хабар ба гурӯҳ · AC: 006-AC19, 006-AC20 · files: backend/src/core/access.ts, backend/tests/access.test.ts
+- [x] T2 — Follow ва бекор кардан · AC: 006-AC1, 006-AC2, 006-AC3, 006-AC4, 006-AC5, 006-AC6, 006-AC28 · files: backend/src/modules/follows/follows.routes.ts, backend/src/modules/follows/follows.service.ts, backend/src/app.ts, backend/tests/follows.test.ts
 - [ ] T3 — Дархостҳо: рӯйхат, шумора, қабул, рад · AC: 006-AC7, 006-AC8, 006-AC9, 006-AC10, 006-AC11 · files: backend/src/modules/follows/follows.routes.ts, backend/src/modules/follows/follows.schema.ts, backend/src/modules/follows/follows.service.ts, backend/tests/follows.test.ts
 - [ ] T4 — Аккаунти кушода ва пӯшида · AC: 006-AC12, 006-AC13, 006-AC14, 006-AC15 · files: backend/src/modules/follows/follows.routes.ts, backend/src/modules/follows/follows.schema.ts, backend/src/modules/follows/follows.service.ts, backend/tests/follows.test.ts, tz/architecture.md
 - [ ] T5 — Обуначиён, обунаҳо, нест кардани обуначӣ, шумораҳо · AC: 006-AC16, 006-AC17, 006-AC18, 006-AC29 · files: backend/src/modules/follows/follows.routes.ts, backend/src/modules/follows/follows.service.ts, backend/tests/follows.test.ts
@@ -121,3 +121,4 @@ Must NOT:
 ## Log
 - 2026-12-24 — сохта шуд. Ормон spec-ро қабул кард ва тартибро дод: аввал `core/access`, танҳо сервер, тавсияҳо бо `limit`, рӯйхатҳо нав аввал ва 10-тоӣ.
 - 2026-12-24 — тасдиқи Амрулло («утверждаю»).
+- 2026-12-24 — T1 ва T2 иҷро шуданд. ↔ D3: ба ҷойи `FOR UPDATE` қулфи `FOR NO KEY UPDATE` гирифта шуд, то ду нафаре, ки ҳамзамон якдигарро follow мекунанд, ҳамдигарро банд накунанд.

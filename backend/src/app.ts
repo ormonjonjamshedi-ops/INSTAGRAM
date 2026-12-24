@@ -4,6 +4,7 @@ import { errorHandler, notFound } from './core/errors.js';
 import { checkOrigin } from './core/origin.js';
 import { prisma } from './core/prisma.js';
 import { authRoutes, meRoutes } from './modules/auth/auth.routes.js';
+import { followRoutes } from './modules/follows/follows.routes.js';
 import { healthRoutes } from './modules/health/health.routes.js';
 
 export function createApp(db = prisma(), appOrigin = 'http://localhost:5173'): Express {
@@ -16,6 +17,7 @@ export function createApp(db = prisma(), appOrigin = 'http://localhost:5173'): E
   app.use('/api/health', healthRoutes(db));
   app.use('/api/auth', authRoutes(db, appOrigin));
   app.use('/api/me', meRoutes(db));
+  app.use('/api/users', followRoutes(db));
 
   // These two stay last: they run when nothing above has answered.
   app.use(notFound);
