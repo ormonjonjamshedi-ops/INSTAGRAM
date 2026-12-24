@@ -7,8 +7,10 @@ import {
   acceptRequest,
   follow,
   getPrivacy,
+  listPeople,
   listRequests,
   rejectRequest,
+  removeFollower,
   setPrivacy,
   unfollow,
 } from './follows.service.js';
@@ -28,6 +30,15 @@ export function followRoutes(db: PrismaClient): Router {
     await unfollow(db, me.id, String(req.params.id));
     res.status(204).end();
   });
+
+  // Два одинаковых адреса: /:username/followers и /:username/following.
+  for (const side of ['followers', 'following'] as const) {
+    router.get(`/:username/${side}`, requireUser(db), async (req, res) => {
+      const me = res.locals.user as Me;
+      const list = await listPeople(db, me.id, String(req.params.username), side, readPage(req.query));
+      res.set('Cache-Control', 'no-store').json(list);
+    });
+  }
 
   return router;
 }
@@ -70,6 +81,19 @@ export function privacyRoutes(db: PrismaClient): Router {
     const isPrivate = readPrivacy(req.body);
     await setPrivacy(db, me.id, isPrivate);
     res.json({ isPrivate });
+  });
+
+  return router;
+}
+
+/** Мои подписчики: /api/me/followers. */
+export function myFollowerRoutes(db: PrismaClient): Router {
+  const router = Router();
+
+  router.delete('/:userId', requireUser(db), async (req, res) => {
+    const me = res.locals.user as Me;
+    await removeFollower(db, me.id, String(req.params.userId));
+    res.status(204).end();
   });
 
   return router;

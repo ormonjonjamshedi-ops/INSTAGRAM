@@ -1,4 +1,5 @@
 // Правила подписок: кто на кого подписан и чей запрос ещё ждёт ответа.
+import { canViewContent } from '../../core/access.js';
 import { AppError } from '../../core/errors.js';
 import type { PrismaClient } from '../../generated/prisma/client.js';
 import { makeCursor, type Page } from './follows.schema.js';
@@ -103,4 +104,63 @@ export async function getPrivacy(db: PrismaClient, myId: string): Promise<boolea
 export async function setPrivacy(db: PrismaClient, myId: string, isPrivate: boolean): Promise<void> {
   // Функция 010 добавит здесь исключение для сохранённых постов (R-024).
   await db.user.update({ where: { id: myId }, data: { isPrivate } });
+}
+
+type Person = UserCard & { followState: FollowState };
+type Side = 'followers' | 'following';
+
+/** Подписчики или подписки человека: только принятые, новые сверху. */
+export async function listPeople(db: PrismaClient, myId: string, username: string, side: Side, { limit, after }: Page) {
+  const owner = await db.user.findUnique({ where: { username: username.toLowerCase() }, select: { id: true } });
+  if (!owner) throw new AppError(404, 'NOT_FOUND');
+  if (!(await canViewContent(db, myId, owner.id))) throw new AppError(403, 'PRIVATE_ACCOUNT');
+
+  // Подписчики: те, кто подписан на владельца. Подписки: те, на кого подписан он сам.
+  const isFollowers = side === 'followers';
+  const idField = isFollowers ? 'followerId' : 'targetId';
+  const personFields = {
+    ...cardFields,
+    isPrivate: true,
+    followers: { where: { followerId: myId }, select: { status: true } }, // моя подписка на этого человека
+  } as const;
+
+  const rows = await db.follow.findMany({
+    where: {
+      ...(isFollowers ? { targetId: owner.id } : { followerId: owner.id }),
+      status: 'ACCEPTED',
+      ...(after && {
+        OR: [{ createdAt: { lt: after.date } }, { createdAt: after.date, [idField]: { lt: after.id } }],
+      }),
+    },
+    orderBy: [{ createdAt: 'desc' }, { [idField]: 'desc' }],
+    take: limit + 1,
+    select: { createdAt: true, follower: { select: personFields }, target: { select: personFields } },
+  });
+
+  const people = rows.slice(0, limit).map((row) => ({ date: row.createdAt, user: isFollowers ? row.follower : row.target }));
+  const last = people.at(-1);
+  const items: Person[] = people.map(({ user }) => ({ ...toCard(user), followState: stateOf(user) }));
+  return { items, nextCursor: rows.length > limit && last ? makeCursor({ date: last.date, id: last.user.id }) : null };
+}
+
+/** Какую кнопку показать мне рядом с человеком. */
+function stateOf(user: { isPrivate: boolean; followers: { status: 'PENDING' | 'ACCEPTED' }[] }): FollowState {
+  const mine = user.followers[0];
+  if (mine?.status === 'ACCEPTED') return 'following';
+  // Аккаунт открыли, пока запрос ждал: снова показываем кнопку «подписаться».
+  return mine && user.isPrivate ? 'requested' : 'none';
+}
+
+/** Убирает подписчика из моего списка. */
+export async function removeFollower(db: PrismaClient, myId: string, followerId: string): Promise<void> {
+  await db.follow.deleteMany({ where: { followerId, targetId: myId, status: 'ACCEPTED' } });
+}
+
+/** Числа для профиля. Их видит и чужой, поэтому прав здесь не проверяем. */
+export async function followCounts(db: PrismaClient, userId: string): Promise<{ followers: number; following: number }> {
+  const [followers, following] = await Promise.all([
+    db.follow.count({ where: { targetId: userId, status: 'ACCEPTED' } }),
+    db.follow.count({ where: { followerId: userId, status: 'ACCEPTED' } }),
+  ]);
+  return { followers, following };
 }

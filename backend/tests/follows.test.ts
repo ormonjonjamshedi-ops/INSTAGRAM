@@ -2,7 +2,9 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import request from 'supertest';
 import { createApp } from '../src/app.js';
+import { canViewContent } from '../src/core/access.js';
 import { prisma } from '../src/core/prisma.js';
+import { followCounts } from '../src/modules/follows/follows.service.js';
 
 const ORIGIN = 'http://localhost:5173';
 const app = createApp();
@@ -36,6 +38,9 @@ const answer = (who: Person, id: string, word: 'accept' | 'reject') =>
   send('post', `/api/me/follow-requests/${id}/${word}`, who);
 const privacy = (who: Person) => send('get', '/api/me/privacy', who);
 const choose = (who: Person, body: object) => send('put', '/api/me/privacy', who).send(body);
+const list = (who: Person, username: string, side: 'followers' | 'following', query = '') =>
+  send('get', `/api/users/${username}/${side}${query}`, who);
+const names = (res: request.Response) => res.body.items.map((item: { username: string }) => item.username);
 const rows = () => db.follow.findMany({ select: { followerId: true, targetId: true, status: true } });
 
 beforeEach(async () => {
@@ -268,5 +273,108 @@ describe('privacy', () => {
     await follow(anna, owner.id);
     await choose(owner, { isPrivate: true });
     expect(await rows()).toEqual([{ followerId: anna.id, targetId: owner.id, status: 'ACCEPTED' }]);
+  });
+});
+
+describe('followers and following', () => {
+  it('[006-AC16] lists show accepted follows only, newest first', async () => {
+    const [owner, anna, bek] = [await person('owner'), await person('anna'), await person('bek')];
+    const waiting = await person('waiting');
+    await follow(anna, owner.id);
+    await follow(bek, owner.id);
+    await follow(owner, anna.id);
+    await follow(owner, bek.id);
+    await setPrivate(owner.id, true);
+    await follow(waiting, owner.id);
+
+    expect(names(await list(anna, 'owner', 'followers'))).toEqual(['bek', 'anna']);
+    expect(names(await list(anna, 'Owner', 'following'))).toEqual(['bek', 'anna']);
+    expect(names(await list(owner, 'owner', 'followers'))).toEqual(['bek', 'anna']);
+    expect((await list(anna, 'nobody', 'followers')).status).toBe(404);
+  });
+
+  it('[006-AC16] every person comes with my button and without private data', async () => {
+    const [me, owner] = [await person('me.me'), await person('owner')];
+    const people = [await person('friend'), await person('closed', true), await person('opened', true), await person('new.one')];
+    // Даты задаём сами: на быстром компьютере подписки попадают в одну миллисекунду.
+    for (const [i, { id }] of people.entries()) {
+      const createdAt = new Date(2026, 0, 1 + i);
+      await db.follow.create({ data: { followerId: owner.id, targetId: id, status: 'ACCEPTED', createdAt } });
+    }
+    const [friend, closed, opened, fresh] = people as [Person, Person, Person, Person];
+    for (const { id } of [friend, closed, opened]) await follow(me, id);
+    await setPrivate(opened.id, false);
+
+    const { body } = await list(me, 'owner', 'following');
+    const card = (id: string, username: string, followState: string) => ({ id, username, fullName: username, avatarUrl: null, followState });
+    expect(body.items).toEqual([
+      card(fresh.id, 'new.one', 'none'),
+      card(opened.id, 'opened', 'none'),
+      card(closed.id, 'closed', 'requested'),
+      card(friend.id, 'friend', 'following'),
+    ]);
+  });
+
+  it('[006-AC16] both lists come ten at a time without repeats', async () => {
+    const owner = await person('owner');
+    const users = await db.user.createManyAndReturn({
+      data: Array.from({ length: 11 }, (_, i) => ({
+        fullName: `n${i}`, username: `user${i}`, email: `u${i}@example.com`, phone: `+7000000${i}`, passwordHash: 'x',
+      })),
+      select: { id: true },
+    });
+    const [createdAt, status] = [new Date(), 'ACCEPTED' as const];
+    await db.follow.createMany({
+      data: users.flatMap(({ id }) => [
+        { followerId: id, targetId: owner.id, status, createdAt },
+        { followerId: owner.id, targetId: id, status, createdAt },
+      ]),
+    });
+    for (const side of ['followers', 'following'] as const) {
+      const first = await list(owner, 'owner', side);
+      const second = await list(owner, 'owner', side, `?cursor=${first.body.nextCursor}`);
+      expect(first.body.items).toHaveLength(10);
+      expect(second.body.items).toHaveLength(1);
+      expect(second.body.nextCursor).toBeNull();
+      expect(new Set([...names(first), ...names(second)]).size).toBe(11);
+    }
+  });
+
+  it('[006-AC17] a removed follower loses access to a private account', async () => {
+    const [owner, anna, bek] = [await person('owner'), await person('anna'), await person('bek')];
+    await follow(anna, owner.id);
+    await follow(bek, owner.id);
+    await setPrivate(owner.id, true);
+    expect(await canViewContent(db, anna.id, owner.id)).toBe(true);
+
+    expect((await send('delete', `/api/me/followers/${anna.id}`, owner)).status).toBe(204);
+    expect(await canViewContent(db, anna.id, owner.id)).toBe(false);
+    expect((await list(anna, 'owner', 'followers')).status).toBe(403);
+    expect(names(await list(owner, 'owner', 'followers'))).toEqual(['bek']);
+  });
+
+  it('[006-AC18] a stranger gets no lists of a private account', async () => {
+    const [owner, friend] = [await person('owner', true), await person('friend')];
+    const [stranger, waiting] = [await person('stranger'), await person('waiting')];
+    await follow(owner, friend.id);
+    await follow(waiting, owner.id);
+    for (const who of [stranger, waiting]) {
+      for (const side of ['followers', 'following'] as const) {
+        const res = await list(who, 'owner', side);
+        expect(res.status).toBe(403);
+        expect(res.body).toEqual({ error: { code: 'PRIVATE_ACCOUNT' } });
+      }
+    }
+  });
+
+  it('[006-AC29] counts have accepted follows only', async () => {
+    const [owner, anna, waiting] = [await person('owner'), await person('anna'), await person('waiting')];
+    const closed = await person('closed', true);
+    await follow(anna, owner.id);
+    await follow(owner, anna.id);
+    await follow(owner, closed.id);
+    await setPrivate(owner.id, true);
+    await follow(waiting, owner.id);
+    expect(await followCounts(db, owner.id)).toEqual({ followers: 1, following: 1 });
   });
 });

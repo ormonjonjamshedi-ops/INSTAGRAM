@@ -4,7 +4,7 @@ import { errorHandler, notFound } from './core/errors.js';
 import { checkOrigin } from './core/origin.js';
 import { prisma } from './core/prisma.js';
 import { authRoutes, meRoutes } from './modules/auth/auth.routes.js';
-import { followRequestRoutes, followRoutes, privacyRoutes } from './modules/follows/follows.routes.js';
+import { followRequestRoutes, followRoutes, myFollowerRoutes, privacyRoutes } from './modules/follows/follows.routes.js';
 import { healthRoutes } from './modules/health/health.routes.js';
 
 export function createApp(db = prisma(), appOrigin = 'http://localhost:5173'): Express {
@@ -18,6 +18,7 @@ export function createApp(db = prisma(), appOrigin = 'http://localhost:5173'): E
   app.use('/api/auth', authRoutes(db, appOrigin));
   app.use('/api/me', meRoutes(db));
   app.use('/api/me/follow-requests', followRequestRoutes(db));
+  app.use('/api/me/followers', myFollowerRoutes(db));
   app.use('/api/me/privacy', privacyRoutes(db));
   app.use('/api/users', followRoutes(db));
 
