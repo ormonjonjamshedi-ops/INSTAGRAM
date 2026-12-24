@@ -28,10 +28,10 @@ type MenuItem = { key: MenuKey; to?: string; icon: LucideIcon; phone: 'top' | 'b
 
 ## Tasks
 
-- [ ] T1 — Менюи пурра, ҷойгиршавӣ дар телефон ва роҳҳои ҳашт саҳифа · AC: 024-AC1, 024-AC2, 024-AC3 · files: frontend/src/app/menu.ts, frontend/src/app/side-menu.tsx, frontend/src/app/more-menu.tsx, frontend/src/app/layout.tsx, frontend/src/app/router.tsx, frontend/src/app/shell.test.tsx, frontend/src/app/pages.test.tsx
-- [ ] T2 — Асосӣ, Ҷустуҷӯ, Explore, Reels · AC: 024-AC4, 024-AC5, 024-AC6, 024-AC11 · files: frontend/src/app/home-page.tsx, frontend/src/features/search/search-page.tsx, frontend/src/features/explore/explore-page.tsx, frontend/src/features/reels/reels-page.tsx, frontend/src/shared/i18n/index.ts, frontend/src/locales/tg/pages.json, frontend/src/locales/ru/pages.json, frontend/src/locales/en/pages.json
-- [ ] T3 — Паёмҳо, Огоҳиномаҳо, Дархостҳо, Сохтан, Профил · AC: 024-AC7, 024-AC8, 024-AC9, 024-AC10, 024-AC11 · files: frontend/src/features/messages/messages-page.tsx, frontend/src/features/notifications/notifications-page.tsx, frontend/src/features/requests/requests-page.tsx, frontend/src/features/create/create-page.tsx, frontend/src/features/profile/profile-page.tsx
-- [ ] T4 — Се забон, ду намуд, санҷиш дар браузер (360, 768, 1280 px) ва README · AC: 024-AC2, 024-AC12 · files: frontend/src/app/pages.test.tsx, README.md
+- [x] T1 — Менюи пурра, ҷойгиршавӣ дар телефон ва роҳҳои ҳашт саҳифа · AC: 024-AC1, 024-AC2, 024-AC3 · files: frontend/src/app/menu.ts, frontend/src/app/side-menu.tsx, frontend/src/app/more-menu.tsx, frontend/src/app/layout.tsx, frontend/src/app/router.tsx, frontend/src/app/shell.test.tsx, frontend/src/app/pages.test.tsx
+- [x] T2 — Асосӣ, Ҷустуҷӯ, Explore, Reels · AC: 024-AC4, 024-AC5, 024-AC6, 024-AC11 · files: frontend/src/app/home-page.tsx, frontend/src/features/search/search-page.tsx, frontend/src/features/explore/explore-page.tsx, frontend/src/features/reels/reels-page.tsx, frontend/src/shared/i18n/index.ts, frontend/src/locales/tg/pages.json, frontend/src/locales/ru/pages.json, frontend/src/locales/en/pages.json
+- [x] T3 — Паёмҳо, Огоҳиномаҳо, Дархостҳо, Сохтан, Профил · AC: 024-AC7, 024-AC8, 024-AC9, 024-AC10, 024-AC11 · files: frontend/src/features/messages/messages-page.tsx, frontend/src/features/notifications/notifications-page.tsx, frontend/src/features/requests/requests-page.tsx, frontend/src/features/create/create-page.tsx, frontend/src/features/profile/profile-page.tsx
+- [x] T4 — Се забон, ду намуд, санҷиш дар браузер (360, 768, 1280 px) ва README · AC: 024-AC2, 024-AC12 · files: frontend/src/app/pages.test.tsx, README.md
 
 ## Coverage matrix
 
@@ -58,3 +58,6 @@ type MenuItem = { key: MenuKey; to?: string; icon: LucideIcon; phone: 'top' | 'b
 
 ## Log
 - 2026-12-24 — сохта шуд.
+- 2026-12-24 — T1–T4 иҷро шуданд. Тестҳои ҳамаи вазифаҳо дар як commit ва код дар як commit, барои вақт.
+- 2026-12-24 — ↔ D1: ба ҷойи майдони `phone` дар ҳар банд рӯйхати `phoneBottom` дар `menu.ts`, чунки тартиби поёни телефон аз тартиби меню фарқ дорад. Тести `[001-AC2]` нест шуд, онро `[024-AC1]` иваз мекунад. Файли иловагӣ: `shared/ui/button-style.ts`.
+- 2026-12-24 — санҷиш дар браузер бо сервери сохта: 9 саҳифа × 3 забон дар 360×740, 768×1024 ва 1280×600 — бе варақзании уфуқӣ, ҳамаи 10 банд намоён ва пахшшаванда; намуди торик; хатои консол нест.

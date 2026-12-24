@@ -49,8 +49,8 @@
 - **Танҳо барои корбари даромада:** дар сервер `requireUser(db)` аз `core/auth.ts` пеш аз роҳ, корбар дар `res.locals.user`. Дар сайт ҳамаи саҳифаҳои дохили `Layout` аллакай пӯшидаанд, корбарро `useMe()` медиҳад.
 - **Дархост ба сервер:** `api()` аз `frontend/src/shared/api/client.ts` бо TanStack Query.
 - **Матн:** `frontend/src/locales/{tg,ru,en}/<ном>.json`. Файл худкор бор мешавад. Матн дар компонент хатои lint аст.
-- **Саҳифа:** `frontend/src/app/router.tsx`.
-- **Банди меню:** дар `frontend/src/app/menu.ts` танҳо `enabled: true` ва `to`-и банди худатонро гузоред.
+- **Саҳифа:** саҳифаи холии функсияи шумо аллакай ҳаст: `frontend/src/features/<ном>/<ном>-page.tsx`. Танҳо онро пур кунед; меню ва `router.tsx`-ро иваз кардан лозим нест.
+- **Тугмаи тайёр:** `disabled`-ро аз тугма ё майдон гиред, вақте функсияаш кор мекунад.
 - **Саҳифаи холӣ:** `EmptyState` аз `frontend/src/shared/ui/empty-state.tsx`.
 - **Ранг:** танҳо `bg`, `surface`, `border`, `text`, `muted`, `accent`, `on-accent` (матн дар рӯи кабуд).
 
