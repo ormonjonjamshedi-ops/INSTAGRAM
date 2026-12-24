@@ -1,3 +1,5 @@
+'use client';
+
 // A new post. Features 004 (files) and 005 (posts) will make it work.
 import { Images } from 'lucide-react';
 import { useTranslation } from 'react-i18next';

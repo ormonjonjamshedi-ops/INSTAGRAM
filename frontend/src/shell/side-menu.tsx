@@ -1,8 +1,9 @@
 // The menu of the site.
 // Computer: a narrow column of icons on the left. With the mouse over it, it opens and shows the names.
 // It opens over the page, so the page does not move. Phone: the logo and five icons on top, five icons at the bottom.
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
-import { NavLink } from 'react-router';
 import { iconStyle, itemStyle, nameStyle } from './item-style';
 import { MenuLogo } from './logo';
 import { menuItems, phoneBottom, type MenuItem, type MenuKey } from './menu';
@@ -39,18 +40,17 @@ export function SideMenu() {
 
 function MenuLink({ item }: { item: MenuItem }) {
   const { t } = useTranslation('shell');
+  const pathname = usePathname();
   const Icon = item.icon;
-  const name = t(`menu.${item.key}`);
+  const address = item.to ?? '/';
+  // An inner page also counts: /notifications/requests belongs to the notifications.
+  const isActive = pathname === address || (address !== '/' && pathname.startsWith(`${address}/`));
 
   return (
-    <NavLink to={item.to ?? '/'} end={item.key === 'home'} className={itemStyle}>
+    <Link href={address} aria-current={isActive ? 'page' : undefined} className={itemStyle}>
       {/* The page that is open now has a filled icon and bold text. */}
-      {({ isActive }) => (
-        <>
-          {Icon && <Icon filled={isActive} className={iconStyle} />}
-          <span className={`${nameStyle} ${isActive ? 'font-bold' : ''}`}>{name}</span>
-        </>
-      )}
-    </NavLink>
+      {Icon && <Icon filled={isActive} className={iconStyle} />}
+      <span className={`${nameStyle} ${isActive ? 'font-bold' : ''}`}>{t(`menu.${item.key}`)}</span>
+    </Link>
   );
 }

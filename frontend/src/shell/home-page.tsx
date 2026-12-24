@@ -1,3 +1,5 @@
+'use client';
+
 // The first page: stories on top, posts under them. Both are empty until their features are ready.
 import { Camera, Plus } from 'lucide-react';
 import { Avatar } from '../shared/ui/avatar';

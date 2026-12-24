@@ -1,4 +1,4 @@
-// All items of the menu, in the order of the computer. Every item has its own page (see router.tsx).
+// All items of the menu, in the order of the computer. Every item has its own page (see src/app/).
 import type { ComponentType } from 'react';
 import { CreateIcon, HeartIcon, HomeIcon, MessagesIcon, ReelsIcon, SearchIcon, type IconProps } from '../shared/ui/icons';
 import { ProfileIcon } from './profile-icon';

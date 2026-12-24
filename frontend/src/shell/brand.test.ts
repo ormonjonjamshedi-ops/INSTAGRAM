@@ -9,8 +9,7 @@ const files = readdirSync(src, { recursive: true, withFileTypes: true })
 
 describe('brand', () => {
   it('[001-AC23] no Instagram name in the site', () => {
-    const all = [...files, join(src, '../index.html')];
-    expect(all.length).toBeGreaterThan(1);
-    expect(all.filter((f) => /instagram|инстаграм/i.test(readFileSync(f, 'utf8')))).toEqual([]);
+    expect(files.length).toBeGreaterThan(1);
+    expect(files.filter((f) => /instagram|инстаграм/i.test(readFileSync(f, 'utf8')))).toEqual([]);
   });
 });

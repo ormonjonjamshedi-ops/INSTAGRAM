@@ -1,3 +1,5 @@
+'use client';
+
 // Search of people. Feature 014 will make it work.
 import { Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';

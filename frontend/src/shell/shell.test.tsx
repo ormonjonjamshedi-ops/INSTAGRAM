@@ -1,16 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { readFileSync } from 'node:fs';
-import { createMemoryRouter } from 'react-router';
-import { App } from './app';
-import { routes } from './router';
+import { metadata } from '../app/layout';
+import { openSite } from '../test/open-site';
 
 const user = { id: '1', fullName: 'Anna', username: 'anna', email: 'anna@example.com', phone: '+992901234567' };
 
 /** The shell is only for a logged-in user, so the fake server knows one. */
 async function open(path = '/') {
-  render(<App router={createMemoryRouter(routes, { initialEntries: [path] })} />);
+  openSite(path);
   await screen.findByRole('navigation');
 }
 const menu = () => screen.getByRole('navigation');
@@ -94,6 +92,6 @@ describe('shell', () => {
   it('[001-AC23] Lahza in the menu and the tab title', async () => {
     await open('/menyu-nest');
     expect(within(menu()).getByRole('img', { name: 'Lahza' })).toBeDefined();
-    expect(readFileSync(`${import.meta.dirname}/../../index.html`, 'utf8')).toContain('<title>Lahza</title>');
+    expect(metadata.title).toBe('Lahza');
   });
 });

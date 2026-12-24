@@ -2,8 +2,9 @@
 // Their colours stay inside the pictures: the rest of the site is white, black and one blue.
 import { APP_NAME } from './brand';
 import { nameStyle } from './item-style';
-import logoMark from './logo-mark.svg';
-import logoWordmark from './logo-wordmark.svg';
+
+const logoMark = '/logo-mark.svg'; // the files are in public/
+const logoWordmark = '/logo-wordmark.svg';
 
 /** The written name for the pages without a menu. If the picture does not load, the browser writes the name as text. */
 export function LogoName({ className }: { className: string }) {

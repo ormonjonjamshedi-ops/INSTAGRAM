@@ -1,18 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createMemoryRouter } from 'react-router';
-import { App } from './app';
+import { address, openSite } from '../test/open-site';
 import { menuItems, phoneBottom } from './menu';
-import { routes } from './router';
 
 const user = { id: '1', fullName: 'Anna Karimova', username: 'anna', email: 'anna@example.com', phone: '+992901234567' };
 
 async function open(path = '/') {
-  const router = createMemoryRouter(routes, { initialEntries: [path] });
-  render(<App router={router} />);
+  openSite(path);
   await screen.findByRole('navigation');
-  return router;
 }
 const menu = () => within(screen.getByRole('navigation'));
 const main = () => within(screen.getByRole('main'));
@@ -56,25 +52,25 @@ describe('menu', () => {
   });
 
   it('[024-AC3] the messages button in the corner opens messages and hides there', async () => {
-    const router = await open();
+    await open();
     const inCorner = () => screen.queryAllByRole('link', { name: 'Паёмҳо' }).filter((link) => !link.closest('nav'));
     await userEvent.click(inCorner()[0]!);
-    expect(router.state.location.pathname).toBe('/messages');
+    expect(address()).toBe('/messages');
     expect(inCorner()).toEqual([]);
   });
 
   it('[024-AC10] the right column shows who I am and opens my profile', async () => {
-    const router = await open();
+    await open();
     const me = within(screen.getByRole('complementary')).getByRole('link');
     expect(me.textContent).toBe('annaAnna Karimova');
     await userEvent.click(me);
-    expect(router.state.location.pathname).toBe('/profile');
+    expect(address()).toBe('/profile');
   });
 
   it.each(pages)('[024-AC3] %s opens %s and becomes active', async (name, path) => {
-    const router = await open();
+    await open();
     await userEvent.click(menu().getByRole('link', { name }));
-    expect(router.state.location.pathname).toBe(path);
+    expect(address()).toBe(path);
     expect(menu().getByRole('link', { name }).getAttribute('aria-current')).toBe('page');
     expect(menu().getByRole('link', { name: 'Асосӣ' }).getAttribute('aria-current')).toBeNull();
     expect(main().queryByText('Саҳифа дастрас нест')).toBeNull();
@@ -106,18 +102,18 @@ describe('pages', () => {
   });
 
   it('[024-AC8] requests are inside notifications', async () => {
-    const router = await open('/notifications');
+    await open('/notifications');
     expect(main().getByRole('heading', { name: 'Огоҳиномаҳо' })).toBeDefined();
     expect(main().getByText('Ҳоло огоҳинома нест')).toBeDefined();
 
     await userEvent.click(main().getByRole('link', { name: /^Дархостҳо/ }));
-    expect(router.state.location.pathname).toBe('/notifications/requests');
+    expect(address()).toBe('/notifications/requests');
     expect(main().getByRole('heading', { name: 'Дархостҳо' })).toBeDefined();
     expect(main().getByText('Ҳоло дархост нест')).toBeDefined();
     expect(menu().getByRole('link', { name: 'Огоҳиномаҳо' }).getAttribute('aria-current')).toBe('page');
 
     await userEvent.click(main().getByRole('link', { name: 'Огоҳиномаҳо' }));
-    expect(router.state.location.pathname).toBe('/notifications');
+    expect(address()).toBe('/notifications');
   });
 
   it('[024-AC9] create page', async () => {

@@ -2,7 +2,7 @@
 import { Check, KeyRound, LogOut, Moon, Sun } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import Link from 'next/link';
 import { useLogout } from '../features/auth/use-me';
 import { languages } from '../shared/i18n';
 import { getTheme, setTheme, themes, type Theme } from '../shared/theme/theme';
@@ -62,7 +62,7 @@ export function MoreMenu() {
 
             <hr className="my-2 border-border" />
 
-            <Link to="/settings/account" className={lineStyle} onClick={() => setIsOpen(false)}>
+            <Link href="/settings/account" className={lineStyle} onClick={() => setIsOpen(false)}>
               <KeyRound aria-hidden className="size-4.5" />
               {t('auth:password.title')}
             </Link>

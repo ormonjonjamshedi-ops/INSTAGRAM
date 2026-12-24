@@ -2,7 +2,7 @@
 import { CircleAlert, Eye, EyeOff } from 'lucide-react';
 import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LogoName } from '../../app/logo';
+import { LogoName } from '../../shell/logo';
 import { ApiError } from '../../shared/api/client';
 import { languages } from '../../shared/i18n';
 import { ServerStatusBanner } from '../../shared/server-status/server-status-banner';

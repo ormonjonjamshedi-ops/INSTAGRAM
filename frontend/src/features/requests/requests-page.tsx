@@ -1,7 +1,9 @@
+'use client';
+
 // People who want to follow me. It opens from the notifications. Feature 006 will show the list here.
 import { ArrowLeft, UserPlus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import Link from 'next/link';
 import { EmptyState } from '../../shared/ui/empty-state';
 
 export function RequestsPage() {
@@ -10,7 +12,7 @@ export function RequestsPage() {
   return (
     <>
       <div className="flex items-center gap-3">
-        <Link to="/notifications" aria-label={back} title={back} className="rounded-full p-1.5 hover:bg-surface">
+        <Link href="/notifications" aria-label={back} title={back} className="rounded-full p-1.5 hover:bg-surface">
           <ArrowLeft aria-hidden className="size-6" />
         </Link>
         <h1 className="text-2xl font-bold">{t('shell:menu.requests')}</h1>
