@@ -8,9 +8,9 @@ import { Avatar } from '../../shared/ui/avatar';
 import { Comments } from '../comments/comments';
 import { profilePath } from '../profile/use-profile';
 import { SaveButton } from '../saves/save-button';
-import { postDate, postPath, usePost, type PostView } from './api';
+import { postDate, usePost, type PostView } from './api';
 import { Carousel } from './carousel';
-import { DeletePost } from './delete-post';
+import { OwnerActions } from './owner-actions';
 import { ShareButton } from './share-button';
 import { WithPost } from './with-post';
 
@@ -38,12 +38,7 @@ function PostCard({ post }: { post: PostView }) {
         <SaveButton postId={post.id} isSaved={post.viewer.saved} />
       </div>
       {post.caption && <p className="text-sm wrap-anywhere whitespace-pre-line">{post.caption}</p>}
-      {post.viewer.isOwner && (
-        <section className="mt-6 flex flex-col items-start gap-4 border-t border-border pt-4 text-sm">
-          <Link href={`${postPath(post.id)}/edit`} className="font-semibold hover:opacity-70">{t('editing.open')}</Link>
-          <DeletePost post={post} />
-        </section>
-      )}
+      {post.viewer.isOwner && <div className="pt-4"><OwnerActions post={post} /></div>}
       <Comments post={post} />
     </article>
   );

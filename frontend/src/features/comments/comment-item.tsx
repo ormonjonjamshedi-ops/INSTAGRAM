@@ -1,13 +1,15 @@
 // One comment or one reply: who, when, the text and the buttons.
-import { Heart } from 'lucide-react';
+import { Heart, MessageCircle, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Avatar } from '../../shared/ui/avatar';
-import { mainButton, quietButton } from '../../shared/ui/button-style';
 import { postDate } from '../post/api';
+import { DeleteQuestion } from '../post/delete-question';
 import { profilePath } from '../profile/use-profile';
 import { useDeleteComment, useLikeComment, type CommentView } from './api';
+
+const smallButton = 'flex cursor-pointer items-center gap-1.5 rounded-full px-2 py-1 font-semibold hover:bg-surface hover:text-text';
 
 type CommentItemProps = {
   postId: string;
@@ -20,7 +22,6 @@ export function CommentItem({ postId, comment, canReact, onReply }: CommentItemP
   const { t } = useTranslation('comments');
   const [isAsking, setIsAsking] = useState(false); // "delete it?"
   const { author, viewer } = comment;
-  const smallButton = 'cursor-pointer py-1 font-semibold hover:opacity-70';
 
   return (
     <div className="flex gap-3 text-sm">
@@ -31,14 +32,22 @@ export function CommentItem({ postId, comment, canReact, onReply }: CommentItemP
           <time dateTime={comment.createdAt} className="text-xs text-muted">{postDate(comment.createdAt)}</time>
         </div>
         <p className="wrap-anywhere whitespace-pre-line">{comment.text}</p>
-        <div className="flex flex-wrap items-center gap-x-4 text-xs text-muted">
+        <div className="-ml-2 flex flex-wrap items-center gap-x-1 text-xs text-muted">
           <Likes postId={postId} comment={comment} canReact={canReact} />
-          {canReact && <button type="button" onClick={() => onReply(comment)} className={smallButton}>{t('reply')}</button>}
+          {canReact && (
+            <button type="button" onClick={() => onReply(comment)} className={smallButton}>
+              <MessageCircle aria-hidden className="size-4" />
+              {t('reply')}
+            </button>
+          )}
           {viewer.canDelete && !isAsking && (
-            <button type="button" onClick={() => setIsAsking(true)} className={smallButton}>{t('deleting.open')}</button>
+            <button type="button" onClick={() => setIsAsking(true)} className={smallButton}>
+              <Trash2 aria-hidden className="size-4" />
+              {t('deleting.open')}
+            </button>
           )}
         </div>
-        {isAsking && <DeleteQuestion postId={postId} comment={comment} onClose={() => setIsAsking(false)} />}
+        {isAsking && <DeleteComment postId={postId} comment={comment} onClose={() => setIsAsking(false)} />}
       </div>
     </div>
   );
@@ -50,11 +59,10 @@ function Likes({ postId, comment, canReact }: Omit<CommentItemProps, 'onReply'>)
   const { liked } = comment.viewer;
   const number = comment.counts.likes;
   // My own like can always be taken back.
-  if (!canReact && !liked) return <span className="py-1">{t('likes.number', { number })}</span>;
+  if (!canReact && !liked) return <span className="px-2 py-1">{t('likes.number', { number })}</span>;
   return (
     <>
-      <button type="button" onClick={press} aria-label={liked ? t('likes.remove', { number }) : t('likes.add', { number })}
-        className="flex cursor-pointer items-center gap-1 py-1 font-semibold hover:opacity-70">
+      <button type="button" onClick={press} aria-label={liked ? t('likes.remove', { number }) : t('likes.add', { number })} className={smallButton}>
         <Heart aria-hidden className={`size-4 ${liked ? 'fill-current text-text' : ''}`} />
         {number}
       </button>
@@ -63,17 +71,14 @@ function Likes({ postId, comment, canReact }: Omit<CommentItemProps, 'onReply'>)
   );
 }
 
-function DeleteQuestion({ postId, comment, onClose }: { postId: string; comment: CommentView; onClose: () => void }) {
+function DeleteComment({ postId, comment, onClose }: { postId: string; comment: CommentView; onClose: () => void }) {
   const { t } = useTranslation('comments');
   const { mutate, isPending, isError } = useDeleteComment(postId, comment);
   return (
     <div className="py-2">
-      <p className="mb-3">{comment.counts.replies > 0 ? t('deleting.questionWithReplies') : t('deleting.question')}</p>
-      {isError && <p role="alert" className="mb-3 font-semibold">{t('actionFailed')}</p>}
-      <div className="flex flex-wrap gap-3">
-        <button type="button" disabled={isPending} onClick={() => mutate()} className={mainButton}>{t('deleting.yes')}</button>
-        <button type="button" disabled={isPending} onClick={onClose} className={quietButton}>{t('cancel')}</button>
-      </div>
+      <DeleteQuestion question={comment.counts.replies > 0 ? t('deleting.questionWithReplies') : t('deleting.question')}
+        yes={t('deleting.yes')} cancel={t('cancel')} error={isError && t('actionFailed')}
+        isPending={isPending} onYes={() => mutate()} onCancel={onClose} />
     </div>
   );
 }
