@@ -18,11 +18,12 @@ export function useSavePhoto() {
   });
 }
 
-type PhotoPickerProps = { me: Me; photo: ReturnType<typeof useSavePhoto> };
+type PhotoPickerProps = { me: Me; photo: ReturnType<typeof useSavePhoto>; isLocked?: boolean };
 
-export function PhotoPicker({ me, photo }: PhotoPickerProps) {
+export function PhotoPicker({ me, photo, isLocked = false }: PhotoPickerProps) {
   const { t, i18n } = useTranslation('profile');
   const { mutate, variables, error, isPending } = photo; // after a failure `variables` still has the chosen file
+  const isDisabled = isPending || isLocked;
   const code = error instanceof ApiError && i18n.exists(`profile:photo.errors.${error.code}`) ? error.code : 'UNKNOWN';
 
   return (
@@ -31,7 +32,7 @@ export function PhotoPicker({ me, photo }: PhotoPickerProps) {
       <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm font-semibold">
         <label className="cursor-pointer rounded text-accent hover:opacity-70 has-focus-visible:outline-2 has-disabled:cursor-default has-disabled:opacity-50">
           {t('photo.choose')}
-          <input type="file" accept="image/jpeg,image/png,image/webp" disabled={isPending} className="sr-only"
+          <input type="file" accept="image/jpeg,image/png,image/webp" disabled={isDisabled} className="sr-only"
             onChange={(event) => {
               const file = event.target.files?.[0];
               if (file) mutate(file);
@@ -39,7 +40,7 @@ export function PhotoPicker({ me, photo }: PhotoPickerProps) {
             }} />
         </label>
         {me.avatarUrl && (
-          <button type="button" disabled={isPending} onClick={() => mutate(null)} className="cursor-pointer hover:opacity-70 disabled:cursor-default disabled:opacity-50">
+          <button type="button" disabled={isDisabled} onClick={() => mutate(null)} className="cursor-pointer hover:opacity-70 disabled:cursor-default disabled:opacity-50">
             {t('photo.remove')}
           </button>
         )}
@@ -50,7 +51,7 @@ export function PhotoPicker({ me, photo }: PhotoPickerProps) {
           <CircleAlert aria-hidden className="size-5 shrink-0" />
           {t(`photo.errors.${code}`)}
           {!badFile.includes(code) && variables !== undefined && (
-            <button type="button" onClick={() => mutate(variables)} className="cursor-pointer font-semibold text-accent hover:opacity-70">{t('photo.retry')}</button>
+            <button type="button" disabled={isDisabled} onClick={() => mutate(variables)} className="cursor-pointer font-semibold text-accent hover:opacity-70">{t('photo.retry')}</button>
           )}
         </div>
       )}

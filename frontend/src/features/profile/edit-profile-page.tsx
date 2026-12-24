@@ -22,18 +22,20 @@ export function EditProfilePage() {
   const photo = useSavePhoto();
   const { mutate, error, isPending } = useMutation({
     mutationFn: save,
-    onSuccess: async ({ user }) => {
-      await showMe(user);
-      router.push(profilePath(user.username));
-    },
+    onSuccess: ({ user }) => showMe(user),
   });
   if (!me) return null;
+
+  function send(values: Values, form: HTMLFormElement) {
+    // This runs only while the page is open: whoever has left it is not called back.
+    mutate({ values, form }, { onSuccess: ({ user }) => router.push(profilePath(user.username)) });
+  }
 
   return (
     <section className="mx-auto max-w-[350px]">
       <h1 className="mb-6 text-xl font-bold">{t('edit')}</h1>
-      <PhotoPicker me={me} photo={photo} />
-      <Form button={t('save')} isSending={isPending || photo.isPending} error={error} onSend={(values, form) => mutate({ values, form })}>
+      <PhotoPicker me={me} photo={photo} isLocked={isPending} />
+      <Form button={t('save')} isSending={isPending || photo.isPending} error={error} onSend={send}>
         <Field name="fullName" autoComplete="name" defaultValue={me.fullName} error={error} />
         <Field name="username" autoComplete="username" defaultValue={me.username} error={error} />
         <Field name="bio" isLong defaultValue={me.bio} error={error} />
