@@ -4,6 +4,7 @@ import { errorHandler, notFound } from './core/errors.js';
 import { checkOrigin } from './core/origin.js';
 import { prisma } from './core/prisma.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
+import { followRequestRoutes, followRoutes, myFollowerRoutes, privacyRoutes } from './modules/follows/follows.routes.js';
 import { healthRoutes } from './modules/health/health.routes.js';
 import { mediaRoutes } from './modules/media/media.routes.js';
 import { meRoutes } from './modules/users/me.routes.js';
@@ -19,6 +20,10 @@ export function createApp(db = prisma(), appOrigin = 'http://localhost:5173'): E
   app.use('/api/health', healthRoutes(db));
   app.use('/api/auth', authRoutes(db, appOrigin));
   app.use('/api/me', meRoutes(db, appOrigin));
+  app.use('/api/me/follow-requests', followRequestRoutes(db));
+  app.use('/api/me/followers', myFollowerRoutes(db));
+  app.use('/api/me/privacy', privacyRoutes(db));
+  app.use('/api/users', followRoutes(db)); // стоит раньше usersRoutes: suggestions здесь не имя человека
   app.use('/api/users', usersRoutes(db));
   app.use('/api/media', mediaRoutes(db));
 

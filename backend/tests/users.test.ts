@@ -110,7 +110,7 @@ describe('profile', () => {
   });
 
   it('[003-AC3] an unknown name gives 404, a guest gets 401', async () => {
-    for (const name of ['nobody', 'a', 'suggestions', '%00abc']) await anna.get(`/api/users/${name}`).expect(404);
+    for (const name of ['nobody', 'a', '%00abc']) await anna.get(`/api/users/${name}`).expect(404);
     await request(app).get('/api/users/anna').expect(401);
   });
 
