@@ -42,13 +42,35 @@ describe('menu', () => {
   it('[024-AC1] menu has all ten items in order', async () => {
     await open();
     const names = menu().getAllByRole('listitem').map((li) => li.textContent);
-    expect(names).toEqual(['Асосӣ', 'Ҷустуҷӯ', 'Explore', 'Reels', 'Паёмҳо', 'Огоҳиномаҳо', 'Дархостҳо', 'Сохтан', 'Профил', 'Бештар']);
+    expect(names).toEqual(['Асосӣ', 'Reels', 'Паёмҳо', 'Ҷустуҷӯ', 'Explore', 'Огоҳиномаҳо', 'Дархостҳо', 'Сохтан', 'Профил', 'Бештар']);
   });
 
   it('[024-AC2] phone places: five at the bottom, the rest on top', () => {
     expect(phoneBottom).toEqual(['home', 'search', 'create', 'reels', 'profile']);
     const top = menuItems.map((item) => item.key).filter((key) => !phoneBottom.includes(key));
-    expect(top).toEqual(['explore', 'messages', 'notifications', 'requests', 'more']);
+    expect(top).toEqual(['messages', 'explore', 'notifications', 'requests', 'more']);
+  });
+
+  it('[024-AC3] only the open page has a filled icon', async () => {
+    await open('/reels');
+    const filled = menu().getAllByRole('link').filter((link) => link.querySelector('[data-filled="true"]'));
+    expect(filled.map((link) => link.textContent)).toEqual(['Reels']);
+  });
+
+  it('[024-AC3] the messages button in the corner opens messages and hides there', async () => {
+    const router = await open();
+    const inCorner = () => screen.queryAllByRole('link', { name: 'Паёмҳо' }).filter((link) => !link.closest('nav'));
+    await userEvent.click(inCorner()[0]!);
+    expect(router.state.location.pathname).toBe('/messages');
+    expect(inCorner()).toEqual([]);
+  });
+
+  it('[024-AC10] the right column shows who I am and opens my profile', async () => {
+    const router = await open();
+    const me = within(screen.getByRole('complementary')).getByRole('link');
+    expect(me.textContent).toBe('annaAnna Karimova');
+    await userEvent.click(me);
+    expect(router.state.location.pathname).toBe('/profile');
   });
 
   it.each(pages)('[024-AC3] %s opens %s and becomes active', async (name, path) => {
