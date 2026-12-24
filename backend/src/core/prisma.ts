@@ -1,14 +1,18 @@
+// The connection to the database.
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../generated/prisma/client.js';
 
 export function createPrisma(connectionString: string): PrismaClient {
-  return new PrismaClient({ adapter: new PrismaPg({ connectionString, connectionTimeoutMillis: 3000 }) });
+  const adapter = new PrismaPg({ connectionString, connectionTimeoutMillis: 3000 });
+  return new PrismaClient({ adapter });
 }
 
 let client: PrismaClient | undefined;
 
-/** The shared client. Created on first use, after the settings have been read. */
+/** Gives everyone the same connection. The first call creates it. */
 export function prisma(): PrismaClient {
-  client ??= createPrisma(process.env.DATABASE_URL ?? '');
+  if (!client) {
+    client = createPrisma(process.env.DATABASE_URL ?? '');
+  }
   return client;
 }

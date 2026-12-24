@@ -1,19 +1,29 @@
-/** Removes everything that identifies the database from tool output before it reaches the logs. */
+// Hides the password and the address of the database, so they never appear in the logs.
+
 export function redact(text: string, databaseUrl: string): string {
-  const secrets = [databaseUrl];
-  if (URL.canParse(databaseUrl)) {
-    const u = new URL(databaseUrl);
-    secrets.push(u.password, decodeURIComponent(u.password), u.username, decodeURIComponent(u.username));
-    secrets.push(u.host, u.hostname, u.pathname.slice(1));
+  let clean = text;
+  for (const secret of findSecrets(databaseUrl)) {
+    clean = clean.replaceAll(secret, '***');
   }
-  // Longest first, so a short part never splits a longer one.
-  const clean = [...new Set(secrets)]
-    .filter(Boolean)
-    .sort((a, b) => b.length - a.length)
-    .reduce((out, secret) => out.replaceAll(secret, '***'), text);
-  return clean
-    .split('\n')
-    .filter((line) => !line.startsWith('Datasource '))
-    .join('\n')
-    .replace(/postgres(ql)?:\/\/\S+/g, '***');
+
+  // Prisma prints a line about the database. We do not need it.
+  const lines = clean.split('\n').filter((line) => !line.startsWith('Datasource '));
+
+  // Hide any other database address that is still in the text.
+  return lines.join('\n').replace(/postgres(ql)?:\/\/\S+/g, '***');
+}
+
+function findSecrets(databaseUrl: string): string[] {
+  const secrets = [databaseUrl];
+
+  if (URL.canParse(databaseUrl)) {
+    const url = new URL(databaseUrl);
+    const databaseName = url.pathname.slice(1); // "/lahza" -> "lahza"
+    secrets.push(url.password, url.username, url.host, url.hostname, databaseName);
+    // Special characters look different inside an address: "@" is written as "%40". Hide both forms.
+    secrets.push(decodeURIComponent(url.password), decodeURIComponent(url.username));
+  }
+
+  // Longest first, so that a short secret does not break a longer one.
+  return secrets.filter((secret) => secret !== '').sort((a, b) => b.length - a.length);
 }

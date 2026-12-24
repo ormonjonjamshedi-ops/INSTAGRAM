@@ -1,28 +1,40 @@
+// Settings of the server. They come from the file backend/.env.
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 
-const schema = z.object({
+export type Config = {
+  databaseUrl: string;
+  port: number;
+};
+
+// The rules every setting must follow.
+const settingsRules = z.object({
   DATABASE_URL: z.string().min(1),
   PORT: z.coerce.number().int().positive().default(3000),
 });
 
-export type Config = { databaseUrl: string; port: number };
-
-/** Reads backend/.env if it exists. Variables already set in the environment win. */
+/** Copies the settings from backend/.env into process.env. */
 export function loadEnvFile(): void {
+  const path = fileURLToPath(new URL('../../.env', import.meta.url));
   try {
-    process.loadEnvFile(fileURLToPath(new URL('../../.env', import.meta.url)));
+    process.loadEnvFile(path);
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+    // ENOENT means "no such file". That is fine: on Render the settings come from the site itself.
+    const fileIsMissing = (error as NodeJS.ErrnoException).code === 'ENOENT';
+    if (!fileIsMissing) throw error;
   }
 }
 
-/** Errors name the setting only: values may be secrets. */
+/** Checks the settings and returns them. */
 export function loadConfig(env: Record<string, string | undefined>): Config {
-  const parsed = schema.safeParse(env);
-  if (!parsed.success) {
-    const name = String(parsed.error.issues[0]?.path[0]);
-    throw new Error(`${env[name] ? 'Invalid' : 'Missing required'} setting: ${name}`);
+  const result = settingsRules.safeParse(env);
+
+  if (result.success) {
+    return { databaseUrl: result.data.DATABASE_URL, port: result.data.PORT };
   }
-  return { databaseUrl: parsed.data.DATABASE_URL, port: parsed.data.PORT };
+
+  // Show only the name of the setting. Its value may be a password.
+  const name = String(result.error.issues[0]?.path[0]);
+  const problem = env[name] ? 'Invalid' : 'Missing required';
+  throw new Error(`${problem} setting: ${name}`);
 }
