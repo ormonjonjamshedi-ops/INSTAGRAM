@@ -255,3 +255,23 @@ describe('account', () => {
     await waitFor(() => expect(address()).toBe('/login?next=%2Fsettings%2Faccount'));
   });
 });
+
+describe('logo', () => {
+  it('[023-AC1] [023-AC6] login and registration show the written logo as the title', async () => {
+    for (const path of ['/login', '/register']) {
+      open(path);
+      const title = await screen.findByRole('heading', { level: 1, name: 'Lahza' });
+      const picture = within(title).getByRole('img');
+      expect(picture.getAttribute('src')).toContain('logo-wordmark');
+      expect(picture.getAttribute('alt')).toBe('Lahza'); // the browser writes it when the picture is missing
+      cleanup();
+    }
+  });
+
+  it('[023-AC2] the waiting screen shows the written logo', () => {
+    answers['/api/me'] = () => new Promise(() => {});
+    open('/');
+    expect(screen.queryByRole('navigation')).toBeNull();
+    expect(screen.getByRole('img', { name: 'Lahza' }).getAttribute('src')).toContain('logo-wordmark');
+  });
+});
