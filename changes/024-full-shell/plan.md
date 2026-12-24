@@ -1,0 +1,60 @@
+---
+status: approved
+change: "024"
+spec: changes/024-full-shell/spec.md
+created: 2026-12-24
+---
+
+# 024 — План
+
+## Approach
+
+Танҳо сайт тағйир меёбад, сервер ва база не. Ҳар функсия папкаи худро дар `frontend/src/features/` мегирад, бо як саҳифаи содда. Меню ҳамаи бандҳоро нишон медиҳад. Аъзои гурӯҳ баъд танҳо саҳифаи худро пур мекунад ва ба файли каси дигар даст намезанад.
+
+## Decisions
+
+- D1 — Дар `menu.ts` ба ҷойи `enabled` майдони `phone: 'top' | 'bottom'` меояд: пинҳон кардан дигар лозим нест, ҷойи банд дар телефон лозим аст.
+- D2 — Суроғаҳо: `/search`, `/explore`, `/reels`, `/messages`, `/notifications`, `/requests`, `/create`, `/profile`. Профили дигарон суроғаи худро дар 003 мегирад.
+- D3 — Матнҳо дар файли нави `locales/*/pages.json`, то `shell.json` калон нашавад.
+- D4 — Шумораҳои профил ҳоло 0 дар код мебошанд: функсияи пост ва follow нест, пас ин рост аст. 003, 005 ва 006 онҳоро аз сервер мегиранд.
+- D5 — Китобхонаи нав лозим нест.
+- D6 — Шоха аз шохаи 002 сар мешавад, чунки саҳифаҳо корбари даромадаро талаб мекунанд ва 002 ҳанӯз дар `main` нест.
+
+## Contracts
+
+```ts
+type MenuItem = { key: MenuKey; to?: string; icon: LucideIcon; phone: 'top' | 'bottom' };
+```
+
+## Tasks
+
+- [ ] T1 — Менюи пурра, ҷойгиршавӣ дар телефон ва роҳҳои ҳашт саҳифа · AC: 024-AC1, 024-AC2, 024-AC3 · files: frontend/src/app/menu.ts, frontend/src/app/side-menu.tsx, frontend/src/app/more-menu.tsx, frontend/src/app/layout.tsx, frontend/src/app/router.tsx, frontend/src/app/shell.test.tsx, frontend/src/app/pages.test.tsx
+- [ ] T2 — Асосӣ, Ҷустуҷӯ, Explore, Reels · AC: 024-AC4, 024-AC5, 024-AC6, 024-AC11 · files: frontend/src/app/home-page.tsx, frontend/src/features/search/search-page.tsx, frontend/src/features/explore/explore-page.tsx, frontend/src/features/reels/reels-page.tsx, frontend/src/shared/i18n/index.ts, frontend/src/locales/tg/pages.json, frontend/src/locales/ru/pages.json, frontend/src/locales/en/pages.json
+- [ ] T3 — Паёмҳо, Огоҳиномаҳо, Дархостҳо, Сохтан, Профил · AC: 024-AC7, 024-AC8, 024-AC9, 024-AC10, 024-AC11 · files: frontend/src/features/messages/messages-page.tsx, frontend/src/features/notifications/notifications-page.tsx, frontend/src/features/requests/requests-page.tsx, frontend/src/features/create/create-page.tsx, frontend/src/features/profile/profile-page.tsx
+- [ ] T4 — Се забон, ду намуд, санҷиш дар браузер (360, 768, 1280 px) ва README · AC: 024-AC2, 024-AC12 · files: frontend/src/app/pages.test.tsx, README.md
+
+## Coverage matrix
+
+| AC | Task | Proven by |
+|---|---|---|
+| 024-AC1 | T1 | test `[024-AC1] menu has all ten items in order` + browser walk |
+| 024-AC2 | T1, T4 | test `[024-AC2] phone places` + browser walk 360 px |
+| 024-AC3 | T1 | test `[024-AC3] every item opens its own page` |
+| 024-AC4 | T2 | test `[024-AC4] home has stories and the empty feed` |
+| 024-AC5 | T2 | test `[024-AC5] search page` |
+| 024-AC6 | T2 | test `[024-AC6] explore and reels` + browser walk |
+| 024-AC7 | T3 | test `[024-AC7] messages has a list and a chat` + browser walk |
+| 024-AC8 | T3 | test `[024-AC8] notifications and requests` |
+| 024-AC9 | T3 | test `[024-AC9] create page` |
+| 024-AC10 | T3 | test `[024-AC10] profile shows the real user, zeros and tabs` |
+| 024-AC11 | T2, T3 | test `[024-AC11] unfinished controls are disabled` |
+| 024-AC12 | T4 | test `[024-AC12] pages in three languages` + browser walk |
+
+## Risks
+
+- **Вақт.** Ин функсияи нав нест, танҳо қолаб аст. То 26 декабр функсияҳои мавҷи 1 (003–011) ҳанӯз мондаанд.
+- **Бархӯрд.** Логотип (023) низ `side-menu.tsx`-ро иваз мекунад, бояд баъди 024 сар шавад.
+- **Merge.** Тартиб: 001, 002, баъд 024.
+
+## Log
+- 2026-12-24 — сохта шуд.
