@@ -8,7 +8,7 @@ export function usersRoutes(db: PrismaClient): Router {
   const router = Router();
   router.get('/:username', requireUser(db), async (req, res) => {
     const { id } = res.locals.user as Me;
-    res.set('Cache-Control', 'no-store').json({ profile: await getProfile(db, id, req.params.username) });
+    res.set('Cache-Control', 'no-store').json({ profile: await getProfile(db, id, String(req.params.username)) });
   });
 
   return router;
