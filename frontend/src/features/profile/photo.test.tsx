@@ -30,7 +30,7 @@ describe('make small', () => {
   ])('[003-AC16] %i x %i becomes %s', async (width, height, size) => {
     const drawn = fakeCanvas({ width, height });
     await makeSmall(photo());
-    expect(drawn).toEqual([`${size} image/webp 0.85`]);
+    expect(drawn).toEqual([`draw 0 0 ${size}`, `${size} image/webp 0.85`]);
   });
 
   it('[003-AC16] a heavy picture gets a lower quality until it is under 3 MB', async () => {
@@ -55,7 +55,7 @@ describe('photo of the profile', () => {
     fakeCanvas();
     openSite('/settings/profile');
     await choose(photo());
-    await waitFor(() => expect(photos().length).toBeGreaterThan(1));
+    await waitFor(() => expect(screen.getByRole('main').querySelector('img[src="/api/media/photo"]')).not.toBeNull());
     expect(within(screen.getByRole('navigation')).getByRole('link', { name: 'Профил' }).querySelector('img')).not.toBeNull();
     expect(server.sent.map((call) => call.what)).toEqual(['POST /media?width=1440&height=720', 'PUT /me/avatar']);
     expect((server.sent[0]!.body as Blob).type).toBe('image/webp');
@@ -100,6 +100,37 @@ describe('photo of the profile', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Аз нав' }));
     await waitFor(() => expect(photos().length).toBeGreaterThan(0));
     expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it.each([
+    ['/settings/profile', 'button', 'Сабт кардан'],
+    ['/welcome/photo', 'button', 'Гузаштан'],
+  ])('[003-AC28] %s waits for the photo, so its error is not lost', async (path, role, name) => {
+    fakeCanvas();
+    let fail: (error: Error) => void = () => {};
+    server.answers['POST /media'] = () => new Promise((_, reject) => { fail = reject; });
+    openSite(path);
+    await choose(photo());
+    await screen.findByText('Сурат сабт мешавад');
+    await waitFor(() => expect(server.sent).toHaveLength(1));
+    expect(screen.getByRole<HTMLButtonElement>(role, { name }).disabled).toBe(true);
+    fail(new TypeError('no network'));
+    expect(await screen.findByRole('alert')).toBeDefined();
+    await waitFor(() => expect(screen.queryByRole<HTMLButtonElement>('button', { name })?.disabled).not.toBe(true));
+  });
+
+  it('[003-AC16] a photo that is saved after I opened my profile appears there too', async () => {
+    fakeCanvas();
+    let finish: (response: Response) => void = () => {};
+    server.answers['PUT /me/avatar'] = () => new Promise((resolve) => { finish = resolve; });
+    openSite('/settings/profile');
+    await choose(photo());
+    await waitFor(() => expect(server.sent).toHaveLength(2));
+    await userEvent.click(within(screen.getByRole('navigation')).getByRole('link', { name: 'Профил' }));
+    await screen.findByRole('heading', { name: 'anna' });
+    server.me = { ...anna, avatarUrl: '/api/media/photo' };
+    finish(Response.json({ user: server.me }));
+    await waitFor(() => expect(screen.getByRole('main').querySelector('img[src="/api/media/photo"]')).not.toBeNull());
   });
 
   it('[003-AC28] failed removing keeps the photo', async () => {

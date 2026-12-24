@@ -47,7 +47,7 @@ describe('profile', () => {
     await userEvent.click(await screen.findByRole('link', { name: 'Профил' }));
     expect(address()).toBe('/u/anna');
     expect(menu().getByRole('link', { name: 'Профил' }).getAttribute('aria-current')).toBe('page');
-    expect((await main().findAllByRole('tab')).map((tab) => tab.textContent)).toEqual(['Постҳо', 'Репостҳо', 'Захира']);
+    expect((await main().findAllByRole('tab')).map((tab) => tab.textContent)).toEqual(['Постҳо', 'Репостҳо', 'Захирашуда']);
     expect(main().getByRole('link', { name: 'Таҳрири профил' }).getAttribute('href')).toBe('/settings/profile');
   });
 

@@ -14,11 +14,13 @@ type Options = { width?: number; height?: number; isBroken?: boolean; canWebp?: 
 
 export function fakeCanvas({ width = 3000, height = 1500, isBroken = false, canWebp = true, bytes = () => 1000 }: Options = {}) {
   const drawn: string[] = [];
+  // The whole picture must be drawn into the small size, not a corner of it.
+  const drawImage = (_picture: unknown, x: number, y: number, w: number, h: number) => drawn.push(`draw ${x} ${y} ${w}x${h}`);
   vi.stubGlobal('createImageBitmap', async () => {
     if (isBroken) throw new DOMException('broken', 'InvalidStateError');
     return { width, height, close: () => {} };
   });
-  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ drawImage: () => {}, fillRect: () => {} } as never);
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ drawImage, fillRect: () => {} } as never);
   vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(function (this: HTMLCanvasElement, done, type, quality) {
     const real = type === 'image/webp' && !canWebp ? 'image/png' : type; // Safari gives PNG instead of WebP
     drawn.push(`${this.width}x${this.height} ${real} ${quality}`);

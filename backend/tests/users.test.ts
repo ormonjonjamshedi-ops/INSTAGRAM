@@ -52,7 +52,9 @@ describe('editing', () => {
     expect(await db.user.findUniqueOrThrow({ where: { id: anna.id } })).toEqual(before);
   });
 
-  it('[003-AC8] 150 characters with new lines are allowed', async () => {
+  it('[003-AC8] 150 characters are allowed, a new line and an emoji count as one', async () => {
+    await anna.patch('/api/me', { bio: '😀'.repeat(150) }).expect(200);
+    await anna.patch('/api/me', { bio: '😀'.repeat(151) }).expect(400);
     await anna.patch('/api/me', { bio: `${'a'.repeat(74)}\r\n${'b'.repeat(75)}` }).expect(200);
   });
 
@@ -121,8 +123,9 @@ describe('profile', () => {
 
   it('[003-AC13] the phone is hidden until the owner shows it', async () => {
     expect((await anna.get('/api/me')).body.user.phoneVisible).toBe(false);
-    const hidden = await bobur.get('/api/users/anna');
-    expect(JSON.stringify(hidden.body)).not.toContain(anna.phone);
+    const hidden = await profile(bobur, 'anna');
+    expect(hidden.phone).toBeNull();
+    expect(JSON.stringify(hidden)).not.toContain(anna.phone);
   });
 
   it('[003-AC14] a shown phone: open account for all, private one for the owner and followers', async () => {

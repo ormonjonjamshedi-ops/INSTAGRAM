@@ -27,7 +27,7 @@ it('[003-AC26] first the warning is shown, nothing is sent yet', async () => {
   expect(screen.queryByLabelText('Парол')).toBeNull();
   await press('Нест кардани аккаунт');
   const warning = screen.getByText(/баргардондан мумкин нест/).textContent;
-  for (const word of ['сурат', 'пост', 'коммент', 'like', 'репост', 'захира', 'обуна']) expect(warning).toContain(word);
+  for (const word of ['сурат', 'пост', 'коммент', 'like', 'репост', 'захира', 'обуна', 'ҷавобҳои дигарон']) expect(warning).toContain(word);
   expect(server.sent).toEqual([]);
   await press('Бекор кардан');
   expect(screen.queryByLabelText('Парол')).toBeNull();
