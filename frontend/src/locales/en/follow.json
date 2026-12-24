@@ -1,0 +1,34 @@
+{
+  "state": {
+    "none": "Follow",
+    "requested": "Requested",
+    "following": "Following"
+  },
+  "accept": "Accept",
+  "reject": "Reject",
+  "remove": "Remove",
+  "more": "Show more",
+  "retry": "Try again",
+  "loading": "Loading",
+  "listFailed": "The list did not load",
+  "actionFailed": "It did not work. Try again.",
+  "waiting": "New requests: {{number}}",
+  "followers": {
+    "title": "Followers",
+    "empty": "No followers yet"
+  },
+  "following": {
+    "title": "Following",
+    "empty": "Not following anyone yet"
+  },
+  "private": {
+    "title": "This account is private",
+    "text": "Follow to see the posts."
+  },
+  "privacy": {
+    "title": "Private account",
+    "open": "Now everyone can see your posts.",
+    "closed": "Only your followers can see your posts.",
+    "failed": "The account setting did not load"
+  }
+}

@@ -10,6 +10,9 @@ import { mainButton } from '../../shared/ui/button-style';
 import { GuestPage } from '../auth/guest-page';
 import { safeNext, withNext } from '../auth/next-path';
 import { forgetRegistration, useMe } from '../auth/use-me';
+import { usePeople } from '../follow/api';
+import { FollowButton } from '../follow/follow-button';
+import { PeopleList } from '../follow/people-list';
 import { PhotoPicker, useSavePhoto } from '../profile/photo-picker';
 import { profilePath } from '../profile/use-profile';
 
@@ -33,12 +36,15 @@ export function WelcomeFriendsPage() {
   const { t } = useTranslation('welcome');
   const me = useMe();
   const next = useSearchParams().get('next');
+  const list = usePeople('/users/suggestions');
   if (!me) return null;
 
   return (
     <Step title={t('friends')} button={t('next')} address={safeNext(next, profilePath(me.username))}>
-      {/* Feature 006 shows the people here. */}
-      <p className="py-8 text-center text-muted">{t('nobody')}</p>
+      <div className="mb-6">
+        <PeopleList list={list} empty={<p className="py-8 text-center text-muted">{t('nobody')}</p>}
+          action={(person) => <FollowButton person={person} />} />
+      </div>
     </Step>
   );
 }

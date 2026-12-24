@@ -10,8 +10,10 @@ import { ApiError } from '../../shared/api/client';
 import { Avatar } from '../../shared/ui/avatar';
 import { mainButton } from '../../shared/ui/button-style';
 import { EmptyState } from '../../shared/ui/empty-state';
+import { FollowButton } from '../follow/follow-button';
+import { PrivateAccount } from '../follow/private-account';
 import { NotFoundPage } from '../../shell/not-found-page';
-import { useProfile, type Profile } from './use-profile';
+import { profilePath, useProfile, type Profile } from './use-profile';
 
 export function ProfilePage() {
   const { t } = useTranslation('profile');
@@ -46,8 +48,12 @@ function ProfileView({ profile }: { profile: Profile }) {
           <h1 className="max-w-full text-xl break-words">{profile.username}</h1>
           <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
             <li><b>{counts.posts}</b> {t('posts')}</li>
-            <li><b>{counts.followers}</b> {t('followers')}</li>
-            <li><b>{counts.following}</b> {t('following')}</li>
+            {(['followers', 'following'] as const).map((side) => {
+              const text = <><b>{counts[side]}</b> {t(side)}</>;
+              // Чужой видит числа закрытого аккаунта, но сами списки ему не открываются.
+              if (!profile.canViewContent) return <li key={side}>{text}</li>;
+              return <li key={side}><Link href={`${profilePath(profile.username)}/${side}`} className="hover:opacity-70">{text}</Link></li>;
+            })}
           </ul>
           <div className="max-w-full text-sm">
             <p className="font-semibold break-words">{profile.fullName}</p>
@@ -55,9 +61,10 @@ function ProfileView({ profile }: { profile: Profile }) {
             {profile.phone && <a href={`tel:${profile.phone}`} className="text-accent hover:opacity-70">{profile.phone}</a>}
           </div>
           {profile.isMe && <Link href="/settings/profile" className={mainButton}>{t('edit')}</Link>}
+          {!profile.isMe && <FollowButton person={profile} />}
         </div>
       </header>
-      <ProfileTabs isMe={profile.isMe} />
+      {profile.canViewContent ? <ProfileTabs isMe={profile.isMe} /> : <PrivateAccount />}
     </>
   );
 }

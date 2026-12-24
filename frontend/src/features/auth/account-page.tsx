@@ -1,10 +1,11 @@
 'use client';
 
-// /settings/account: the change of the password and the deletion of the account.
+// /settings/account: the open or private account, the change of the password and the deletion of the account.
 import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../shared/api/client';
 import { Field, Form } from '../../shared/ui/form';
+import { PrivacySwitch } from '../follow/privacy-switch';
 import { DeleteAccount } from './delete-account';
 
 export function AccountPage() {
@@ -15,6 +16,7 @@ export function AccountPage() {
 
   return (
     <section className="mx-auto max-w-[350px]">
+      <PrivacySwitch />
       <h1 className="mb-6 text-xl font-bold">{t('password.title')}</h1>
       <Form button={t('password.button')} isSending={isPending} error={error}
         onSend={(values, form) => mutate(values, { onSuccess: () => form.reset() })}>

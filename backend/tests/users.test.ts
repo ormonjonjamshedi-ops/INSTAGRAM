@@ -100,9 +100,22 @@ describe('profile', () => {
 
     expect(await profile(bobur, 'anna')).toEqual({
       id: anna.id, username: 'anna', fullName: 'Name anna', bio: 'Салом', avatarUrl: `/api/media/${avatar}`, phone: null,
-      counts: { posts: 2, followers: 2, following: 1 }, isMe: false, isPrivate: false, canViewContent: true,
+      counts: { posts: 2, followers: 2, following: 1 }, isMe: false, followState: 'following', isPrivate: false, canViewContent: true,
     });
     expect((await profile(anna, 'anna')).isMe).toBe(true);
+  });
+
+  it('[006-AC2] [006-AC22] the profile knows my follow and my request', async () => {
+    const state = async () => (await profile(bobur, 'anna')).followState;
+    expect(await state()).toBe('none');
+    await anna.put('/api/me/privacy', { isPrivate: true }).expect(200);
+    await bobur.put(`/api/users/${anna.id}/follow`).expect(200);
+    expect(await state()).toBe('requested');
+    await anna.put('/api/me/privacy', { isPrivate: false }).expect(200);
+    expect(await state()).toBe('none'); // the account is open now: the follow button is back
+    await bobur.put(`/api/users/${anna.id}/follow`).expect(200);
+    expect(await state()).toBe('following');
+    expect((await profile(anna, 'anna')).followState).toBe('none');
   });
 
   it('[003-AC2] capital letters in the link do not matter', async () => {
@@ -150,7 +163,7 @@ describe('profile', () => {
     await anna.patch('/api/me', { birthDate: '2000-01-01' });
     const seen = await profile(bobur, 'anna');
     expect(Object.keys(seen).sort()).toEqual(
-      ['avatarUrl', 'bio', 'canViewContent', 'counts', 'fullName', 'id', 'isMe', 'isPrivate', 'phone', 'username']);
+      ['avatarUrl', 'bio', 'canViewContent', 'counts', 'followState', 'fullName', 'id', 'isMe', 'isPrivate', 'phone', 'username']);
   });
 });
 

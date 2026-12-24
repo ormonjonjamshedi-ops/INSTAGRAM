@@ -14,7 +14,9 @@ async function open(path = '/') {
 const menu = () => screen.getByRole('navigation');
 
 beforeEach(() => {
-  vi.stubGlobal('fetch', async (url: string) => Response.json(url === '/api/me' ? { user } : { status: 'ok', database: 'ok' }));
+  // One answer fits every other address: the health check and the empty lists of people.
+  vi.stubGlobal('fetch', async (url: string) =>
+    Response.json(url === '/api/me' ? { user } : { status: 'ok', database: 'ok', items: [], nextCursor: null, total: 0 }));
 });
 afterEach(() => {
   cleanup();
@@ -47,7 +49,7 @@ describe('shell', () => {
 
   it('[001-AC5] empty suggestions message', async () => {
     await open();
-    expect(within(screen.getByRole('complementary')).getByText('Ҳоло тавсия нест')).toBeDefined();
+    expect(await within(screen.getByRole('complementary')).findByText('Ҳоло тавсия нест')).toBeDefined();
   });
 
   it('[001-AC6] empty home message', async () => {
