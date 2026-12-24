@@ -71,14 +71,15 @@ describe('shell', () => {
     expect(within(logo).getByText('Lahza').className).toBe('sr-only'); // only for screen readers
   });
 
-  it('[024-AC1] the menu shows only icons, the names are for screen readers', async () => {
+  it('[024-AC1] the menu is closed: only icons, the names appear on mouse over', async () => {
     await open();
     const items = within(menu()).getAllByRole('listitem');
     expect(items).toHaveLength(8);
     for (const item of items) {
-      const button = item.querySelector('a, button')!;
-      expect(button.getAttribute('title')).toBeTruthy(); // the name on mouse over
-      expect(within(item).getByText(button.getAttribute('title')!).className).toBe('sr-only');
+      const name = item.querySelector('a span:last-child, button span:last-child')!;
+      expect(name.textContent).toBeTruthy(); // screen readers always hear it
+      expect(name.classList.contains('md:opacity-0')).toBe(true);
+      expect(name.classList.contains('md:group-hover/menu:opacity-100')).toBe(true);
     }
   });
 
