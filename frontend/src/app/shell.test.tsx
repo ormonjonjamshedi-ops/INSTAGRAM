@@ -71,6 +71,17 @@ describe('shell', () => {
     expect(within(logo).getByText('Lahza').className).toBe('sr-only'); // only for screen readers
   });
 
+  it('[024-AC1] the menu shows only icons, the names are for screen readers', async () => {
+    await open();
+    const items = within(menu()).getAllByRole('listitem');
+    expect(items).toHaveLength(8);
+    for (const item of items) {
+      const button = item.querySelector('a, button')!;
+      expect(button.getAttribute('title')).toBeTruthy(); // the name on mouse over
+      expect(within(item).getByText(button.getAttribute('title')!).className).toBe('sr-only');
+    }
+  });
+
   it('[001-AC23] Lahza in the menu and the tab title', async () => {
     await open('/menyu-nest');
     expect(within(menu()).getByText('Lahza')).toBeDefined();
