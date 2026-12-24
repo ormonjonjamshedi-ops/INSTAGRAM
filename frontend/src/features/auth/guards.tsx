@@ -7,7 +7,7 @@ import { useEffect, type ReactNode } from 'react';
 import { ServerStatusBanner } from '../../shared/server-status/server-status-banner';
 import { WaitingScreen } from '../../shell/waiting-screen';
 import { safeNext } from './next-path';
-import { hasLoggedOut, useMe } from './use-me';
+import { forgetLogout, hasLoggedOut, useMe } from './use-me';
 
 type GuardProps = { children: ReactNode };
 
@@ -32,18 +32,16 @@ export function RequireUser({ children }: GuardProps) {
 /** For login and registration. After entering, the wanted page opens. */
 export function GuestOnly({ children }: GuardProps) {
   const me = useMe();
+  const client = useQueryClient();
   const next = useSearchParams().get('next');
-  return (
-    <>
-      {children}
-      {me && <GoTo address={safeNext(next)} />}
-    </>
-  );
+  useEffect(() => forgetLogout(client), [client]); // the login page is open, the logout is over
+
+  return me ? <GoTo address={safeNext(next)} /> : children;
 }
 
-/** Opens another address instead of this one. */
+/** Opens another address instead of this one. The logo stays until the new page comes. */
 function GoTo({ address }: { address: string }) {
   const router = useRouter();
   useEffect(() => router.replace(address), [router, address]);
-  return null;
+  return <WaitingScreen />;
 }

@@ -32,7 +32,6 @@ export function useEnter(path: '/auth/login' | '/auth/register') {
     mutationFn: (body: object) => api<{ user: Me }>(path, { method: 'POST', body }),
     onSuccess: async ({ user }) => {
       await client.cancelQueries({ queryKey: ['me'] }); // an old answer must not replace the new one
-      client.setQueryData(LOGGED_OUT, false);
       client.setQueryData(['me'], user);
     },
   });
@@ -43,6 +42,10 @@ const LOGGED_OUT = ['me', 'logged-out'];
 /** true = the person pressed "Log out". false = a guest, or the session has ended. */
 export function hasLoggedOut(client: QueryClient): boolean {
   return client.getQueryData(LOGGED_OUT) === true;
+}
+
+export function forgetLogout(client: QueryClient): void {
+  client.setQueryData(LOGGED_OUT, false);
 }
 
 /** After it the guard sees a guest and opens the login page. */
