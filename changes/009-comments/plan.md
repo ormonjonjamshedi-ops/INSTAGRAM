@@ -73,7 +73,7 @@ DELETE /api/comments/:id/like                  204
 - [x] T3 — Рӯйхати комментҳо ва ҷавобҳо дар саҳифаи пост · AC: 009-AC5, 009-AC6, 009-AC7, 009-AC8, 009-AC9, 009-AC15, 009-AC22 · files: frontend/src/features/comments/, frontend/src/features/post/post-page.tsx, frontend/src/locales/, frontend/src/test/fake-server.ts
 - [x] T4 — Форма ва ҷавоб додан · AC: 009-AC3, 009-AC4, 009-AC8, 009-AC19, 009-AC20, 009-AC21, 009-AC22 · files: frontend/src/features/comments/, frontend/src/features/post/count-letters.ts, frontend/src/features/post/post-form.tsx, frontend/src/locales/
 - [x] T5 — Like ва нест кардан дар экран · AC: 009-AC8, 009-AC10, 009-AC11, 009-AC13, 009-AC21, 009-AC22 · files: frontend/src/features/comments/, frontend/src/locales/
-- [ ] T6 — Санҷиш дар браузер бо се корбар, ревю, далелҳо, README, CR-008 ва матни PR · AC: 009-AC5, 009-AC6, 009-AC11, 009-AC15, 009-AC22 · files: README.md, tz/changes/CR-008.md, changes/009-comments/evidence.md
+- [x] T6 — Санҷиш дар браузер бо се корбар, ревю, далелҳо, README, CR-008 ва матни PR · AC: 009-AC5, 009-AC6, 009-AC11, 009-AC15, 009-AC22 · files: README.md, tz/changes/CR-008.md, changes/009-comments/evidence.md
 
 ## Coverage matrix
 
@@ -117,3 +117,4 @@ Must NOT:
 ## Log
 - 2026-12-24 — сохта шуд. Тасдиқ нашудааст.
 - 2026-12-24 — тасдиқи Муҳаммадалӣ («утверждаю»), spec ва план якҷоя.
+- 2026-12-24 — T1–T6 иҷро шуданд. ↔ T3–T5 дар як ҷуфти commit, `thread.tsx` ва `list-frame.tsx` ба ҷойи `replies.tsx`.
