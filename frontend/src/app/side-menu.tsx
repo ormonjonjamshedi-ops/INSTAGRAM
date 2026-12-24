@@ -1,5 +1,6 @@
 // The menu of the site.
-// Computer: a column on the left. Phone: the logo and five icons on top, five icons at the bottom.
+// It shows only icons: the name is for screen readers and appears on mouse over.
+// Computer: a narrow column on the left. Phone: the logo and five icons on top, five icons at the bottom.
 import { useTranslation } from 'react-i18next';
 import { NavLink } from 'react-router';
 import { iconStyle, itemStyle } from './item-style';
@@ -19,7 +20,7 @@ function placeOf(key: MenuKey): string {
 
 export function SideMenu() {
   return (
-    <nav className="sticky top-0 z-10 flex shrink-0 items-center justify-between border-b border-border bg-bg px-3 md:items-stretch md:justify-start md:h-dvh md:w-18 md:flex-col md:border-b-0 md:p-3 xl:w-61">
+    <nav className="sticky top-0 z-10 flex shrink-0 items-center justify-between border-b border-border bg-bg px-3 md:items-stretch md:justify-start md:h-dvh md:w-18 md:flex-col md:border-b-0 md:p-3">
       <MenuLogo />
 
       <ul className="flex md:min-h-0 md:flex-1 md:flex-col">
@@ -39,12 +40,12 @@ function MenuLink({ item }: { item: MenuItem }) {
   const name = t(`menu.${item.key}`);
 
   return (
-    <NavLink to={item.to ?? '/'} end={item.key === 'home'} aria-label={name} title={name} className={itemStyle}>
-      {/* The page that is open now has a filled icon and bold text. */}
+    <NavLink to={item.to ?? '/'} end={item.key === 'home'} title={name} className={itemStyle}>
+      {/* The page that is open now has a filled icon. */}
       {({ isActive }) => (
         <>
           {Icon && <Icon filled={isActive} className={iconStyle} />}
-          <span className={`hidden xl:inline ${isActive ? 'font-bold' : ''}`}>{name}</span>
+          <span className="sr-only">{name}</span>
         </>
       )}
     </NavLink>

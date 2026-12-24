@@ -28,10 +28,10 @@ export function MoreMenu() {
 
   return (
     <div className="relative md:h-full" onKeyDown={(event) => closeOnEscape(event.key)}>
-      <button type="button" className={itemStyle} title={t('menu.more')} aria-label={t('menu.more')} aria-expanded={isOpen}
+      <button type="button" className={itemStyle} title={t('menu.more')} aria-expanded={isOpen}
         onClick={() => setIsOpen(!isOpen)}>
         <MoreIcon filled={isOpen} className={iconStyle} />
-        <span className={`hidden xl:inline ${isOpen ? 'font-bold' : ''}`}>{t('menu.more')}</span>
+        <span className="sr-only">{t('menu.more')}</span>
       </button>
 
       {isOpen && (

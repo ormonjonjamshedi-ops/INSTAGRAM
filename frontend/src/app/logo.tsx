@@ -15,8 +15,8 @@ export function LogoIcon({ className }: { className: string }) {
 /** The logo of the menu: only the icon. Screen readers still hear the name. */
 export function MenuLogo() {
   return (
-    <div className="flex items-center py-2 md:justify-center md:pt-4 md:pb-4 xl:justify-start xl:px-3">
-      <LogoIcon className="size-8 shrink-0 xl:size-9" />
+    <div className="flex items-center py-2 md:justify-center md:pt-4 md:pb-4">
+      <LogoIcon className="size-8 shrink-0" />
       <span className="sr-only">{APP_NAME}</span>
     </div>
   );
