@@ -68,7 +68,7 @@ DELETE /api/comments/:id/like                  204
 
 ## Tasks
 
-- [ ] T1 — Навиштан, ҷавоб ва рӯйхатҳо дар сервер · AC: 009-AC1, 009-AC2, 009-AC3, 009-AC4, 009-AC5, 009-AC6, 009-AC7, 009-AC14, 009-AC15, 009-AC17, 009-AC18 · files: backend/src/modules/comments/, backend/src/app.ts, backend/tests/comments.test.ts
+- [x] T1 — Навиштан, ҷавоб ва рӯйхатҳо дар сервер · AC: 009-AC1, 009-AC2, 009-AC3, 009-AC4, 009-AC5, 009-AC6, 009-AC7, 009-AC14, 009-AC15, 009-AC17, 009-AC18 · files: backend/src/modules/comments/, backend/src/app.ts, backend/tests/comments.test.ts
 - [ ] T2 — Like ва нест кардан дар сервер, push-и аввал · AC: 009-AC8, 009-AC10, 009-AC11, 009-AC12, 009-AC13, 009-AC14, 009-AC15, 009-AC16, 009-AC17 · files: backend/src/modules/comments/, backend/tests/comments.test.ts
 - [ ] T3 — Рӯйхати комментҳо ва ҷавобҳо дар саҳифаи пост · AC: 009-AC5, 009-AC6, 009-AC7, 009-AC8, 009-AC9, 009-AC15, 009-AC22 · files: frontend/src/features/comments/, frontend/src/features/post/post-page.tsx, frontend/src/locales/, frontend/src/test/fake-server.ts
 - [ ] T4 — Форма ва ҷавоб додан · AC: 009-AC3, 009-AC4, 009-AC8, 009-AC19, 009-AC20, 009-AC21, 009-AC22 · files: frontend/src/features/comments/, frontend/src/features/post/count-letters.ts, frontend/src/features/post/post-form.tsx, frontend/src/locales/
