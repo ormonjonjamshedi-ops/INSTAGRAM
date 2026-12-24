@@ -12,6 +12,7 @@ import { mainButton } from '../../shared/ui/button-style';
 import { EmptyState } from '../../shared/ui/empty-state';
 import { FollowButton } from '../follow/follow-button';
 import { PrivateAccount } from '../follow/private-account';
+import { PostGrid } from '../post/post-grid';
 import { NotFoundPage } from '../../shell/not-found-page';
 import { profilePath, useProfile, type Profile } from './use-profile';
 
@@ -64,19 +65,19 @@ function ProfileView({ profile }: { profile: Profile }) {
           {!profile.isMe && <FollowButton person={profile} />}
         </div>
       </header>
-      {profile.canViewContent ? <ProfileTabs isMe={profile.isMe} /> : <PrivateAccount />}
+      {profile.canViewContent ? <ProfileTabs username={profile.username} isMe={profile.isMe} /> : <PrivateAccount />}
     </>
   );
 }
 
-// Features 005, 011 and 010 fill these three parts.
+// Features 011 and 010 fill the parts "reposts" and "saved".
 const allTabs = [
   { key: 'posts', icon: Grid3x3 },
   { key: 'reposts', icon: Repeat2 },
   { key: 'saved', icon: Bookmark },
 ] as const;
 
-function ProfileTabs({ isMe }: { isMe: boolean }) {
+function ProfileTabs({ username, isMe }: { username: string; isMe: boolean }) {
   const { t } = useTranslation('profile');
   const tabs = allTabs.filter((tab) => tab.key !== 'saved' || isMe); // only I see what I have saved
   const [openTab, setOpenTab] = useState<(typeof allTabs)[number]>(allTabs[0]);
@@ -98,7 +99,9 @@ function ProfileTabs({ isMe }: { isMe: boolean }) {
         })}
       </div>
       <div id="profile-panel" role="tabpanel" aria-label={t(`tabs.${openTab.key}`)}>
-        <EmptyState icon={openTab.icon} heading="h2" title={t(`empty.${openTab.key}`)} />
+        {openTab.key === 'posts'
+          ? <PostGrid username={username} />
+          : <EmptyState icon={openTab.icon} heading="h2" title={t(`empty.${openTab.key}`)} />}
       </div>
     </>
   );
