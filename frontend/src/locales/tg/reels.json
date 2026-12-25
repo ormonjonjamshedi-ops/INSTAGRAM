@@ -1,0 +1,45 @@
+{
+  "title": "Reels",
+  "one": "Reel: {{name}}",
+  "video": "Видеои {{name}}",
+  "tabs": {
+    "name": "Кадом reels",
+    "all": "Барои шумо",
+    "friends": "Дӯстон"
+  },
+  "loading": "Reels бор мешавад",
+  "failed": "Reels бор нашуд",
+  "retry": "Аз нав",
+  "create": "Видео гузоштан",
+  "end": "Шумо ҳамаашро дидед",
+  "empty": {
+    "all": "Ҳоло reels нест",
+    "friends": "Дӯстонатон ҳоло ба ягон reel like намондаанд"
+  },
+  "previous": "Reel-и пештара",
+  "next": "Reel-и навбатӣ",
+  "play": "Сар кардан",
+  "pause": "Таваққуф",
+  "soundOn": "Овозро даргиронед",
+  "soundOff": "Овозро хомӯш кунед",
+  "fast": "2x",
+  "time": "Вақти видео",
+  "seconds": "{{now}} аз {{all}} сония",
+  "fileFailed": "Видео кушода нашуд. Шояд он дигар дастрас нест",
+  "likedBy": "Like монданд: {{names}}",
+  "likers": {
+    "open": "Кӣ like монд ({{number}})",
+    "title": "Like-ҳо",
+    "empty": "Ҳоло like нест"
+  },
+  "caption": {
+    "more": "бештар",
+    "less": "камтар"
+  },
+  "menu": {
+    "open": "Бештар",
+    "title": "Амалҳо",
+    "post": "Саҳифаи постро кушодан"
+  },
+  "close": "Пӯшидан"
+}

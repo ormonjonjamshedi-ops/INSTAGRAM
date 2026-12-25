@@ -2,9 +2,6 @@
   "home": {
     "story": "Your story"
   },
-  "reels": {
-    "empty": "No reels yet"
-  },
   "messages": {
     "list": "Chat list",
     "chat": "Chat",

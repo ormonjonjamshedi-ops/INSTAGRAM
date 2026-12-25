@@ -92,6 +92,7 @@ function showPost(client: QueryClient, post: PostView) {
   client.setQueryData(['post', post.id], post);
   void client.invalidateQueries({ queryKey: ['user'] });
   void client.invalidateQueries({ queryKey: ['feed'] });
+  void client.invalidateQueries({ queryKey: ['reels'], refetchType: 'none' }); // at the next visit
 }
 
 /** `onDeleted` opens another page: this post does not exist any more. */
@@ -111,6 +112,7 @@ export function useDeletePost(id: string, onDeleted: () => void) {
       client.removeQueries({ queryKey: ['post', id] });
       void client.invalidateQueries({ queryKey: ['user'] }); // the profile has one post less
       void client.invalidateQueries({ queryKey: ['feed'] });
+      void client.invalidateQueries({ queryKey: ['reels'], refetchType: 'none' });
     },
   });
 }

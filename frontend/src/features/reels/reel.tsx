@@ -1,0 +1,91 @@
+// One reel: the video, the author and the text over it, the buttons beside it.
+import { Heart } from 'lucide-react';
+import Link from 'next/link';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Avatar } from '../../shared/ui/avatar';
+import { CommentsWindow } from '../comments/comments-window';
+import { useFollow, type FollowState } from '../follow/api';
+import { isStatus } from '../post/api';
+import { useLike } from '../likes/api';
+import { profilePath } from '../profile/use-profile';
+import { useFreshPost, type ReelView } from './api';
+import { LikersWindow } from './likers-window';
+import { ReelActions } from './reel-actions';
+import { ReelCaption } from './reel-caption';
+import { ReelMenu } from './reel-menu';
+import { ReelVideo } from './reel-video';
+
+export type ReelWindow = 'comments' | 'likers' | 'menu';
+
+type ReelProps = {
+  reel: ReelView;
+  loadedAt: number;
+  isCurrent: boolean;
+  isMuted: boolean;
+  onMute: (isMuted: boolean) => void;
+};
+
+export function Reel({ reel, loadedAt, isCurrent, isMuted, onMute }: ReelProps) {
+  const { t } = useTranslation(['reels', 'likes']);
+  const post = useFreshPost(reel.post, loadedAt);
+  const like = useLike(post);
+  const [open, setOpen] = useState<ReelWindow | null>(null);
+  const close = () => setOpen(null);
+  const { author } = post;
+  const file = post.media[0];
+  if (!file) return null;
+
+  return (
+    <article aria-label={t('reels:one', { name: author.username })} aria-hidden={!isCurrent} inert={!isCurrent}
+      className="relative flex h-full justify-center md:items-end md:gap-4 md:py-4 md:pl-17">
+      <div className="always-dark relative h-full w-full overflow-hidden bg-bg text-text md:aspect-[9/16] md:w-auto md:max-w-[calc(100%-5rem)] md:rounded-xl">
+        <ReelVideo file={file} label={t('reels:video', { name: author.username })} isCurrent={isCurrent}
+          isMuted={isMuted} onMute={onMute}
+          onLike={() => { if (!post.viewer.liked) like.press(); }} />
+
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-linear-to-t from-bg/70 to-transparent px-3 pt-16 pr-16 pb-5 text-sm md:pr-3">
+          <div className="on-video flex flex-col items-start gap-2 *:pointer-events-auto">
+            {like.error && <p role="alert" className="rounded-lg bg-bg px-3 py-2">{isStatus(like.error, 403) ? t('likes:onlyLook') : t('likes:failed')}</p>}
+            {reel.likedBy.length > 0 && (
+              <button type="button" onClick={() => setOpen('likers')} className="flex max-w-full cursor-pointer items-center gap-2 text-xs hover:opacity-80">
+                <span aria-hidden className="flex -space-x-2">{reel.likedBy.map((person) => <Avatar key={person.id} url={person.avatarUrl} className="size-5" />)}</span>
+                <Heart aria-hidden className="size-3.5 shrink-0 fill-current" />
+                <span className="truncate">{t('reels:likedBy', { names: reel.likedBy.map((person) => person.username).join(', ') })}</span>
+              </button>
+            )}
+            <div className="flex max-w-full items-center gap-3">
+              <Link href={profilePath(author.username)} className="flex min-w-0 items-center gap-2.5 font-semibold hover:opacity-80">
+                <Avatar url={author.avatarUrl} className="size-8" />
+                <span className="truncate">{author.username}</span>
+              </Link>
+              {!post.viewer.isOwner && reel.followState !== 'following' && <FollowAuthor id={author.id} name={author.username} followState={reel.followState} />}
+            </div>
+            <ReelCaption post={post} />
+          </div>
+        </div>
+      </div>
+
+      <ReelActions post={post} onLike={like.press} onOpen={setOpen} />
+
+      {open === 'comments' && <CommentsWindow post={post} onClose={close} isOverReel />}
+      {open === 'likers' && <LikersWindow postId={post.id} onClose={close} />}
+      {open === 'menu' && <ReelMenu post={post} onClose={close} />}
+    </article>
+  );
+}
+
+function FollowAuthor({ id, name, followState }: { id: string; name: string; followState: FollowState }) {
+  const { t } = useTranslation('follow');
+  const { mutate, isPending, isError } = useFollow({ id, followState });
+  const text = t(`state.${followState}`);
+  return (
+    <>
+      <button type="button" disabled={isPending} aria-label={`${text}: ${name}`} onClick={() => mutate()}
+        className="shrink-0 cursor-pointer rounded-lg border border-text px-3 py-1 text-xs font-semibold hover:opacity-80 disabled:opacity-50">
+        {text}
+      </button>
+      {isError && <span role="alert" className="text-xs">{t('actionFailed')}</span>}
+    </>
+  );
+}
