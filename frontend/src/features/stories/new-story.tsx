@@ -7,7 +7,7 @@ import { mainButton, quietButton } from '../../shared/ui/button-style';
 import { useUploadList, type UploadItem } from '../media/use-upload-list';
 import { StateText } from '../post/file-tile';
 import { usePublishStory } from './api';
-import { FullDialog } from './full-dialog';
+import { FullDialog } from '../../shared/ui/full-dialog';
 
 export function NewStory({ onClose }: { onClose: () => void }) {
   const { t, i18n } = useTranslation(['stories', 'media']);

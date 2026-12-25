@@ -25,7 +25,7 @@ function OnePost({ post }: { post: PostView }) {
   return (
     <>
       <h1 className="sr-only">{t('title')}</h1>
-      <PostCard post={post} footer={footer} />
+      <PostCard post={post} footer={footer} hasComments />
     </>
   );
 }
