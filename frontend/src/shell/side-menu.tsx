@@ -6,8 +6,8 @@ import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMe } from '../features/auth/use-me';
-import { useRequestCount } from '../features/follow/api';
 import { useMessageCounts } from '../features/messages/api';
+import { useNewCount } from '../features/notifications/api';
 import { profilePath } from '../features/profile/use-profile';
 import { iconStyle, itemStyle, nameStyle } from './item-style';
 import { MenuLogo } from './logo';
@@ -44,7 +44,7 @@ export function SideMenu() {
 }
 
 // The items with a number over the icon.
-const badges: Partial<Record<MenuKey, ReactNode>> = { notifications: <RequestBadge />, messages: <MessageBadge /> };
+const badges: Partial<Record<MenuKey, ReactNode>> = { notifications: <NotificationBadge />, messages: <MessageBadge /> };
 
 function MenuLink({ item }: { item: MenuItem }) {
   const { t } = useTranslation('shell');
@@ -70,11 +70,11 @@ function MenuLink({ item }: { item: MenuItem }) {
   );
 }
 
-/** Число запросов на подписку поверх значка. Если запросов нет, ничего не рисуем. */
-function RequestBadge() {
-  const { t } = useTranslation('follow');
-  const count = useRequestCount();
-  return <Badge count={count} name={t('waiting', { number: count })} />;
+/** New notifications and the follow requests that wait for an answer, in one number. */
+function NotificationBadge() {
+  const { t } = useTranslation('notifications');
+  const count = useNewCount();
+  return <Badge count={count} name={t('badge', { number: count })} />;
 }
 
 /** The number of unread chats over the icon of messages. */

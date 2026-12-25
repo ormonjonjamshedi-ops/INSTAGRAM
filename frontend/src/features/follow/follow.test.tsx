@@ -163,6 +163,7 @@ describe('requests', () => {
   beforeEach(() => {
     waiting = [person('bobur'), person('sabo')];
     server.answers['GET /me/follow-requests'] = () => page(waiting);
+    server.answers['GET /me/notifications/count'] = () => Response.json({ total: waiting.length }); // 016: the menu asks here
     const answered = (name: string) => () => {
       waiting = waiting.filter((one) => (one as { id: string }).id !== name);
       return done();
@@ -187,7 +188,7 @@ describe('requests', () => {
   });
 
   it('[006-AC10] more than 99 requests', async () => {
-    server.answers['GET /me/follow-requests'] = () => Response.json({ items: [], nextCursor: null, total: 120 });
+    server.answers['GET /me/notifications/count'] = () => Response.json({ total: 120 });
     await open('/');
     expect(await screen.findByText('99+')).toBeDefined();
   });

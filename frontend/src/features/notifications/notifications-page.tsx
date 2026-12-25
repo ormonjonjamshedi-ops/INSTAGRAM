@@ -1,13 +1,16 @@
 'use client';
 
-// What happened: likes, comments, new followers. Feature 016 will show the list.
+// What happened: likes, comments, replies, new followers.
 // The follow requests are a line on top, with their number.
-import { ChevronRight, Heart } from 'lucide-react';
+import { ChevronRight, Heart, LoaderCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import Link from 'next/link';
+import { quietButton } from '../../shared/ui/button-style';
 import { EmptyState } from '../../shared/ui/empty-state';
 import { RequestsIcon } from '../../shared/ui/icons';
 import { useRequestCount } from '../follow/api';
+import { useNotifications } from './api';
+import { NotificationItem } from './notification-item';
 
 export function NotificationsPage() {
   const { t } = useTranslation(['pages', 'shell', 'follow']);
@@ -25,7 +28,45 @@ export function NotificationsPage() {
         </span>
         <ChevronRight aria-hidden className="size-5 text-muted" />
       </Link>
-      <EmptyState icon={Heart} heading="h2" title={t('notifications.empty')} />
+      <NotificationList />
+    </>
+  );
+}
+
+function NotificationList() {
+  const { t } = useTranslation(['notifications', 'pages']);
+  const { items, isNew, query } = useNotifications();
+  const { error, isFetching, hasNextPage, isFetchingNextPage, fetchNextPage, refetch } = query;
+
+  if (!items && error && !isFetching) {
+    return (
+      <div role="alert" className="flex flex-col items-center gap-3 py-20 text-muted">
+        {t('failed')}
+        <button type="button" className={quietButton} onClick={() => void refetch()}>{t('retry')}</button>
+      </div>
+    );
+  }
+  if (!items) {
+    return (
+      <p role="status" className="flex items-center justify-center gap-3 py-20 text-muted">
+        <LoaderCircle aria-hidden className="size-5 animate-spin" />
+        {t('loading')}
+      </p>
+    );
+  }
+  if (items.length === 0) return <EmptyState icon={Heart} heading="h2" title={t('pages:notifications.empty')} />;
+
+  return (
+    <>
+      <ul className="mt-2 flex flex-col gap-1">
+        {items.map((item) => <li key={item.key}><NotificationItem item={item} isNew={isNew(item)} /></li>)}
+      </ul>
+      {error && !isFetching && <p role="alert" className="pt-3 text-center text-sm text-muted">{t('failed')}</p>}
+      {hasNextPage && (
+        <button type="button" disabled={isFetchingNextPage} onClick={() => void fetchNextPage()} className={`my-3 w-full ${quietButton}`}>
+          {t('more')}
+        </button>
+      )}
     </>
   );
 }

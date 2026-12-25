@@ -44,7 +44,7 @@ export function useList<T>(key: string, path: string, limit: number): List<T> {
 export const usePeople = (path: string, limit = 10) => useList<Person>('people', path, limit);
 export const useRequests = () => useList<Card>('follow-requests', '/me/follow-requests', 10);
 
-/** Число запросов для меню. Раз в минуту спрашиваем снова: люди присылают их без нас. */
+/** Число запросов для страницы уведомлений. Раз в минуту спрашиваем снова: люди присылают их без нас. */
 export function useRequestCount(): number {
   const { data } = useQuery({
     queryKey: ['follow-requests', 'count'],
@@ -97,6 +97,7 @@ export function useAnswerRequest(personId: string) {
     // Обновляем и после ошибки: человек мог сам отменить свой запрос.
     onSettled: () => {
       void client.invalidateQueries({ queryKey: ['user'] });
+      void client.invalidateQueries({ queryKey: ['notifications'] }); // число в меню и строка запроса
       return client.invalidateQueries({ queryKey: ['follow-requests'] });
     },
   });
