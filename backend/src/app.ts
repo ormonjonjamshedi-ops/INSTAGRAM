@@ -14,6 +14,7 @@ import { postRoutes, userPostRoutes } from './modules/posts/posts.routes.js';
 import { meRoutes } from './modules/users/me.routes.js';
 import { repostRoutes, userRepostRoutes } from './modules/reposts/reposts.routes.js';
 import { mySavedRoutes, saveRoutes } from './modules/saves/saves.routes.js';
+import { myStoryRoutes, storyRoutes, userStoryRoutes } from './modules/stories/stories.routes.js';
 import { searchRoutes } from './modules/search/search.routes.js';
 import { usersRoutes } from './modules/users/users.routes.js';
 
@@ -44,6 +45,9 @@ export function createApp(db = prisma(), appOrigin = 'http://localhost:5173'): E
   app.use('/api/users', userPostRoutes(db));
   app.use('/api/search', searchRoutes(db));
   app.use('/api/users', userRepostRoutes(db));
+  app.use('/api/stories', storyRoutes(db));
+  app.use('/api/me/stories', myStoryRoutes(db));
+  app.use('/api/users', userStoryRoutes(db));
 
   // These two stay last: they run when nothing above has answered.
   app.use(notFound);

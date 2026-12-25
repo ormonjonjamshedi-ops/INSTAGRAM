@@ -42,3 +42,18 @@ export async function canReactToPost(db: PrismaClient, viewerId: string, postId:
   });
   return post !== null;
 }
+
+const STORY_LIFE = 24 * 60 * 60 * 1000;
+/** A story that was published after this moment is still active. */
+export const oldestActive = (now = new Date()) => new Date(now.getTime() - STORY_LIFE);
+
+/** The stories I may see: my own ones always, the active ones of those whose content I see (R-052, R-054). */
+export const visibleStories = (viewerId: string, now = new Date()): Prisma.StoryWhereInput => ({
+  OR: [{ authorId: viewerId }, { createdAt: { gt: oldestActive(now) }, author: openTo(viewerId) }],
+});
+
+/** May I see this story and its file? A hidden, an old and a missing story are all false. */
+export async function canViewStory(db: PrismaClient, viewerId: string, storyId: string, now = new Date()): Promise<boolean> {
+  const story = await db.story.findFirst({ where: { AND: [{ id: storyId }, visibleStories(viewerId, now)] }, select: { id: true } });
+  return story !== null;
+}
