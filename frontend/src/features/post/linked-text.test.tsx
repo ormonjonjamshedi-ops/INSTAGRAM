@@ -81,13 +81,14 @@ describe('what is a name', () => {
   });
 
   it.each([
-    'ali@mail.com', 'a.b-c+d@mail.com', '@ab', `@${'a'.repeat(31)}`, '@@anna', '@анна', '@annaа', '@anna@mail', '@ anna', '@ab.', '@...',
+    'ali@mail.com', 'a.b-c+d@mail.com', '@ab', `@${'a'.repeat(31)}`, '@@anna', '@анна', '@annaа', '@anna@mail', '@ anna', '@ab.', '@...', '@anna_а', '@vera.kа',
   ])('[028-AC3] %s stays a usual text', (text) => {
     expect(linksOf(text)).toEqual([]);
   });
 
   it('[028-AC3] a name that was cut in a short text is not a link', () => {
     expect(linksOf('бо @zari…')).toEqual([]);
+    expect(linksOf('бо @vera.k…')).toEqual([]); // and not a link to @vera
   });
 
   it('[028-AC2] only the hashtags that the server has named', () => {
