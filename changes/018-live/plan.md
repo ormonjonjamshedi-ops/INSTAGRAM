@@ -5,75 +5,99 @@ spec: changes/018-live/spec.md
 created: 2026-12-25
 ---
 
-# 018 — План: пахши зинда
+# 018 — План: пахши зинда бо LiveKit
 
 ## Approach
 
-Модули `lives` рӯйхати пахшҳоро дар хотира нигоҳ медорад. Дархостҳо бо POST-и оддӣ меоянд, ҷавоби фаврӣ бо пайвасти мавҷудаи WebSocket (`live.hub.ts`) меравад. Видео бо `RTCPeerConnection`: соҳиб барои ҳар тамошобин як пайвасти алоҳида мекушояд.
+Видео ва овозро LiveKit Cloud мебарад. Сервери мо се кор мекунад: рӯйхати пахшҳоро дар хотира нигоҳ медорад, баъди санҷиши ҳуқуқ токен медиҳад, ва ҳар 10 сония месанҷад, ки дар пахш танҳо касони ҳуқуқдор мондаанд.
 
-Аввал танҳо видео санҷида мешавад (T1). **Агар он дар ду шабакаи гуногун кор накунад, меистем ва ба Ормон менависем.**
+Аввал танҳо видео санҷида мешавад (T1). **Агар он кор накунад, меистем ва ба Ормон менависем.**
+
+## Чӣ бо кадом роҳ меравад
+
+| Чӣ | Роҳ | Ҳуқуқро кӣ месанҷад |
+|---|---|---|
+| Видео ва овоз | соҳиб → LiveKit → тамошобин | токен, ки сервери мо додааст |
+| Коммент ва дил | `POST` ба сервери мо → `sendData`-и LiveKit → ҳама дар пахш | сервери мо, дар ҳар дархост |
+| Шумораи тамошобин | рӯйхати иштирокчиён, ки LiveKit ба ҳар браузер медиҳад | — |
+| LIVE дар қатори stories | `GET /api/lives` ҳар 10 сония, то саҳифа кушода аст | сервери мо, дар ҳар дархост |
+| «Пахш тамом шуд» | сервер ҳуҷраро дар LiveKit нест мекунад, ҳама канда мешаванд | танҳо соҳиб |
 
 ## Decisions
 
-- D1 — **Як таб.** Ҳоло hub танҳо корбар ва браузерро мешиносад, на табро. Барои ҳамин сервер ба ҳар пайваст рақами тасодуфии `lineId` медиҳад ва онро дар паёми `ready` мефиристад; браузер онро интихоб намекунад. Таб ҳангоми сар кардан ё даромадан `lineId`-и худро медиҳад, сервер месанҷад, ки он аз ҳамон сессия аст.
-- D2 — **Дил задан (`here`).** Соҳиб ва тамошобин ҳар 10 сония `PUT …/here` бо `lineId`-и ҳозира мефиристанд. Ин чор масъаларо ҳал мекунад: соҳиби гумшуда (30 сония), тамошобини рафта, пайвасти аз навбаргашта бо `lineId`-и нав, ва санҷиши такрории ҳуқуқ.
-- D3 — **Сигнал.** Тамошобин медарояд → соҳиб `joined` мегирад ва `offer` мефиристад → тамошобин `answer` → ҳарду ICE candidate-ҳо. Candidate-ҳое, ки пеш аз тавсиф мерасанд, нигоҳ дошта мешаванд, чунки POST-ҳо бетартиб расида метавонанд. Ҳаҷми як сигнал то 20 КБ.
-- D4 — **Суроғаи тарафҳо.** Ба ҳар иштирокчӣ рақами тасодуфии `peerId` дода мешавад, соҳиб `host` аст. Тамошобин танҳо ба `host` сигнал мефиристад, соҳиб танҳо ба тамошобинони худ.
-- D5 — **Ҳуқуқ** бо `canViewContent` дар ҳар дархост. Ҷавоби пинҳон, нестбуда ва тамомшуда якхела: `404 NOT_FOUND`.
-- D6 — **Коммент ва дил** рост бо пайваст мераванд ва нигоҳ дошта намешаванд. Барои ин ADR-0006 лозим аст, чунки ADR-0005 танҳо «чизе нав шуд»-ро иҷозат медиҳад. Ҳад: на зиёда аз 2 коммент ва 5 дил дар як сония аз як кас `[ASSUMPTION]`.
-- D7 — **Сифат.** То 720p, ва барои ҳар тамошобин то 600 кбит/с, яъне барои 5 нафар тақрибан 3 Мбит/с интернети боркунӣ `[ASSUMPTION]`.
-- D8 — **STUN** `stun:stun.l.google.com:19302`, ройгон, бе калид `[ASSUMPTION]`. TURN нест.
-- D9 — **Қатори stories.** Ҳангоми сар ва тамом шудан сервер ба обуначиёни пайваст `{ type: 'lives' }` мефиристад, ва сайт рӯйхатро бо `GET /api/lives` аз нав мегирад.
-- D10 — Китобхонаи нав ва migration лозим нестанд: WebRTC дар худи браузер аст, пахшҳо дар хотираи сервер.
-- D11 — **Огоҳии IP** пеш аз `getUserMedia`-и пахш ва пеш аз `POST …/viewers` мебарояд, ҳар дафъа `[ASSUMPTION]`. То розигӣ `RTCPeerConnection` сохта намешавад.
-- D12 — **Паёмҳо.** Дар `live.hub.ts`, `live.server.ts` ва `messages/live.ts` танҳо илова мешавад: майдони `lineId` дар `ready`, фиристодан ба як таб ва хабарҳои `live`, `lives`. Ин як commit-и алоҳида аст (T0), ва тестҳои 013 бе тағйир мегузаранд.
+- D1 — **Токен.** Танҳо сервери мо медиҳад, баъди `canViewContent`, барои як пахш ва 60 сония (танҳо барои даромадан).
+  - Соҳиб: `canPublish: true`, танҳо `camera` ва `microphone`, `canPublishData: false`.
+  - Тамошобин: `canSubscribe: true`, `canPublish: false`, `canPublishData: false`. Ҳарду «не» ошкоро навишта мешаванд, чунки LiveKit ҳуқуқи нанавишташударо медиҳад.
+- D2 — **Баровардан дар 30 сония (AC8).** Сервер ҳар 10 сония барои ҳар пахш:
+  1. рӯйхати ҳақиқии иштирокчиёнро аз LiveKit мегирад;
+  2. барои ҳар касе, ки токен гирифтааст, месанҷад, ки сессияаш ҳаст ва `canViewContent` ҳанӯз «ҳа» мегӯяд;
+  3. агар не, ё агар рақамаш ба мо ношинос бошад, `removeParticipant`-ро даъват мекунад.
+
+  Агар як даъват нагузарад, даври дигар такрор мекунад, пас ду кӯшиш дар 30 сония меғунҷад.
+- D3 — **Соҳиби гумшуда (AC4)** бо ҳамон давр: 30 сония дар рӯйхат набошад, пахш тамом мешавад. Дархостҳои «ман ҳастам» лозим нестанд.
+- D4 — **5 тамошобин.** Сервер ҷойро пеш аз додани токен банд мекунад. Агар пур бошад, аввал рӯйхати LiveKit-ро месанҷад, ки ҷойи рафтагон озод шавад. Ҳуҷра `maxParticipants: 6` дорад.
+- D5 — **Рақами иштирокчӣ** тасодуфист, барои як корбар дар як пахш якхела. Барои ҳамин таби дуюм таби аввалро худаш мебарорад (AC9), ва номи корбар ба логҳои LiveKit намеравад.
+- D6 — **Ҷавоби пинҳон, нестбуда ва тамомшуда якхела:** `404 NOT_FOUND`.
+- D7 — **Бозоғози сервер.** Рӯйхат дар хотира гум мешавад, вале хона дар LiveKit мемонад. Онро се роҳ мебандад:
+  1. номи хона бо домени сайт сар мешавад, ва сервер ҳангоми оғоз, пеш аз қабули пахши нав, ҳамаи хонаҳои кӯҳнаи домени худашро бо `deleteRoom` нест мекунад. Агар нагузарад, даври 10-сония такрор мекунад;
+  2. саҳифаи соҳиб аз `GET /api/lives/:id` 404 мегирад, аз хона мебарояд ва камераро хомӯш мекунад;
+  3. хонаи холиро LiveKit худаш баъди 60 сония мебандад (`departureTimeout`).
+
+  Ҳама «Пахш тамом шуд»-ро мебинанд. Ҳуҷраҳои localhost ва Render ба ҳам намерасанд.
+- D8 — **Хоби Render.** Саҳифаи соҳиб ҳар 60 сония `GET /api/lives/:id` мефиристад, то сервери ройгон дар рафти пахш нахобад.
+- D9 — **LIVE дар қатор** бо пурсиши ҳар 10 сония (Ормон розӣ шуд), на бо `live.hub.ts`: файлҳои паёмҳо тамоман даст намехӯранд. Нархаш: то 10 сония дер. Вақте таб пинҳон аст, пурсиш намеравад, ва ҳангоми баргаштан фавран нав мешавад.
+- D10 — **Коммент ва дил** нигоҳ дошта намешаванд. Номи муаллифро сервер аз сессия мегирад. Ҳад: на зиёда аз 2 коммент ва 5 дил дар як сония аз як кас `[ASSUMPTION]`.
+- D11 — **Сифат** то 720p `[ASSUMPTION]`. Соҳиб видеоро як бор ба LiveKit мефиристад, на ба ҳар тамошобин.
+- D12 — **Калидҳо:** `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`. Агар ҳар се набошанд, сервер муқаррарӣ кор мекунад, `enabled: false` мегӯяд, ва танҳо тугма намебарояд. Агар танҳо як қисмашон бошад, ҳамин тавр мешавад, ва дар лог танҳо **номи** танзими намерасида навишта мешавад. Калиди махфӣ дар ҷавоб, лог ва матни хато нест: хатои LiveKit ба сайт танҳо ҳамчун `503 LIVE_UNAVAILABLE` меравад.
+- D13 — **Китобхонаҳо:** `livekit-server-sdk` 2.21 (сервер) ва `livekit-client` 2.26 (сайт), ҳарду Apache-2.0. `livekit-client` танҳо дар саҳифаҳои пахш бор мешавад (`import()` дар `use-room.ts`), қатори stories ва «Сохтан» онро намегиранд. Сабаби ҳарду дар ADR-0006. Migration нест.
+- D14 — **Тестҳо** бе интернет: LiveKit дар паси як интерфейси хурд (`VideoRooms`) меистад, ва тест нусхаи сохтаи онро мегирад.
+- D15 — **Токени кӯҳна (AC8).** Чор қабат, то одами баровардашуда барнагардад:
+  1. токени мо 60 сония эътибор дорад;
+  2. `removeParticipant` бо `revokeTokenTs` = сонияи оянда даъват мешавад, то токени ҳамин сония ҳам бекор шавад. Бе он LiveKit токенҳои дақиқаи охирро бекор намекунад;
+  3. бекоркунӣ дар LiveKit 10 дақиқа давом мекунад, ва токене, ки LiveKit худаш нав кардааст, низ 10 дақиқа умр дорад;
+  4. токени навро танҳо сервери мо медиҳад, ва он ҳуқуқро аз нав месанҷад. Агар касе ба ҳар ҳол дарояд, даври 10-сония ӯро боз мебарорад.
+- D16 — **Ҳуқуқ, блок ва манъ (017).** Модули `lives` ҳуқуқро танҳо аз `core/access.ts` мепурсад ва қоидаи худро надорад. Вақте 017 блок ва манъро ба он ҷо илова кунад, онҳо бе тағйири `lives` ба даромадан, LIVE дар қатор, коммент, дил ва даври 10-сония таъсир мекунанд. Соҳиби манъшуда ҳам санҷида мешавад: агар сессияаш набошад, пахшаш тамом мешавад. Баъди гирифтани 017 инро бо тест месанҷем.
 
 ## Contracts
 
 ```text
-POST   /api/lives               { lineId }            201 { live }     409 ALREADY_LIVE
-GET    /api/lives                                     200 { items: LiveCard[] }       танҳо обунаҳои ман
-GET    /api/lives/:id                                 200 { live }     404
-DELETE /api/lives/:id                                 204              404, агар соҳиб набошам
-POST   /api/lives/:id/viewers   { lineId }            201 { peerId }   404 · 409 LIVE_FULL
-DELETE /api/lives/:id/viewers/:peerId                 204
-PUT    /api/lives/:id/here      { peerId, lineId }    204              404
-POST   /api/lives/:id/signals   { from, to, data }    204              404
-POST   /api/lives/:id/comments  { peerId, text }      204              400 · 404 · 429
-POST   /api/lives/:id/hearts    { peerId }            204              404 · 429
-Ҳама бе сессия                                        401
+GET    /api/lives                    200 { enabled, items: LiveCard[] }      танҳо обунаҳои ман
+POST   /api/lives                    201 { live, url, token }                409 ALREADY_LIVE · 503 LIVE_UNAVAILABLE
+GET    /api/lives/:id                200 { live }                            404
+DELETE /api/lives/:id                204                                     404, агар соҳиб набошам
+POST   /api/lives/:id/viewers        201 { url, token }                      404 · 409 LIVE_FULL · 503
+POST   /api/lives/:id/comments       { text }  204                           400 · 404 · 429
+POST   /api/lives/:id/hearts         204                                     404 · 429
+Ҳама бе сессия                       401
 ```
 
+Коммент ва дил танҳо аз соҳиб ё тамошобини ҳамин пахш қабул мешаванд, дигарон `404` мегиранд.
+
 ```ts
-// бо пайвасти мавҷуда, танҳо ба иштирокчиёни ҳамин пахш
-type LiveSignal =
-  | { type: 'lives' }                                                   // ба обуначиён
-  | { type: 'live'; liveId: string; event:
-      | { kind: 'joined' | 'left'; peerId: string }                     // танҳо ба соҳиб
-      | { kind: 'signal'; from: string; data: unknown }                 // танҳо ба як таб
-      | { kind: 'viewers'; count: number }
-      | { kind: 'comment'; id: string; author: UserCard; text: string }
-      | { kind: 'heart' } | { kind: 'ended' } };
+// аз сервери мо ба ҳама дар пахш, бо sendData
+type LiveData =
+  | { kind: 'comment'; id: string; author: UserCard; text: string }
+  | { kind: 'heart'; id: string };
 ```
 
 ## Files
 
-- **Нав, сервер:** `backend/src/modules/lives/lives.routes.ts`, `lives.schema.ts`, `lives.service.ts`, `lives.store.ts`; `backend/tests/lives.test.ts`.
-- **Нав, сайт:** `frontend/src/features/lives/` (`api.ts`, `host-page.tsx`, `watch-page.tsx`, `host-peers.ts`, `watch-peer.ts`, `use-camera.ts`, `live-chat.tsx`, `live-hearts.tsx`, `live-badge.tsx`, тестҳо), `frontend/src/app/(site)/live/page.tsx`, `frontend/src/app/(site)/live/[id]/page.tsx`, `frontend/src/test/webrtc.ts`, `frontend/src/locales/{tg,ru,en}/lives.json`.
+- **Нав, сервер:** `backend/src/modules/lives/` (`lives.routes.ts`, `lives.schema.ts`, `lives.service.ts`, `lives.store.ts`, `video-rooms.ts`); `backend/tests/lives.test.ts`.
+- **Нав, сайт:** `frontend/src/features/lives/` (`api.ts`, `host-page.tsx`, `watch-page.tsx`, `use-room.ts`, `use-camera.ts`, `live-chat.tsx`, `live-hearts.tsx`, `live-cards.tsx`, тестҳо), `frontend/src/app/(site)/live/page.tsx`, `frontend/src/app/(site)/live/[id]/page.tsx`, `frontend/src/test/livekit.ts`, `frontend/src/locales/{tg,ru,en}/lives.json`.
 - **Нав, ҳуҷҷат:** `docs/adr/0006-live-video.md`, `tz/changes/CR-019.md`.
-- **Тағйир, розигии Ормон:** `backend/src/modules/live/live.hub.ts`, `live.server.ts` (`lineId`, фиристодан ба як таб), `frontend/src/features/messages/live.ts` (`lineId` ва хабарҳои нав), `backend/src/app.ts`, `README.md`.
-- **Тағйир, розигии Муҳаммадалӣ:** `frontend/src/features/stories/story-row.tsx`, `frontend/src/features/create/create-page.tsx`.
+- **Тағйир, Ормон розӣ шуд:** `backend/src/core/config.ts` (се танзими ихтиёрӣ), `backend/src/app.ts` ва `backend/src/server.ts` (танҳо илова: суроғаи нав ва даври 10-сония), `backend/package.json`, `frontend/package.json`, `package-lock.json`, `README.md`.
+- **Тағйир, Муҳаммадалӣ розӣ шуд:** `frontend/src/features/stories/story-row.tsx`, `frontend/src/features/create/create-page.tsx`.
+- **Даст намехӯранд:** `live.hub.ts`, `live.server.ts`, `messages/live.ts`, `core/access.ts`, `schema.prisma`, `shell/menu.ts`.
 
 ## Tasks
 
-- [ ] T0 — Рақами пайваст ва фиристодан ба як таб, **commit-и алоҳида** · AC: 018-AC12 · files: backend/src/modules/live/live.hub.ts, backend/src/modules/live/live.server.ts, frontend/src/features/messages/live.ts, backend/tests/lives.test.ts
-- [ ] T1 — **Санҷиши хурд:** огоҳӣ, як соҳиб, як тамошобин, танҳо видео ва овоз · AC: 018-AC1, 018-AC11, 018-AC20 · files: backend/src/modules/lives/*, backend/src/app.ts, backend/tests/lives.test.ts, frontend/src/features/lives/{api.ts,host-page.tsx,watch-page.tsx,host-peers.ts,watch-peer.ts,use-camera.ts}, frontend/src/app/(site)/live/*
-- [ ] **ИСТ** — санҷиш бо ду телефон, Wi-Fi ва интернети мобилӣ. Агар накушояд, ба Ормон менависем ва T2-ро сар намекунем.
-- [ ] T2 — Ҳуқуқ, тамом кардан, гум шудан, то 5 тамошобин · AC: 018-AC2, 018-AC3, 018-AC4, 018-AC5, 018-AC7, 018-AC8, 018-AC9, 018-AC10, 018-AC13, 018-AC14
-- [ ] T3 — LIVE дар қатори stories ва тугма дар «Сохтан» · AC: 018-AC6
+- [ ] T1 — **Санҷиши хурд:** токен, як соҳиб, як тамошобин, танҳо видео ва овоз · AC: 018-AC1, 018-AC11, 018-AC12
+- [ ] **ИСТ** — санҷиш дар ду браузер: як бор бо Wi-Fi, як бор бо интернети мобилӣ (hotspot-и телефон). Агар накушояд, ба Ормон менависем ва T2-ро сар намекунем.
+- [ ] T2 — Ҳуқуқ, даври 10-сония, тамом кардан, гум шудан, то 5 тамошобин · AC: 018-AC2, 018-AC3, 018-AC4, 018-AC5, 018-AC7, 018-AC8, 018-AC9, 018-AC10, 018-AC13, 018-AC14
+- [ ] T3 — LIVE дар қатори stories, тугма дар «Сохтан», бе калид бе тугма · AC: 018-AC6, 018-AC21
 - [ ] T4 — Шумораи тамошобин, баъд комментҳо, баъд дилҳо · AC: 018-AC15, 018-AC16, 018-AC17
 - [ ] T5 — Матнҳои хато, се забон, 360 px, равшан ва торик · AC: 018-AC18, 018-AC19
-- [ ] T6 — Санҷиши дастӣ, далелҳо, README, матни PR · ҳамаи AC
+- [ ] T6 — `main` бо 016 ва 017 гирифта мешавад, тести блок ва манъ, санҷиши дастӣ, далелҳо, README, матни PR · ҳамаи AC
 
 ## Coverage matrix
 
@@ -81,34 +105,35 @@ type LiveSignal =
 |---|---|---|
 | 018-AC1 | T1 | тест сайт `[018-AC1] nothing is sent before "start"`; даст |
 | 018-AC2 | T2 | тест сервер `[018-AC2] a second broadcast is refused` |
-| 018-AC3 | T2 | тест сервер ва сайт `[018-AC3] only the owner ends it, everybody is told` |
+| 018-AC3 | T2 | тест сервер ва сайт `[018-AC3] only the owner ends it, everybody is told`; `[018-AC3] a restart of the server closes the old rooms` |
 | 018-AC4 | T2 | тест сервер `[018-AC4] 30 seconds without the owner end it` |
 | 018-AC5 | T2 | тест сайт `[018-AC5] the camera and the microphone are stopped`; даст: чароғи камера |
-| 018-AC6 | T3 | тест сервер ва сайт `[018-AC6] LIVE comes and goes without a reload` |
+| 018-AC6 | T3 | тест сервер ва сайт `[018-AC6] LIVE comes and goes without a reload`; `[018-AC6] a hidden tab does not ask` |
 | 018-AC7 | T2 | тест сервер `[018-AC7] hidden, missing and ended give one answer`, барои ҳар суроға |
-| 018-AC8 | T2 | тест сервер `[018-AC8] a viewer who lost the right is put out` |
+| 018-AC8 | T2 | тест сервер `[018-AC8] a viewer who lost the right is put out`: обуна бекор, аккаунт пӯшида, баромадан, хатои як даъвати LiveKit; `[018-AC8] the old token does not let them back`: токени ҳамон лаҳза додашуда бекор мешавад, токени нав 404. **Ҳамин бо LiveKit-и ҳақиқӣ низ** бо скрипт санҷида ва дар `evidence.md` навишта мешавад. Баъди 017: `[018-AC8] a blocked or banned person is put out` |
 | 018-AC9 | T2 | тест сервер `[018-AC9] the sixth viewer is refused`, бо дархостҳои ҳамзамон |
 | 018-AC10 | T2 | тест сервер `[018-AC10] a guest gets 401 everywhere` |
-| 018-AC11 | T1 | даст: ду телефон, ду шабака |
-| 018-AC12 | T0 | тест сервер `[018-AC12] a signal goes to one tab only` |
-| 018-AC13 | T2 | тест сервер ва сайт `[018-AC13] a new line continues the broadcast` |
+| 018-AC11 | T1 | даст: ду браузер, Wi-Fi ва интернети мобилӣ |
+| 018-AC12 | T1 | тест сервер `[018-AC12] the token of a viewer cannot publish`: худи токен кушода ва санҷида мешавад |
+| 018-AC13 | T2 | тест сервер `[018-AC13] a short break does not end it`; даст |
 | 018-AC14 | T2 | тест сайт `[018-AC14] a blocked sound shows the button` |
-| 018-AC15 | T4 | тест сервер ва сайт `[018-AC15] everybody sees the number of viewers` |
-| 018-AC16 | T4 | тест сервер ва сайт `[018-AC16] a comment reaches only this broadcast` |
+| 018-AC15 | T4 | тест сайт `[018-AC15] everybody sees the number of viewers` |
+| 018-AC16 | T4 | тест сервер ва сайт `[018-AC16] a comment reaches only this broadcast`; `[018-AC16] the author comes from the session, not from the body` |
 | 018-AC17 | T4 | тест сервер ва сайт `[018-AC17] a heart reaches everybody` |
 | 018-AC18 | T5 | тест сайт `[018-AC18]`, барои ҳар ҳолат |
 | 018-AC19 | T5 | `locales.test.ts`; браузер |
-| 018-AC20 | T1 | тест сайт `[018-AC20] no connection before the person agrees`, барои соҳиб ва тамошобин |
+| 018-AC21 | T3 | тест сервер ва сайт `[018-AC21] without the keys only the button is missing`; `[018-AC21] the secret is in no answer, log or error` |
 
-Must NOT: `backend/prisma` нисбат ба `main` фарқ надорад; ҳамаи тестҳои `[012-…]` ва `[013-…]` бе тағйир мегузаранд; тест `[018-AC12]` месанҷад, ки рақами бегона ё сохтаи пайваст рад мешавад; `frontend/src/shell/menu.ts` тағйир наёфтааст.
+Must NOT: `git diff main` дар файлҳои «даст намехӯранд» холӣ аст; ҳамаи тестҳои `[012-…]` ва `[013-…]` бе тағйир мегузаранд; ҳамаи тестҳои мавҷуда бе тағйир мегузаранд; ҷустуҷӯи `LIVEKIT_API_SECRET` дар `frontend/` холӣ аст; баъди `npm run build` `livekit-client` дар файлҳои саҳифаи асосӣ ва «Сохтан» нест; дар `modules/lives` ягон санҷиши `isPrivate` ё `follow` нест.
 
 ## Risks
 
-- **Шабакаи мобилӣ бе TURN.** Хатари асосӣ. T1 онро пеш аз ҳама корҳои дигар нишон медиҳад.
-- **Паёмҳо.** `live.hub.ts` ва `live.ts` барои паёмҳо кор мекунанд. Тағйир танҳо илова аст, ва тестҳои 013 пеш аз ҳар push иҷро мешаванд.
-- **Имтиҳон 26 декабр аст.** Шоха ба `main` танҳо баъди тайёр шудани ҳама чиз ва баъди 016 ва 017 меравад, пас сайти ҳозира дар хатар нест. **Агар 018 то имтиҳон ба `main` нарасад, онро дар сайти воқеӣ нишон додан мумкин нест.**
+- **Вақт.** Имтиҳон 26 декабр аст, ва 018 ба `main` танҳо баъди 016 ва 017 меравад. Агар нарасад, дар localhost нишон дода мешавад: дар охир ва танҳо бо тестҳои гузашта. Рост мегӯем, ки ин ҳанӯз нашр нашудааст. Агар ноустувор бошад, нишон намедиҳем.
+- **Хидмати берунӣ.** Агар LiveKit ё ҳади ройгон кор накунад, матни фаҳмо мебарояд, ва қисмҳои дигари сайт кор мекунанд.
+- **Интернети имтиҳон.** Пеш аз намоиш дар ҳамон шабака бояд як бор санҷида шавад.
 
 ## Log
-- 2026-12-25 — сохта шуд. Тасдиқ нашудааст.
-- 2026-12-25 — се шарти Ормон барои файлҳои пайваст дохил шуданд (D1, D12, T0).
-- 2026-12-25 — Амрулло тасдиқ кард («утверждаю»), тасдиқи Ормон интизор аст. Муҳаммадалӣ розӣ шуд: `story-row.tsx` аз `main`-и нав (PR #17) гирифта мешавад.
+- 2026-12-25 — плани браузер ба браузер сохта шуд. Ормон онро рад кард ва LiveKit-ро интихоб кард.
+- 2026-12-25 — план барои LiveKit аз нав навишта шуд: T0, огоҳии IP ва тағйири файлҳои паёмҳо гирифта шуданд. Тасдиқ нашудааст. Нусхаи Муҳаммадалӣ ҳанӯз нарасидааст.
+- 2026-12-25 — шартҳои Ормон дохил шуданд: D9, D12, D13, D15 (токени кӯҳна), D16 (блок ва манъ).
+- 2026-12-25 — рӯйхати ниҳоии Ормон: бозоғози Render (D7), муаллифи коммент (AC16), корти бонкӣ (ADR-0006).
