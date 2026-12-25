@@ -2,8 +2,14 @@
 // "(site)" is only a group: it is not a part of the address.
 import type { ReactNode } from 'react';
 import { RequireUser } from '../../features/auth/guards';
+import { LiveConnection } from '../../features/messages/live';
 import { SiteFrame } from '../../shell/site-frame';
 
 export default function SiteLayout({ children }: { children: ReactNode }) {
-  return <RequireUser><SiteFrame>{children}</SiteFrame></RequireUser>;
+  return (
+    <RequireUser>
+      <LiveConnection />
+      <SiteFrame>{children}</SiteFrame>
+    </RequireUser>
+  );
 }

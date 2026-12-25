@@ -103,7 +103,7 @@ WS     /api/live   браузер: иҷозатнома · сервер: { type:
 
 ### Қадами 2: фаврӣ
 - [x] T7 — Пайваст дар сервер: иҷозатнома, хабар, қатъ баъди баромадан · AC: 013-AC22, 013-AC24, 013-AC37 · files: backend/src/modules/live/, backend/src/server.ts, backend/src/app.ts, backend/src/modules/auth/auth.routes.ts, backend/src/modules/users/me.routes.ts, backend/tests/live.test.ts
-- [ ] T8 — Пайваст дар сайт: барқароркунӣ, хондан дар экрани намоён, «Дида шуд» · AC: 013-AC22, 013-AC23, 013-AC25 · files: frontend/src/features/messages/, frontend/next.config.ts, frontend/server-address.ts, frontend/src/app/(site)/layout.tsx
+- [x] T8 — Пайваст дар сайт: барқароркунӣ, хондан дар экрани намоён, «Дида шуд» · AC: 013-AC22, 013-AC23, 013-AC25 · files: frontend/src/features/messages/, frontend/next.config.ts, frontend/server-address.ts, frontend/src/app/(site)/layout.tsx
 
 ### Қадами 3: пост
 - [ ] T9 — Сервер: пост дар паём, порча аз рӯи ҳуқуқи бинанда · AC: 013-AC13, 013-AC14 · files: backend/src/modules/conversations/, backend/tests/message-files.test.ts

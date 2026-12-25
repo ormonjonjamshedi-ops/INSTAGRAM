@@ -31,8 +31,9 @@ export function startFakeServer(me: Me | null = anna) {
   vi.stubGlobal('fetch', async (url: string, init: RequestInit = {}) => {
     const what = `${init.method ?? 'GET'} ${url.replace('/api', '')}`;
     const body = typeof init.body === 'string' ? JSON.parse(init.body) : init.body;
-    if (init.method && init.method !== 'GET') state.sent.push({ what, body });
     const own = state.answers[what] ?? state.answers[what.split('?')[0]!];
+    const isLive = what === 'POST /live/ticket' && !own; // every page asks for it, the usual tests do not count it
+    if (init.method && init.method !== 'GET' && !isLive) state.sent.push({ what, body });
     if (own) return own();
 
     if (what === 'GET /health') return Response.json({ status: 'ok', database: 'ok' });
@@ -46,6 +47,7 @@ export function startFakeServer(me: Me | null = anna) {
     if (/^GET \/posts\/[^/]+\/comments$/.test(path)) return Response.json({ items: [], nextCursor: null, canReact: true });
     if (path === 'GET /me/privacy') return Response.json({ isPrivate: false });
     if (/^GET \/search\//.test(path)) return Response.json({ items: [], nextCursor: null });
+    if (path === 'POST /live/ticket') return new Promise(() => {}); // no live connection in the usual tests
     if (path === 'GET /conversations/counts') return Response.json({ unread: 0, requests: 0 });
     if (path === 'GET /conversations') return Response.json({ items: [], nextCursor: null });
     if (path === 'GET /feed') return Response.json({ items: [], nextCursor: null });

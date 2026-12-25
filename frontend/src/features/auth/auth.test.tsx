@@ -31,6 +31,7 @@ beforeEach(() => {
     '/api/auth/password': () => new Response(null, { status: 204 }),
   };
   vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+    if (url === '/api/live/ticket') return new Promise(() => {}); // the live connection has its own tests
     if (init?.method === 'POST') sent.push({ url, body: init.body ? JSON.parse(String(init.body)) : undefined });
     return answers[url]!();
   });

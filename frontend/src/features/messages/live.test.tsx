@@ -90,7 +90,9 @@ it('[013-AC23] a broken connection comes back by itself and shows what came mean
   // Writing works without the connection.
   server.answers['POST /conversations/c1/messages'] = () => {
     const { id, text } = server.sent.at(-1)!.body as { id: string; text: string };
-    return Response.json({ message: messageOf(id, { isMine: true, text, number: 50 }) }, { status: 201 });
+    const message = messageOf(id, { isMine: true, text, number: 50 });
+    server.answers['GET /conversations/c1/messages'] = listOf([message, messageOf('first', { text: 'first' })]);
+    return Response.json({ message }, { status: 201 });
   };
   await userEvent.type(chat().getByLabelText('Паём нависед'), 'without line{Enter}');
   expect(await chat().findByText('without line')).toBeDefined();
@@ -114,8 +116,11 @@ it('[013-AC23] while the server does not answer, the site tries again, but not t
   await waitFor(() => expect(tickets()).toBe(before + 1));
 });
 
-it('[013-AC24] a guest has no connection, a finished session opens the login page', async () => {
-  server.answers['POST /live/ticket'] = () => refuse(401, 'UNAUTHENTICATED');
+it('[013-AC24] a finished session gets no connection and opens the login page', async () => {
+  server.answers['POST /live/ticket'] = () => {
+    server.me = null;
+    return refuse(401, 'UNAUTHENTICATED');
+  };
   openSite('/reels');
   expect(await screen.findByRole('button', { name: 'Даромадан' })).toBeDefined();
   expect(lines).toHaveLength(0);

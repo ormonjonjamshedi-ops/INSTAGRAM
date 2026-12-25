@@ -24,6 +24,10 @@ it('[001-AC24] [025-AC6] the site sends api requests to the port from backend/.e
   expect(await apiAddress()).toBe('http://localhost:4001/api/:path*');
 });
 
+it('[013-AC22] the browser knows the address of the server for the live connection', () => {
+  expect(config.env?.SERVER_ADDRESS).toMatch(/^https?:\/\/[^/]+$/);
+});
+
 it('[025-AC6] API_URL is stronger than PORT', async () => {
   vi.stubEnv('API_URL', 'https://api.example/');
   expect(await apiAddress()).toBe('https://api.example/api/:path*');
