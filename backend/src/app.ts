@@ -5,6 +5,7 @@ import { checkOrigin } from './core/origin.js';
 import { prisma } from './core/prisma.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
 import { followRequestRoutes, followRoutes, myFollowerRoutes, privacyRoutes } from './modules/follows/follows.routes.js';
+import { feedRoutes } from './modules/feed/feed.routes.js';
 import { healthRoutes } from './modules/health/health.routes.js';
 import { likeRoutes } from './modules/likes/likes.routes.js';
 import { mediaRoutes } from './modules/media/media.routes.js';
@@ -22,6 +23,7 @@ export function createApp(db = prisma(), appOrigin = 'http://localhost:5173'): E
   // Every new feature adds its own line here.
   app.use('/api/health', healthRoutes(db));
   app.use('/api/auth', authRoutes(db, appOrigin));
+  app.use('/api/feed', feedRoutes(db));
   app.use('/api/me', meRoutes(db, appOrigin));
   app.use('/api/me/follow-requests', followRequestRoutes(db));
   app.use('/api/me/followers', myFollowerRoutes(db));

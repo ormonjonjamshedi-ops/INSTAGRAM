@@ -4,35 +4,20 @@
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
-import { Avatar } from '../../shared/ui/avatar';
-import { profilePath } from '../profile/use-profile';
-import { postDate, postPath, usePost, type PostView } from './api';
-import { Carousel } from './carousel';
+import { postPath, usePost, type PostView } from './api';
 import { DeletePost } from './delete-post';
-import { PostActions } from './post-actions';
+import { PostCard } from './post-card';
 import { WithPost } from './with-post';
 
 export function PostPage() {
   const { id } = useParams<{ id: string }>();
-  return <WithPost query={usePost(id)}>{(post) => <PostCard key={post.id} post={post} />}</WithPost>;
+  return <WithPost query={usePost(id)}>{(post) => <OnePost key={post.id} post={post} />}</WithPost>;
 }
 
-function PostCard({ post }: { post: PostView }) {
+function OnePost({ post }: { post: PostView }) {
   const { t } = useTranslation('post');
-  const { author } = post;
-  return (
-    <article className="mx-auto max-w-[470px]">
-      <h1 className="sr-only">{t('title')}</h1>
-      <header className="flex items-center gap-3 pb-3">
-        <Link href={profilePath(author.username)} className="flex min-w-0 items-center gap-3 text-sm font-semibold hover:opacity-70">
-          <Avatar url={author.avatarUrl} className="size-9" />
-          <span className="truncate">{author.username}</span>
-        </Link>
-        <time dateTime={post.createdAt} className="ml-auto shrink-0 text-xs text-muted">{postDate(post.createdAt)}</time>
-      </header>
-      <Carousel files={post.media} />
-      <PostActions post={post} />
-      {post.caption && <p className="text-sm wrap-anywhere whitespace-pre-line">{post.caption}</p>}
+  const footer = (
+    <>
       {post.viewer.isOwner && (
         <section className="mt-6 flex flex-col items-start gap-4 border-t border-border pt-4 text-sm">
           <Link href={`${postPath(post.id)}/edit`} className="font-semibold hover:opacity-70">{t('editing.open')}</Link>
@@ -40,6 +25,12 @@ function PostCard({ post }: { post: PostView }) {
         </section>
       )}
       <div id="comments" />
-    </article>
+    </>
+  );
+  return (
+    <>
+      <h1 className="sr-only">{t('title')}</h1>
+      <PostCard post={post} footer={footer} />
+    </>
   );
 }

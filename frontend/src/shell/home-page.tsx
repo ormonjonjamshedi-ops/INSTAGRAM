@@ -1,14 +1,14 @@
 'use client';
 
-// The first page: stories on top, posts under them. Both are empty until their features are ready.
-import { Camera, Plus } from 'lucide-react';
+// The first page: stories on top, the feed under them. Stories are empty until feature 012 is ready.
+import { Plus } from 'lucide-react';
 import { useMe } from '../features/auth/use-me';
+import { Feed } from '../features/feed/feed';
 import { Avatar } from '../shared/ui/avatar';
 import { useTranslation } from 'react-i18next';
-import { EmptyState } from '../shared/ui/empty-state';
 
 export function HomePage() {
-  const { t } = useTranslation(['shell', 'pages']);
+  const { t } = useTranslation('pages');
   const me = useMe();
   return (
     <>
@@ -19,10 +19,10 @@ export function HomePage() {
             <Avatar url={me?.avatarUrl} className="size-18" />
             <Plus aria-hidden strokeWidth={3} className="absolute right-0 bottom-0 size-6 rounded-full border-2 border-bg bg-accent p-0.5 text-on-accent" />
           </span>
-          {t('pages:home.story')}
+          {t('home.story')}
         </button>
       </div>
-      <EmptyState icon={Camera} title={t('home.empty')} />
+      <Feed />
     </>
   );
 }

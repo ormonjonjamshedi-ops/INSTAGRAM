@@ -80,7 +80,7 @@ describe('pages', () => {
   it('[024-AC4] home has stories and the empty feed', async () => {
     await open('/');
     expect(main().getByText('Story-и шумо')).toBeDefined();
-    expect(main().getByText('Ҳоло пост нест')).toBeDefined();
+    expect(await main().findByText('Ҳоло пост нест')).toBeDefined();
   });
 
   it('[024-AC5] search page', async () => {
