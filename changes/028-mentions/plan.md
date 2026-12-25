@@ -36,8 +36,8 @@ export function LinkedText({ text, hashtags = [] }: { text: string; hashtags?: s
 
 ## Tasks
 
-- [ ] T1 — `LinkedText` ва истифодааш дар пост, reel ва коммент · AC: 028-AC1, 028-AC2, 028-AC3, 028-AC4, 028-AC5 · files: frontend/src/features/post/linked-text.tsx, frontend/src/features/post/linked-text.test.tsx, frontend/src/features/post/post-card.tsx, frontend/src/features/reels/reel-caption.tsx, frontend/src/features/comments/comment-item.tsx
-- [ ] T2 — Роҳ дар браузер (равшан, торик, 360 px), ҳамаи тестҳо, evidence · AC: 028-AC4, 028-AC5, 028-AC6 · files: changes/028-mentions/evidence.md
+- [x] T1 — `LinkedText` ва истифодааш дар пост, reel ва коммент · AC: 028-AC1, 028-AC2, 028-AC3, 028-AC4, 028-AC5 · files: frontend/src/features/post/linked-text.tsx, frontend/src/features/post/linked-text.test.tsx, frontend/src/features/post/post-card.tsx, frontend/src/features/reels/reel-caption.tsx, frontend/src/features/comments/comment-item.tsx
+- [x] T2 — Роҳ дар браузер (равшан, торик, 360 px), ҳамаи тестҳо, evidence · AC: 028-AC4, 028-AC5, 028-AC6 · files: changes/028-mentions/evidence.md
 
 ## Coverage matrix
 
@@ -58,3 +58,4 @@ export function LinkedText({ text, hashtags = [] }: { text: string; hashtags?: s
 ## Log
 
 - 2026-12-26 — сохта шуд.
+- 2026-12-26 — T1 ва T2 тамом. ↔ Тести пештараи `[005-AC5]` матнро бо калимаҳои аввал меҷӯяд, чун hashtag ҳоло линк аст; санҷиши матни пурра монд.
