@@ -103,18 +103,12 @@ describe('the list', () => {
 });
 
 describe('moving and playing', () => {
-  it('[015-AC5] keys, buttons, the wheel and a finger move by one reel', async () => {
+  it('[015-AC5] keys, the wheel and a finger move by one reel, and there are no arrow buttons', async () => {
     serve([reelOf('1'), reelOf('2'), reelOf('3')]);
     openSite('/reels');
     const first = await shown();
     const column = first.parentElement!.parentElement!;
-    const next = screen.getByRole('button', { name: 'Reel-и навбатӣ' });
-    const previous = screen.getByRole<HTMLButtonElement>('button', { name: 'Reel-и пештара' });
-    expect(previous.disabled).toBe(true);
-    await userEvent.click(next);
-    expect(await source()).toBe('/api/media/v2');
-    await userEvent.click(previous);
-    expect(await source()).toBe('/api/media/v1');
+    expect(document.querySelector('.lucide-chevron-up, .lucide-chevron-down')).toBeNull();
     fireEvent.keyDown(document.body, { key: 'PageDown' });
     expect(await source()).toBe('/api/media/v2');
     fireEvent.keyDown(document.body, { key: 'ArrowUp' });
@@ -451,7 +445,7 @@ describe('the link and the profile', () => {
     openSite('/reels/2');
     expect(await source()).toBe('/api/media/v2');
     for (const id of ['1', '3']) {
-      await waitFor(() => expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Reel-и навбатӣ' }).disabled).toBe(false));
+      await waitFor(() => expect(document.querySelector('article[inert]')).not.toBeNull()); // its neighbour has come
       fireEvent.keyDown(document.body, { key: 'ArrowDown' });
       await waitFor(async () => expect(await source()).toBe(`/api/media/v${id}`));
     }
