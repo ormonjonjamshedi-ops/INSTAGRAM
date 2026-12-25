@@ -56,6 +56,36 @@ describe('database', () => {
       .toMatchObject({ isPrivate: false, phoneVisible: false, role: 'USER', bannedAt: null, sessions: [{}], followers: [{}] });
   });
 
+  it('[013-AC38] a message keeps its file, and takes it away when it is deleted', async () => {
+    const people = await Promise.all(['c', 'd'].map((name, i) => db.user.create({
+      data: { fullName: name, username: name, email: `${name}@x.tj`, phone: `+99200000001${i}`, passwordHash: 'h' },
+    })));
+    const [first, second] = people.map((user) => user.id) as [string, string];
+    const talk = await db.conversation.create({
+      data: { pairKey: 'c:d', members: { create: [{ userId: first }, { userId: second }] } },
+      include: { members: true },
+    });
+    expect(talk.members).toMatchObject([{ state: 'REQUEST', wasWritten: false }, { state: 'REQUEST', wasWritten: false }]);
+
+    const message = await db.message.create({
+      data: {
+        conversationId: talk.id, senderId: first, kind: 'FILE',
+        file: { create: { ownerId: first, kind: 'AUDIO', mimeType: 'audio/webm', sizeBytes: 1, width: 0, height: 0, durationSec: 2 } },
+      },
+      include: { file: true },
+    });
+    const next = await db.message.create({ data: { conversationId: talk.id, senderId: second, kind: 'TEXT', text: 'hi' } });
+    expect(next.number).toBeGreaterThan(message.number);
+
+    await db.message.delete({ where: { id: message.id } });
+    expect(await db.media.count({ where: { id: message.file!.id } })).toBe(0);
+  });
+
+  it('[013-AC1] two people cannot have two conversations', async () => {
+    await db.conversation.create({ data: { pairKey: 'x:y' } });
+    await expect(db.conversation.create({ data: { pairKey: 'x:y' } })).rejects.toMatchObject({ code: 'P2002' });
+  });
+
   it('[001-AC36] preparing a database with data keeps the rows', async () => {
     await db.hashtag.create({ data: { name: 'kept' } });
     const result = prepare(process.env.DATABASE_URL ?? '');
