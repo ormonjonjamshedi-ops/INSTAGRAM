@@ -17,6 +17,7 @@
    | `PORT` | не | пешфарз `3000`. Танҳо дар ҳамин файл: сайт онро аз ин ҷо мехонад |
    | `APP_ORIGIN` | не | суроғаи сайт, пешфарз `http://localhost:5173`; дар Render суроғаи сайти Vercel |
    | `DEMO_PASSWORD` | не | пароли корбарони намоишӣ, аз 8 аломат |
+   | `BREVO_API_KEY`, `MAIL_FROM` | не, танҳо ҳарду якҷоя | калиди Brevo ва email-и фиристанда. Бе онҳо бақайдгирӣ рамзи email намепурсад |
 
 4. `npm run dev` — базаро омода мекунад, сервер (3000) ва сайт (<http://localhost:5173>) якҷоя сар мешаванд.
 
@@ -84,6 +85,13 @@
 - **Равзана:** `<FullDialog label onClose />` аз `frontend/src/shared/ui/full-dialog.tsx`, андоза бо `className`.
 - **Саҳифаи холӣ:** `EmptyState` аз `frontend/src/shared/ui/empty-state.tsx`.
 - **Ранг:** танҳо `bg`, `surface`, `border`, `text`, `muted`, `accent`, `on-accent` (матн дар рӯи кабуд). `like` (сурх) танҳо барои дили like аст: `<HeartButton />` аз `features/likes/heart-button.tsx`, барои пост ва коммент.
+
+## Рамзи email ҳангоми бақайдгирӣ
+
+1. Дар [brevo.com](https://www.brevo.com) аккаунти ройгон созед (300 мактуб дар як рӯз) ва дар «Senders» email-и фиристандаро тасдиқ кунед.
+2. Дар «SMTP & API» → «API Keys» калид созед. Онро ба чат ва git нагузоред.
+3. Дар Render → Environment ду танзимро гузоред: `BREVO_API_KEY` ва `MAIL_FROM` (ҳамон email-и тасдиқшуда), баъд «Manual Deploy». Агар танҳо яке бошад, сервер сар намешавад ва номи дигарашро менависад.
+4. Агар мактубҳо нарасанд, ҳардуро гиред ва сайтро аз нав кушоед: бақайдгирӣ боз бе рамз мешавад.
 
 ## Нашр
 

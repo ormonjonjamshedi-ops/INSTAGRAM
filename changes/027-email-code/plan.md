@@ -53,10 +53,10 @@ POST /api/auth/register          { …, code? }     201   400 WRONG_CODE, CODE_E
 
 ## Tasks
 
-- [ ] T1 — Ҷадвали `EmailCode`, танзимҳо ва фиристодани мактуб · AC: 027-AC10, 027-AC12 · files: backend/prisma/, backend/src/core/config.ts, backend/src/core/mail.ts, render.yaml, backend/tests/config.test.ts
-- [ ] T2 — Фиристодан ва санҷиши рамз дар сервер, ҳудудҳо · AC: 027-AC1, 027-AC4, 027-AC5, 027-AC6, 027-AC7, 027-AC8, 027-AC9, 027-AC12 · files: backend/src/modules/auth/, backend/src/app.ts, backend/src/server.ts, backend/tests/email-code.test.ts
-- [ ] T3 — Бақайдгирӣ бо рамз ва бе он · AC: 027-AC3, 027-AC4, 027-AC10, 027-AC11 · files: backend/src/modules/auth/, backend/tests/email-code.test.ts
-- [ ] T4 — Се қадам дар сайт, се забон · AC: 027-AC1, 027-AC2, 027-AC3, 027-AC5, 027-AC7, 027-AC8, 027-AC9, 027-AC10, 027-AC13 · files: frontend/src/features/auth/, frontend/src/locales/
+- [x] T1 — Ҷадвали `EmailCode`, танзимҳо ва фиристодани мактуб · AC: 027-AC10, 027-AC12 · files: backend/prisma/, backend/src/core/config.ts, backend/src/core/mail.ts, render.yaml, backend/tests/config.test.ts
+- [x] T2 — Фиристодан ва санҷиши рамз дар сервер, ҳудудҳо · AC: 027-AC1, 027-AC4, 027-AC5, 027-AC6, 027-AC7, 027-AC8, 027-AC9, 027-AC12 · files: backend/src/modules/auth/, backend/src/app.ts, backend/src/server.ts, backend/tests/email-code.test.ts
+- [x] T3 — Бақайдгирӣ бо рамз ва бе он · AC: 027-AC3, 027-AC4, 027-AC10, 027-AC11 · files: backend/src/modules/auth/, backend/tests/email-code.test.ts
+- [x] T4 — Се қадам дар сайт, се забон · AC: 027-AC1, 027-AC2, 027-AC3, 027-AC5, 027-AC7, 027-AC8, 027-AC9, 027-AC10, 027-AC13 · files: frontend/src/features/auth/, frontend/src/locales/
 - [ ] T5 — Роҳ дар браузер, як мактуби воқеӣ ба почтаи Ормон, README ва evidence · AC: 027-AC1, 027-AC3, 027-AC13 · files: README.md, changes/027-email-code/evidence.md
 
 ## Coverage matrix
@@ -87,3 +87,5 @@ POST /api/auth/register          { …, code? }     201   400 WRONG_CODE, CODE_E
 ## Log
 - 2026-12-26 — сохта шуд.
 - 2026-12-26 — Ормон тасдиқ кард («approve»), бо ҳамаи пешниҳодҳои `[ASSUMPTION]`.
+- 2026-12-26 — T1–T4 тайёр. Дар тестҳои сайт ба сервери сохта як сатри `/auth/options` илова шуд, матни тестҳои `[002-…]` тағйир наёфт.
+- 2026-12-26 — агар сервер аз сайт кӯҳнатар бошад (Vercel худаш нашр мешавад, Render дастӣ), `options` 404 медиҳад, ва сайт бе рамз кор мекунад.
