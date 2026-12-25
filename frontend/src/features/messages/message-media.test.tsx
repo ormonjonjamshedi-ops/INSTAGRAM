@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-libra
 import userEvent from '@testing-library/user-event';
 import { fakeCanvas, photo } from '../../test/fake-canvas';
 import { recorder, stubPlayers, stubRecorder } from '../../test/fake-recorder';
+import { fakeDialog } from '../../test/fake-dialog';
 import { noNetwork, refuse, startFakeServer } from '../../test/fake-server';
 import { resetVideo, video, videoFile } from '../../test/fake-video';
 import { chatOf, listOf, messageOf, stubScroll } from '../../test/messages';
@@ -163,6 +164,28 @@ describe('a post in a message', () => {
     const [message] = chat().getAllByRole('listitem') as [HTMLElement];
     expect(within(message).getByText('Пост дастрас нест')).toBeDefined();
     expect(within(message).queryByRole('link')).toBeNull();
+  });
+});
+
+describe('a story in a message', () => {
+  const story = {
+    id: 's', author: { id: '2', username: 'bobur', fullName: 'Bobur', avatarUrl: null }, createdAt: '2026-12-25T10:00:00.000Z',
+    media: { id: 'f', kind: 'IMAGE' as const, url: '/api/media/f', width: 9, height: 16 }, isSeen: true, isLiked: false, viewCount: null,
+  };
+
+  it('[012-AC32] shows the story and the text, a press opens the story', async () => {
+    fakeDialog();
+    await openChat([messageOf('1', { kind: 'STORY', text: 'зебо', story })]);
+    expect(chat().getByText('зебо')).toBeDefined();
+    await press('Story-и bobur');
+    expect(within(screen.getByRole('dialog')).getByRole('img', { name: /bobur/ }).getAttribute('src')).toBe('/api/media/f');
+  });
+
+  it('[012-AC33] an old, a hidden and a deleted story leave only the text', async () => {
+    await openChat([messageOf('1', { kind: 'STORY', text: 'зебо', story: null })]);
+    expect(chat().getByText('Story дигар дастрас нест')).toBeDefined();
+    expect(chat().getByText('зебо')).toBeDefined();
+    expect(button('Story-и bobur')).toBeNull();
   });
 });
 
