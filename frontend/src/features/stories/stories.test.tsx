@@ -5,6 +5,7 @@ import { fakeCanvas, photo } from '../../test/fake-canvas';
 import { fakeDialog } from '../../test/fake-dialog';
 import { anna, noNetwork, profileOf, refuse, startFakeServer } from '../../test/fake-server';
 import { resetVideo, video, videoFile } from '../../test/fake-video';
+import { chatOf, messageOf } from '../../test/messages';
 import { address, openSite } from '../../test/open-site';
 import type { Story, StoryGroup } from './api';
 
@@ -285,6 +286,58 @@ describe('watching', () => {
     await userEvent.click(row().getByRole('button', { name: 'Story-и шумо' }));
     load();
     expect(sent()).toHaveLength(1);
+  });
+});
+
+describe('writing to the author', () => {
+  const field = () => viewer().getByRole<HTMLInputElement>('textbox', { name: 'Паём фиристодан' });
+  const written = () => server.sent.filter(({ what }) => what.endsWith('/messages')).map(({ body }) => body as { id: string; text: string });
+  beforeEach(() => {
+    answerRow(groupOf('bobur', [storyOf('1'), storyOf('2')]));
+    server.answers['POST /conversations'] = () => Response.json({ conversation: chatOf({ id: 'c' }) });
+    server.answers['POST /conversations/c/messages'] = () => Response.json({ message: messageOf('x') }, { status: 201 });
+  });
+
+  it('[012-AC30] Enter sends the text to our conversation', async () => {
+    await openStoriesOf(/bobur/);
+    await userEvent.type(field(), '  салом {Enter}');
+    expect(await viewer().findByText('Паём фиристода шуд')).toBeDefined();
+    expect(server.sent.find(({ what }) => what === 'POST /conversations')!.body).toEqual({ userId: 'bobur' });
+    expect(written()).toEqual([{ id: expect.any(String), text: 'салом' }]);
+    expect(field().value).toBe('');
+  });
+
+  it('[012-AC30] the story waits while I write, the arrows and Space belong to the text', async () => {
+    await openStoriesOf(/bobur/);
+    load();
+    await userEvent.type(field(), 'a b{ArrowLeft}{ArrowRight}');
+    expect(field().value).toBe('a b');
+    vi.useFakeTimers();
+    await act(() => vi.advanceTimersByTimeAsync(20_000));
+    expect(openFile()).toBe('/api/media/f-1');
+  });
+
+  it('[012-AC30] an error keeps the text, the second try is the same message', async () => {
+    const accept = server.answers['POST /conversations/c/messages']!;
+    server.answers['POST /conversations/c/messages'] = noNetwork;
+    await openStoriesOf(/bobur/);
+    await userEvent.type(field(), 'салом{Enter}');
+    expect((await viewer().findByRole('alert')).textContent).toBe('Сервер ҷавоб надод');
+    expect(field().value).toBe('салом');
+    server.answers['POST /conversations/c/messages'] = accept;
+    await press('Фиристодан');
+    await viewer().findByText('Паём фиристода шуд');
+    expect(new Set(written().map(({ id }) => id)).size).toBe(1);
+  });
+
+  it('[012-AC30] nothing to send without a text; my own story has no field', async () => {
+    answerRow(mine('m'), groupOf('bobur', [storyOf('1')]));
+    await openStoriesOf(/bobur/);
+    await userEvent.type(field(), '   {Enter}');
+    expect(sent().filter((what) => what.includes('conversations'))).toEqual([]);
+    await press('Пӯшидан');
+    await userEvent.click(row().getByRole('button', { name: 'Story-и шумо' }));
+    expect(viewer().queryByRole('textbox')).toBeNull();
   });
 });
 

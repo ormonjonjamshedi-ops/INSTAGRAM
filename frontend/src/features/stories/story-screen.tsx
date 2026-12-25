@@ -9,6 +9,7 @@ import { postDate } from '../post/api';
 import { DeleteQuestion } from '../post/delete-question';
 import { profilePath } from '../profile/use-profile';
 import { useDeleteStory, type Story, type StoryGroup } from './api';
+import { StoryReply } from './story-reply';
 import { ViewersList } from './viewers-list';
 
 const PHOTO_TIME = 5000; // milliseconds
@@ -36,8 +37,9 @@ export function StoryScreen({ group, story, isFirst, isPaused, onPause, isMuted,
   const [attempt, setAttempt] = useState(0); // a new number loads the file again
   const [progress, setProgress] = useState(0); // from 0 to 1
   const [panel, setPanel] = useState<'viewers' | 'delete' | null>(null);
+  const [isWriting, setIsWriting] = useState(false);
   const isVideo = story.media.kind === 'VIDEO';
-  const isRunning = file === 'ready' && !isPaused && panel === null;
+  const isRunning = file === 'ready' && !isPaused && panel === null && !isWriting;
 
   // The clock of a photo. A video has its own.
   useEffect(() => {
@@ -130,6 +132,7 @@ export function StoryScreen({ group, story, isFirst, isPaused, onPause, isMuted,
         {panel === 'viewers' && <ViewersList storyId={story.id} onClose={() => setPanel(null)} onLeave={onClose} />}
       </div>
 
+      {!group.isMe && <footer className="flex items-start gap-2"><StoryReply authorId={group.author.id} onWriting={setIsWriting} /></footer>}
       {group.isMe && (panel === 'delete'
         ? <DeleteStory storyId={story.id} onDeleted={onDeleted} onCancel={() => setPanel(null)} />
         : (

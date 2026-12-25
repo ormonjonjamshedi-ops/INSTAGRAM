@@ -50,6 +50,7 @@ export function StoryViewer({ groups: given, start, startStory, onClose }: Story
   // window: the pressed button may disappear with its story, but the keys must still work.
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
+      if ((event.target as Element).closest?.('input')) return; // these keys are for the text
       if (event.key === 'ArrowLeft') go(-1);
       if (event.key === 'ArrowRight') go(1);
       // On a button or a link Space works as everywhere.

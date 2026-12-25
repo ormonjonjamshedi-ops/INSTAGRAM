@@ -19,6 +19,10 @@
   "soundOn": "Turn the sound on",
   "soundOff": "Turn the sound off",
   "fileFailed": "The story did not open. It may not be available any more",
+  "reply": {
+    "field": "Send a message",
+    "sent": "Message sent"
+  },
   "new": {
     "title": "New story",
     "place": "One photo or one video up to 30 seconds. It is visible for 24 hours",
