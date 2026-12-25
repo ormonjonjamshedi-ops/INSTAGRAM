@@ -14,6 +14,7 @@ import { FollowButton } from '../follow/follow-button';
 import { PrivateAccount } from '../follow/private-account';
 import { PostGrid } from '../post/post-grid';
 import { RepostedPosts } from '../reposts/reposted-posts';
+import { MessageButton } from '../messages/message-button';
 import { SavedPosts } from '../saves/saved-posts';
 import { NotFoundPage } from '../../shell/not-found-page';
 import { profilePath, useProfile, type Profile } from './use-profile';
@@ -64,7 +65,12 @@ function ProfileView({ profile }: { profile: Profile }) {
             {profile.phone && <a href={`tel:${profile.phone}`} className="text-accent hover:opacity-70">{profile.phone}</a>}
           </div>
           {profile.isMe && <Link href="/settings/profile" className={mainButton}>{t('edit')}</Link>}
-          {!profile.isMe && <FollowButton person={profile} />}
+          {!profile.isMe && (
+            <div className="flex flex-wrap gap-2">
+              <FollowButton person={profile} />
+              <MessageButton personId={profile.id} />
+            </div>
+          )}
         </div>
       </header>
       {profile.canViewContent ? <ProfileTabs username={profile.username} isMe={profile.isMe} /> : <PrivateAccount />}

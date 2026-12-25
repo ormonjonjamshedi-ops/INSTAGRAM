@@ -96,7 +96,7 @@ describe('pages', () => {
 
   it('[024-AC7] messages has a list and a chat', async () => {
     await open('/messages');
-    expect(within(main().getByRole('region', { name: 'Рӯйхати сӯҳбатҳо' })).getByText('Ҳоло сӯҳбат нест')).toBeDefined();
+    expect(await within(main().getByRole('region', { name: 'Рӯйхати сӯҳбатҳо' })).findByText('Ҳоло сӯҳбат нест')).toBeDefined();
     expect(within(main().getByRole('region', { name: 'Сӯҳбат' })).getByText('Паёмҳои шумо')).toBeDefined();
   });
 
@@ -138,7 +138,6 @@ describe('pages', () => {
 
   it.each([
     ['/', 'button', 'Story-и шумо'],
-    ['/messages', 'button', 'Паём навиштан'],
   ])('[024-AC11] unfinished controls are disabled: %s', async (path, role, name) => {
     await open(path);
     expect(isDisabled(main().getByRole(role, { name }))).toBe(true);

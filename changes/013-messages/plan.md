@@ -98,8 +98,8 @@ WS     /api/live   браузер: иҷозатнома · сервер: { type:
 - [x] T2 — Кушодани сӯҳбат, навиштани матн, рӯйхати паёмҳо ва сӯҳбатҳо, ҳуқуқ · AC: 013-AC1, 013-AC2, 013-AC3, 013-AC4, 013-AC6, 013-AC7, 013-AC8, 013-AC29, 013-AC30 · files: backend/src/modules/conversations/, backend/src/app.ts, backend/tests/messages.test.ts
 - [x] T3 — Дархост, ҳадди аккаунти пӯшида, қабул, рад, пайваст бо follow · AC: 013-AC16, 013-AC17, 013-AC18, 013-AC19, 013-AC20, 013-AC21 · files: backend/src/modules/conversations/, backend/src/modules/follows/follows.service.ts, backend/tests/message-requests.test.ts
 - [x] T4 — Хондан ва шумораҳо, нест кардани паём, нест кардани аккаунт · AC: 013-AC5, 013-AC25, 013-AC26, 013-AC27, 013-AC28 · files: backend/src/modules/conversations/, backend/src/modules/users/users.service.ts, backend/tests/messages.test.ts
-- [ ] T5 — Экран: рӯйхат, дархостҳо, сӯҳбат, ҳолатҳо, ду намуди ҷойгирӣ · AC: 013-AC3, 013-AC4, 013-AC16, 013-AC17, 013-AC20, 013-AC31, 013-AC32, 013-AC34 · files: frontend/src/features/messages/, frontend/src/app/(site)/messages/, frontend/src/shell/site-frame.tsx, frontend/src/test/fake-server.ts
-- [ ] T6 — Экран: навиштан, «Аз нав», нест кардан, «Паём навиштан» дар профил ва ҷустуҷӯи одам, шумора дар меню · AC: 013-AC1, 013-AC5, 013-AC6, 013-AC7, 013-AC8, 013-AC19, 013-AC26, 013-AC27, 013-AC28 · files: frontend/src/features/messages/, frontend/src/features/profile/profile-page.tsx, frontend/src/shell/side-menu.tsx, frontend/src/shared/ui/dialog.tsx
+- [x] T5 — Экран: рӯйхат, дархостҳо, сӯҳбат, ҳолатҳо, ду намуди ҷойгирӣ · AC: 013-AC3, 013-AC4, 013-AC16, 013-AC17, 013-AC20, 013-AC31, 013-AC32, 013-AC34 · files: frontend/src/features/messages/, frontend/src/app/(site)/messages/, frontend/src/shell/site-frame.tsx, frontend/src/test/fake-server.ts
+- [x] T6 — Экран: навиштан, «Аз нав», нест кардан, «Паём навиштан» дар профил ва ҷустуҷӯи одам, шумора дар меню · AC: 013-AC1, 013-AC5, 013-AC6, 013-AC7, 013-AC8, 013-AC19, 013-AC26, 013-AC27, 013-AC28 · files: frontend/src/features/messages/, frontend/src/features/profile/profile-page.tsx, frontend/src/shell/side-menu.tsx, frontend/src/shared/ui/dialog.tsx
 
 ### Қадами 2: фаврӣ
 - [ ] T7 — Пайваст дар сервер: иҷозатнома, хабар, қатъ баъди баромадан · AC: 013-AC22, 013-AC24, 013-AC37 · files: backend/src/modules/live/, backend/src/server.ts, backend/src/app.ts, backend/src/modules/auth/auth.routes.ts, backend/src/modules/users/me.routes.ts, backend/tests/live.test.ts
@@ -175,3 +175,4 @@ WS     /api/live   браузер: иҷозатнома · сервер: { type:
 
 ## Log
 - 2026-12-25 — сохта шуд.
+- 2026-12-25 — T5, T6: тестҳо баъди код навишта шуданд (на пеш аз он); бо 7 хатои қасдӣ санҷида шуданд, ҳамаро гирифтанд. Тестҳои 024-AC7, 024-AC11 ва 025-AC2 ба саҳифаи нав мувофиқ шуданд.

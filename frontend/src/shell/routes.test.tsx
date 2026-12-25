@@ -7,6 +7,7 @@ const pages = {
   '/': 'Ҳоло пост нест',
   '/reels': 'Ҳоло reels нест',
   '/messages': 'Паёмҳои шумо',
+  '/messages/requests': 'Паёмҳои шумо',
   '/search': 'Ҳоло пост нест',
   '/notifications': 'Ҳоло огоҳинома нест',
   '/notifications/requests': 'Ҳоло дархост нест',

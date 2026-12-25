@@ -1,0 +1,148 @@
+// Messages: all requests to the server and the memory of its answers.
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData, type QueryClient } from '@tanstack/react-query';
+import { api, ApiError } from '../../shared/api/client';
+import type { Card } from '../follow/api';
+
+export type Message = {
+  id: string;
+  number: number; // a newer message has a bigger number
+  isMine: boolean;
+  createdAt: string;
+  kind: 'TEXT' | 'FILE' | 'POST';
+  text: string | null;
+};
+
+export type Conversation = {
+  id: string;
+  person: Card | null; // null = the account is deleted
+  isRequest: boolean;
+  writing: 'OPEN' | 'WAIT' | 'GONE'; // WAIT = a private account has not accepted my first message yet
+  isUnread: boolean;
+  last: Message | null;
+  seenId: string | null; // my last message that the other person has read
+};
+
+export type Box = 'main' | 'requests';
+type Part<T> = { items: T[]; nextCursor: string | null };
+
+export const chatPath = (id: string) => `/messages/${id}`;
+
+/** My conversations or my requests, ten at a time. */
+export function useConversations(box: Box) {
+  return useInfiniteQuery({
+    queryKey: ['conversations', box],
+    queryFn: ({ pageParam }) => api<Part<Conversation>>(`/conversations?box=${box}${pageParam && `&before=${pageParam}`}`),
+    initialPageParam: '',
+    getNextPageParam: (part) => part.nextCursor,
+    retry: false, // the list has its own "again" button
+  });
+}
+
+/** The numbers for the menu and for the link "Requests". */
+export function useMessageCounts(): { unread: number; requests: number } {
+  const { data } = useQuery({
+    queryKey: ['conversations', 'counts'],
+    queryFn: () => api<{ unread: number; requests: number }>('/conversations/counts'),
+    refetchInterval: 60_000, // people write to us when we do nothing
+    retry: false,
+  });
+  return data ?? { unread: 0, requests: 0 };
+}
+
+export function useConversation(id: string) {
+  return useQuery({
+    queryKey: ['conversation', id],
+    queryFn: async () => (await api<{ conversation: Conversation }>(`/conversations/${encodeURIComponent(id)}`)).conversation,
+    retry: false,
+  });
+}
+
+/** The messages of a conversation, new first, twenty at a time. */
+export function useMessages(id: string) {
+  return useInfiniteQuery({
+    queryKey: ['messages', id],
+    queryFn: ({ pageParam }) => api<Part<Message>>(`/conversations/${id}/messages${pageParam && `?before=${pageParam}`}`),
+    initialPageParam: '',
+    getNextPageParam: (part) => part.nextCursor,
+    retry: false,
+  });
+}
+
+/** Two parts can have the same row: something has moved between our requests. */
+export const withoutRepeats = <T extends { id: string }>(rows: T[]): T[] => [...new Map(rows.map((row) => [row.id, row])).values()];
+
+/** Something has changed in this conversation: ask the server for everything about it. */
+export function refreshConversation(client: QueryClient, id: string) {
+  void client.invalidateQueries({ queryKey: ['conversations'] });
+  void client.invalidateQueries({ queryKey: ['conversation', id] });
+  void client.invalidateQueries({ queryKey: ['messages', id] });
+}
+
+/** Finds or makes the conversation with a person. */
+export async function openConversation(userId: string): Promise<Conversation> {
+  return (await api<{ conversation: Conversation }>('/conversations', { method: 'POST', body: { userId } })).conversation;
+}
+
+/** `onOpened` gets the id of the conversation. */
+export function useOpenConversation(onOpened: (id: string) => void) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: openConversation,
+    onSuccess: (conversation) => {
+      client.setQueryData(['conversation', conversation.id], conversation);
+      onOpened(conversation.id);
+    },
+  });
+}
+
+/** My answer to a request. */
+export function useAnswerChat(id: string, onAnswered: (answer: 'accept' | 'decline') => void) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (answer: 'accept' | 'decline') => api(`/conversations/${id}/${answer}`, { method: 'POST' }),
+    onSuccess: (_nothing, answer) => {
+      onAnswered(answer);
+      refreshConversation(client, id);
+    },
+  });
+}
+
+/** Tells the server that I have seen the messages up to this number. */
+export function useMarkRead(id: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (number: number) => api(`/conversations/${id}/read`, { method: 'PUT', body: { number } }),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: ['conversations'] });
+      void client.invalidateQueries({ queryKey: ['conversation', id] });
+    },
+  });
+}
+
+export function useDeleteMessage(conversationId: string, id: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      try {
+        await api(`/messages/${id}`, { method: 'DELETE' });
+      } catch (error) {
+        // The first answer could be lost on its way. Then the second try finds no message, and that is what we want.
+        if (!(error instanceof ApiError && error.status === 404)) throw error;
+      }
+    },
+    onSuccess: async () => {
+      await changeMessages(client, conversationId, (messages) => messages.filter((message) => message.id !== id));
+      refreshConversation(client, conversationId);
+    },
+  });
+}
+
+/** Changes the newest part of the list that is on the screen now, before the server is asked again. */
+export async function changeMessages(client: QueryClient, conversationId: string, change: (messages: Message[], part: number) => Message[]) {
+  const queryKey = ['messages', conversationId];
+  await client.cancelQueries({ queryKey }); // an old answer must not replace the new list
+  client.setQueryData<InfiniteData<Part<Message>>>(queryKey, (list) => list && {
+    ...list,
+    pages: list.pages.map((part, i) => ({ ...part, items: change(part.items, i) })),
+  });
+}
