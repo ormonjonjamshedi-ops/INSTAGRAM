@@ -36,7 +36,7 @@ export function authRoutes(db: PrismaClient, appOrigin: string): Router {
   router.post('/login', async (req, res) => {
     const { email: typedEmail, password } = check(loginRules, req.body);
     const email = cleanEmail(typedEmail);
-    const user = email ? await db.user.findUnique({ where: { email }, select: { ...meFields, passwordHash: true } }) : null;
+    const user = email ? await db.user.findUnique({ where: { email }, select: { ...meFields, passwordHash: true, bannedAt: true } }) : null;
 
     if (!user) {
       await pretendToCheck(password);
@@ -44,12 +44,13 @@ export function authRoutes(db: PrismaClient, appOrigin: string): Router {
     }
 
     const isLastTry = await useOneTry(db, user.id);
-    const { passwordHash, ...row } = user;
+    const { passwordHash, bannedAt, ...row } = user;
     if (!(await isPasswordRight(password, passwordHash))) {
       throw isLastTry ? new AppError(423, 'ACCOUNT_LOCKED') : new AppError(401, 'INVALID_CREDENTIALS');
     }
 
     await db.user.update({ where: { id: user.id }, data: { failedLoginCount: 0, lockedUntil: null } });
+    if (bannedAt) throw new AppError(403, 'ACCOUNT_BANNED'); // only the person who knows the password learns it
     await startSession(db, res, user.id, appOrigin);
     res.json({ user: toMe(row) });
   });

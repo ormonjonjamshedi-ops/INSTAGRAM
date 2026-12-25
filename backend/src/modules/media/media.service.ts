@@ -27,7 +27,7 @@ export async function findFile(db: PrismaClient, viewerId: string, id: string) {
     where: { id },
     select: {
       id: true, ownerId: true, postId: true, messageId: true, mimeType: true, sizeBytes: true,
-      avatarOf: { select: { blocked: { where: { blockedId: viewerId }, select: { blockedId: true } } } }, // has he blocked me?
+      avatarOf: { select: { id: true, blocked: { where: { blockedId: viewerId }, select: { blockedId: true } } } }, // has he blocked me?
       story: { select: { id: true } },
     },
   });
@@ -36,9 +36,17 @@ export async function findFile(db: PrismaClient, viewerId: string, id: string) {
     || (file.postId && await canViewPost(db, viewerId, file.postId))
     || (file.messageId && await canViewMessage(db, viewerId, file.messageId))
     || (file.story && await canViewStory(db, viewerId, file.story.id))
+    || (file.postId && await isReported(db, viewerId, { postId: file.postId }))
+    || (file.avatarOf && await isReported(db, viewerId, { accusedId: file.avatarOf.id }))
   );
   if (!maySee) throw new AppError(404, 'NOT_FOUND');
   return file;
+}
+
+/** The admin sees the files of what was reported, and nothing else of a hidden account (R-073). */
+async function isReported(db: PrismaClient, viewerId: string, what: { postId: string } | { accusedId: string }): Promise<boolean> {
+  const admin = await db.user.findFirst({ where: { id: viewerId, role: 'ADMIN' }, select: { id: true } });
+  return admin !== null && (await db.report.count({ where: what })) > 0;
 }
 
 /** Reads the whole file, or only a part of it. The database cuts the part, so moving inside a video does not load all of it. */
