@@ -19,7 +19,7 @@ function OnePost({ post }: { post: PostView }) {
   const footer = (
     <>
       {post.viewer.isOwner && <div className="pt-4"><OwnerActions post={post} /></div>}
-      <div id="comments"><Comments post={post} /></div>
+      <Comments post={post} />
     </>
   );
   return (
