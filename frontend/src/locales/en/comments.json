@@ -7,6 +7,7 @@
   "empty": "No comments yet",
   "reply": "Reply",
   "close": "Close",
+  "author": "Author",
   "menu": "Actions",
   "time": {
     "now": "now",
@@ -35,6 +36,7 @@
   "form": {
     "label": "Your comment",
     "placeholder": "Add a comment…",
+    "reelPlaceholder": "What do you think about this?",
     "replyTo": "Reply to {{name}}",
     "counter": "{{number}} of {{max}}",
     "tooLong": "The text is too long",

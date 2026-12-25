@@ -13,6 +13,7 @@ beforeEach(() => {
   fakeDialog();
   HTMLMediaElement.prototype.play = vi.fn(() => Promise.resolve());
   HTMLMediaElement.prototype.pause = vi.fn();
+  HTMLElement.prototype.setPointerCapture = vi.fn(); // the test browser has no real finger
 });
 afterEach(() => {
   cleanup();
@@ -54,10 +55,11 @@ const field = (sheet: Sheet, name = 'Комменти шумо') => sheet.getByR
 const closed = () => waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 
 describe('the sheet over a reel', () => {
-  it('[015-AC15] the video becomes small and stays above the sheet, the words over it are hidden', async () => {
+  it('[015-AC15] the video becomes small, goes on above the sheet, and is big again after it', async () => {
     await openSheet([]);
     const frame = screen.getByRole('article', { name: /bobur/ }).querySelector('[data-small]');
-    expect(frame?.querySelector('video')).not.toBeNull();
+    expect(frame).not.toBeNull();
+    expect(frame!.querySelector('video')).not.toBeNull();
     fireEvent(screen.getByRole('dialog'), new Event('cancel', { cancelable: true })); // Escape
     await closed();
     expect(document.querySelector('[data-small]')).toBeNull();

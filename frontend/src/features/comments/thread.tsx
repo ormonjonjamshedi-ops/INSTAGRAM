@@ -1,11 +1,12 @@
 // One comment with its replies and the form of a reply. There is only one level of replies.
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { textButton } from '../../shared/ui/button-style';
 import { useCommentList, withoutRepeats, type CommentView } from './api';
 import { CommentForm } from './comment-form';
 import { CommentItem } from './comment-item';
 import { ListFrame } from './list-frame';
+import { ReelLookContext } from './reel-look';
 
 type ThreadProps = { postId: string; comment: CommentView; canReact: boolean };
 
@@ -13,19 +14,21 @@ export function Thread({ postId, comment, canReact }: ThreadProps) {
   const { t } = useTranslation('comments');
   const [isOpen, setIsOpen] = useState(false);
   const [answered, setAnswered] = useState<CommentView | null>(null); // the comment or the reply that I answer
+  const reel = useContext(ReelLookContext);
   const { replies } = comment.counts;
 
   /** Opens the replies too, so that the new one appears in its place. */
   function answer(target: CommentView) {
     setIsOpen(true);
-    setAnswered(target);
+    if (reel) reel.onAnswer(target, comment.id);
+    else setAnswered(target);
   }
   const itemProps = { postId, canReact, onReply: answer };
 
   return (
     <li>
       <CommentItem comment={comment} {...itemProps} />
-      <div className="ml-11">
+      <div className={reel ? 'ml-14' : 'ml-11'}>
         {replies > 0 && (
           <button type="button" aria-expanded={isOpen} onClick={() => setIsOpen(!isOpen)}
             className={`mt-2 flex items-center gap-3 py-1 ${textButton}`}>

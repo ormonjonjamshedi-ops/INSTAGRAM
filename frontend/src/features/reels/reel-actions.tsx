@@ -23,7 +23,8 @@ export function ReelActions({ post, isSent, onLike, onOpen }: ReelActionsProps) 
   const repostName = isRepostOff ? t('reposts:off') : viewer.reposted ? t('reposts:cancel') : t('reposts:add');
   const saveName = viewer.saved ? t('saves:remove') : t('saves:save');
   return (
-    <div className="on-video absolute right-1 bottom-5 z-10 flex w-13 flex-col items-center gap-3.5 md:static md:pb-2">
+    // Transparent, not hidden: the closed window gives the focus back to its button.
+    <div className="on-video max-md:group-has-[[data-small]]/reels:opacity-0 absolute right-1 bottom-5 z-10 flex w-13 flex-col items-center gap-3.5 md:static md:pb-2">
       <div className="flex flex-col items-center">
         <HeartButton liked={viewer.liked} name={t(viewer.liked ? 'likes:remove' : 'likes:add', { number: counts.likes })} onPress={onLike} heartSize="size-7" className="p-1" />
         <button type="button" onClick={() => onOpen('likers')} aria-haspopup="dialog" aria-label={t('reels:likers.open', { number: counts.likes })}
