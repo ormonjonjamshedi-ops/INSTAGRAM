@@ -14,5 +14,5 @@ Where we are. Updated by the workflow; read at session start.
 - 001: танҳо T11 (Vercel) мондааст, бо қарори Ормон дар охир.
 
 ## Done
-- ТЗ 1.1 тасдиқ шуд (`tz-v1.1`).
+- ТЗ 1.7 тасдиқ шуд (CR-001 … CR-023, ҳама тасдиқшуда).
 - Сервер дар Render кор мекунад: https://lahza-api-ntaj.onrender.com/api/health
