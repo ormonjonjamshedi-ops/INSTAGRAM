@@ -17,6 +17,7 @@
    | `PORT` | не | пешфарз `3000`. Танҳо дар ҳамин файл: сайт онро аз ин ҷо мехонад |
    | `APP_ORIGIN` | не | суроғаи сайт, пешфарз `http://localhost:5173`; дар Render суроғаи сайти Vercel |
    | `DEMO_PASSWORD` | не | пароли корбарони намоишӣ, аз 8 аломат |
+   | `BREVO_API_KEY`, `MAIL_FROM` | не | мактуби «Паролро фаромӯш кардед?»: калиди API ва email-и фиристанда, ки дар Brevo тасдиқ шудааст. Бе ин ду линк дар саҳифаи даромадан намебарояд |
 
 4. `npm run dev` — базаро омода мекунад, сервер (3000) ва сайт (<http://localhost:5173>) якҷоя сар мешаванд.
 
@@ -88,4 +89,5 @@
 ## Нашр
 
 - **Render** (сервер): `render.yaml`. `DATABASE_URL` дастӣ дар панели Render гузошта мешавад. Ҷадвалҳоро сервер ҳангоми оғоз худаш месозад. Барои додаҳои намоишӣ `DEMO_PASSWORD`-ро ҳам дар ҳамон ҷо гузоред. Хидмат бо линки ҷамъиятии репозиторий сохта шудааст, барои ҳамин баъди push дар Render «Manual Deploy» лозим аст.
+- **Мактуб** (Brevo): дар Render `BREVO_API_KEY` ва `MAIL_FROM`-ро гузоред. Мактуб бо HTTP меравад (`backend/src/core/mail.ts`), чунки Render-и ройгон SMTP-ро мебандад. Код: `backend/src/modules/auth/reset.*.ts`, саҳифаҳо `/forgot-password` ва `/reset-password`.
 - **Vercel** (сайт): папкаи асосӣ `frontend`, Framework: Next.js. Суроғаи сервер дар `frontend/server-address.ts` аст: `https://lahza-api-ntaj.onrender.com`. Агар хидмати Render иваз шавад, онро дар ҳамон ҷо иваз кунед ё дар Vercel танзими `API_URL`-ро гузоред.

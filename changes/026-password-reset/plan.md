@@ -31,9 +31,9 @@ Migration: `20261226010000_password_reset`, танҳо ҷадвали нав.
 
 ## Tasks
 
-- [ ] T1 — Ҷадвал, мактуб ва роҳҳои сервер · AC: 026-AC2, 026-AC3, 026-AC4, 026-AC5, 026-AC6, 026-AC7, 026-AC8 · files: backend/prisma/, backend/src/core/mail.ts, backend/src/core/config.ts, backend/src/modules/auth/, backend/src/app.ts, backend/src/server.ts, backend/tests/password-reset.test.ts
-- [ ] T2 — Линк ва ду саҳифа бо се забон · AC: 026-AC1, 026-AC5, 026-AC6, 026-AC8, 026-AC9 · files: frontend/src/app/, frontend/src/features/auth/, frontend/src/locales/
-- [ ] T3 — Санҷиш дар браузер, README, `render.yaml`, evidence · AC: 026-AC9 · files: README.md, render.yaml, changes/026-password-reset/evidence.md
+- [x] T1 — Ҷадвал, мактуб ва роҳҳои сервер · AC: 026-AC2, 026-AC3, 026-AC4, 026-AC5, 026-AC6, 026-AC7, 026-AC8 · files: backend/prisma/, backend/src/core/mail.ts, backend/src/core/config.ts, backend/src/modules/auth/, backend/src/app.ts, backend/src/server.ts, backend/tests/password-reset.test.ts
+- [x] T2 — Линк ва ду саҳифа бо се забон · AC: 026-AC1, 026-AC5, 026-AC6, 026-AC8, 026-AC9 · files: frontend/src/app/, frontend/src/features/auth/, frontend/src/locales/
+- [x] T3 — Санҷиш дар браузер, README, `render.yaml`, evidence · AC: 026-AC9 · files: README.md, render.yaml, changes/026-password-reset/evidence.md
 
 ## Coverage matrix
 
@@ -56,3 +56,4 @@ Migration: `20261226010000_password_reset`, танҳо ҷадвали нав.
 
 ## Log
 - 2026-12-26 — сохта шуд, Ормон қоидаҳоро бо «утверждаю» тасдиқ кард.
+- 2026-12-26 — T1–T3 иҷро шуданд. ↔ Ҳарду саҳифа барои корбари даромада ҳам кушода мешаванд: линки мактубро метавон дар браузере кушод, ки дар он аккаунти дигар даромадааст.
