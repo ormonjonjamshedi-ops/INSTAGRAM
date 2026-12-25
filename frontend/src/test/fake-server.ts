@@ -46,6 +46,8 @@ export function startFakeServer(me: Me | null = anna) {
     if (/^GET \/posts\/[^/]+\/comments$/.test(path)) return Response.json({ items: [], nextCursor: null, canReact: true });
     if (path === 'GET /me/privacy') return Response.json({ isPrivate: false });
     if (/^GET \/search\//.test(path)) return Response.json({ items: [], nextCursor: null });
+    if (path === 'GET /stories' || path === 'GET /me/stories/archive') return Response.json({ items: [], nextCursor: null });
+    if (/^GET \/users\/[^/]+\/stories$/.test(path)) return Response.json({ group: null });
     if (path === 'GET /feed') return Response.json({ items: [], nextCursor: null });
     if (/^GET \/users\/[^/]+\/reposts$/.test(path)) return Response.json({ items: [], nextCursor: null });
     if (path === 'GET /me/saved') return Response.json({ items: [], nextCursor: null });

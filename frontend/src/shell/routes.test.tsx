@@ -13,6 +13,7 @@ const pages = {
   '/create': 'Пости нав',
   '/profile': 'anna',
   '/settings/profile': 'Таҳрири профил',
+  '/stories/archive': 'Архиви story',
   '/settings/account': 'Иваз кардани парол',
 };
 

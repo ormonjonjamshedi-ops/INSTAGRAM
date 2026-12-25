@@ -1,0 +1,55 @@
+{
+  "row": "Stories",
+  "add": "Add a story",
+  "seen": "seen",
+  "unseen": "new story",
+  "open": "Watch the story: {{name}}",
+  "openNew": "Watch the new story: {{name}}",
+  "loading": "Loading",
+  "failed": "Stories did not load",
+  "retry": "Try again",
+  "close": "Close",
+  "viewer": "Story: {{name}}",
+  "photo": "Photo of the story: {{name}}",
+  "video": "Video of the story: {{name}}",
+  "previous": "Previous",
+  "next": "Next",
+  "pause": "Pause",
+  "play": "Play",
+  "soundOn": "Turn the sound on",
+  "soundOff": "Turn the sound off",
+  "fileFailed": "The story did not open. It may not be available any more",
+  "new": {
+    "title": "New story",
+    "place": "One photo or one video up to 30 seconds. It is visible for 24 hours",
+    "choose": "Choose a file",
+    "another": "Another file",
+    "publish": "Publish",
+    "sending": "Publishing",
+    "failed": "The story was not published",
+    "noAnswer": "The server does not answer. The story may be published already",
+    "perhaps": "The server did not take this file. The story may be published already, look at the row of stories"
+  },
+  "viewers": {
+    "open": "Views: {{number}}",
+    "title": "Who has watched",
+    "close": "Close the list",
+    "empty": "Nobody has watched yet"
+  },
+  "deleting": {
+    "open": "Delete",
+    "question": "Delete the story? You cannot get it back.",
+    "yes": "Delete",
+    "cancel": "Cancel",
+    "failed": "The story was not deleted"
+  },
+  "archive": {
+    "title": "Story archive",
+    "about": "Only you see stories older than 24 hours",
+    "link": "Story archive",
+    "empty": "The archive is empty",
+    "failed": "The archive did not load",
+    "more": "Show more",
+    "open": "Watch the story of {{date}}"
+  }
+}

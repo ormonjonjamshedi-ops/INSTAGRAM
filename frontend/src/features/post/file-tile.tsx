@@ -68,7 +68,7 @@ function Picture({ item: { name, kind, previewUrl, media } }: { item: UploadItem
   return <video src={media.url} aria-label={t('video', { name })} controls playsInline preload="metadata" className="size-full object-contain" />;
 }
 
-function StateText({ item: { kind, state, progress, error } }: { item: UploadItem }) {
+export function StateText({ item: { kind, state, progress, error } }: { item: UploadItem }) {
   const { t } = useTranslation('media');
   if (state === 'failed') return t(error === 'NO_ANSWER' ? 'errors.NO_ANSWER' : 'errors.UNKNOWN');
   if (state === 'preparing' && kind === 'video') return t('state.percent', { percent: Math.floor(progress * 100) });
