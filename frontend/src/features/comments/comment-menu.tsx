@@ -21,7 +21,8 @@ export function CommentMenu({ onDelete }: { onDelete: () => void }) {
         <>
           {/* An invisible layer over the whole page: a click on it closes the window. */}
           <div data-testid="comment-menu-backdrop" className="fixed inset-0 z-10" onClick={() => setIsOpen(false)} />
-          <div className="absolute top-full right-0 z-10 mt-1 rounded-lg border border-border bg-bg p-1 shadow-xl">
+          {/* Above the button: below it, the last comment on a phone would open it outside the screen. */}
+          <div className="absolute right-0 bottom-full z-10 mb-1 rounded-lg border border-border bg-bg p-1 shadow-xl">
             <button type="button" onClick={onDelete}
               className="cursor-pointer rounded-md px-3 py-2 text-sm font-semibold whitespace-nowrap text-text hover:bg-surface">
               {t('deleting.open')}
