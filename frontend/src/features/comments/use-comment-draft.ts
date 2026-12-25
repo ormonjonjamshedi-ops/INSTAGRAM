@@ -1,5 +1,6 @@
-// The text of a new comment: its length, its field and sending. Both forms use it, only their look is different.
+// A new comment: its text, its photo and sending. Both forms use it, only their look is different.
 import { useLayoutEffect, useRef, useState } from 'react';
+import { useUploadList } from '../media/use-upload-list';
 import { isStatus } from '../post/api';
 import { countLetters } from '../post/count-letters';
 import { useAddComment } from './api';
@@ -11,9 +12,12 @@ const COUNTER_FROM = MAX_TEXT - 50; // the counter appears when 50 letters are l
 export function useCommentDraft(postId: string, mainId: string | null, onAdded: () => void) {
   const field = useRef<HTMLTextAreaElement>(null);
   const [text, setText] = useState('');
+  const photos = useUploadList({ onlyPhotos: true });
+  const photo = photos.items.at(-1);
   const { send, isPending, error } = useAddComment(postId, mainId);
   const length = countLetters(text);
   const isTooLong = length > MAX_TEXT;
+  const isEmpty = length === 0 && !photo;
 
   // One line at first. The field grows with the text. In a window that is not shown yet
   // the height is 0, then min-h-6 of the field keeps the one line.
@@ -23,11 +27,24 @@ export function useCommentDraft(postId: string, mainId: string | null, onAdded: 
     style.height = `${field.current!.scrollHeight}px`;
   }, [text]);
 
+  /** A comment has one photo: the new one takes the place of the old one. */
+  function choosePhoto(file: File) {
+    photos.items.forEach(({ key }) => photos.remove(key));
+    photos.add([file]);
+  }
+
+  function clear() {
+    setText('');
+    photos.items.forEach(({ key }) => photos.remove(key));
+    photos.add([]); // forgets the errors of the old photo
+  }
+
   return {
-    field, text, setText, length, isTooLong, isPending,
+    field, text, setText, photos, choosePhoto, length, isTooLong, isPending, isEmpty,
+    canSend: !isEmpty && !isTooLong && (!photo || photo.state === 'ready'),
     showsCounter: length >= COUNTER_FROM,
     failure: error && !isPending ? reasonOf(error) : null,
-    send: () => send(text, () => { setText(''); onAdded(); }),
+    send: () => send({ text, mediaId: photo?.media?.id }, () => { clear(); onAdded(); }),
   };
 }
 

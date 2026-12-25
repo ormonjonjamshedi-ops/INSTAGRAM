@@ -93,7 +93,8 @@ describe('writing', () => {
       return db.comment.create(args);
     };
     const findFirst = db.comment.findFirst.bind(db.comment);
-    const slowDb = { post: db.post, comment: { create, findFirst } } as unknown as PrismaClient;
+    const $transaction = (work: (tx: object) => unknown) => work({ comment: { create } });
+    const slowDb = { post: db.post, comment: { findFirst }, $transaction } as unknown as PrismaClient;
     await expect(addComment(slowDb, reader.id, postId, { text: 'text', parentId })).rejects.toMatchObject({ status: 404, code: 'NOT_FOUND' });
   });
 });

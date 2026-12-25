@@ -1,6 +1,6 @@
 // What the admin sees and decides. The routes have checked already that he is the admin.
 import { AppError } from '../../core/errors.js';
-import { mediaUrl } from '../../core/media-url.js';
+import { mediaUrl, photoFields, toPhoto, type PhotoView } from '../../core/media-url.js';
 import { makeCursor, type Page } from '../../core/page.js';
 import type { Prisma, PrismaClient, Report, ReportKind, ReportReason, ReportStatus } from '../../generated/prisma/client.js';
 import { closeLines } from '../live/live.hub.js';
@@ -16,7 +16,7 @@ export type ReportView = {
   accused: UserCard & { isBanned: boolean; isAdmin: boolean };
   // null: another kind of report, or it is deleted already
   post: PostView | null;
-  comment: { id: string; text: string } | null;
+  comment: { id: string; text: string; photo: PhotoView | null } | null;
 };
 export type Box = 'new' | 'closed';
 
@@ -39,7 +39,7 @@ export async function listReports(db: PrismaClient, adminId: string, box: Box, {
     // Who has reported is not here: the admin decides about the thing, not about the person who has told.
     select: {
       id: true, kind: true, reason: true, status: true, createdAt: true, closedAt: true, postId: true,
-      comment: { select: { id: true, text: true } },
+      comment: { select: { id: true, text: true, photo: photoFields } },
       accused: { select: { ...cardFields, bannedAt: true, role: true } },
     },
   });
@@ -48,11 +48,12 @@ export async function listReports(db: PrismaClient, adminId: string, box: Box, {
   // Without the usual check of rights: the admin sees a reported post of a private account too (R-073).
   const posts = new Map((await toPostViews(db, adminId, shown.flatMap((row) => row.postId ?? []))).map((post) => [post.id, post]));
 
-  const items = shown.map(({ postId, closedAt: _closedAt, createdAt, accused: { bannedAt, role, ...person }, ...row }): ReportView => ({
+  const items = shown.map(({ postId, comment, closedAt: _closedAt, createdAt, accused: { bannedAt, role, ...person }, ...row }): ReportView => ({
     ...row,
     createdAt: createdAt.toISOString(),
     accused: { ...toCard(person), isBanned: bannedAt !== null, isAdmin: role === 'ADMIN' },
     post: posts.get(postId ?? '') ?? null,
+    comment: comment && { ...comment, photo: toPhoto(comment.photo) },
   }));
   return { items, nextCursor: rows.length > limit && last ? makeCursor({ date: last[date]!, id: last.id }) : null };
 }

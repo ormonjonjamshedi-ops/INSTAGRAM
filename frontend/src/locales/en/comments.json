@@ -33,6 +33,10 @@
     "questionWithReplies": "Delete the comment? All replies to it will be deleted too. This cannot be undone.",
     "yes": "Yes, delete"
   },
+  "photo": {
+    "add": "Add a photo",
+    "by": "Photo by {{name}}"
+  },
   "form": {
     "label": "Your comment",
     "placeholder": "Add a comment…",

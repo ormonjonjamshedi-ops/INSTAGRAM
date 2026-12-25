@@ -145,7 +145,7 @@ export async function listPosts(db: PrismaClient, viewerId: string, typedName: s
 
 /**
  * Other requests of the same user wait until we finish. Changing the avatar locks the same row,
- * so one file cannot become an avatar and a part of a post or of a message at the same moment.
+ * so one file cannot become an avatar and a part of a post, a message or a comment at the same moment.
  */
 export async function lockUser(tx: Prisma.TransactionClient, id: string): Promise<void> {
   await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id" = ${id} FOR UPDATE`;
@@ -157,7 +157,7 @@ async function putFiles(tx: Prisma.TransactionClient, myId: string, postId: stri
   await tx.$queryRaw`SELECT "id" FROM "Media" WHERE "id" = ANY(${mediaIds}) AND "ownerId" = ${myId} FOR UPDATE`;
   const goodFiles = await tx.media.count({
     where: {
-      id: { in: mediaIds }, ownerId: myId, avatarOf: null, messageId: null, story: null, kind: { not: 'AUDIO' },
+      id: { in: mediaIds }, ownerId: myId, avatarOf: null, messageId: null, commentId: null, story: null, kind: { not: 'AUDIO' },
       OR: [{ postId: null }, { postId }],
     },
   });

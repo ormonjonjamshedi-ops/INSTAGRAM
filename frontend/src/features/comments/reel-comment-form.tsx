@@ -4,7 +4,9 @@ import { useEffect, useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Avatar } from '../../shared/ui/avatar';
 import { useMe } from '../auth/use-me';
+import { AttachedFiles } from '../messages/attached-files';
 import type { CommentView } from './api';
+import { PhotoButton } from './comment-photo';
 import { MAX_TEXT, useCommentDraft } from './use-comment-draft';
 
 const emojis = ['❤️', '🙌', '🔥', '👏', '😢', '😍', '😮', '😂'];
@@ -22,7 +24,8 @@ export function ReelCommentForm({ postId, answered, onCancelAnswer, onSent }: Re
   const { t } = useTranslation('comments');
   const me = useMe();
   const counterId = useId();
-  const { field, text, setText, length, isTooLong, showsCounter, isPending, failure, send } = useCommentDraft(postId, answered?.mainId ?? null, onSent);
+  const draft = useCommentDraft(postId, answered?.mainId ?? null, onSent);
+  const { field, text, setText, length, isTooLong, showsCounter, isPending, failure } = draft;
   const answerTo = answered && t('form.replyTo', { name: answered.target.author.username });
 
   useEffect(() => {
@@ -51,15 +54,17 @@ export function ReelCommentForm({ postId, answered, onCancelAnswer, onSent }: Re
           </button>
         </p>
       )}
+      <AttachedFiles list={draft.photos} />
       <div className="flex items-end gap-3 pt-1">
         <Avatar url={me?.avatarUrl} className="size-10" />
         <div className="flex min-w-0 flex-1 items-end rounded-3xl border border-border py-1 pr-1 pl-4 has-[textarea:focus]:border-muted">
           <textarea ref={field} rows={1} value={text} onChange={(event) => setText(event.target.value)}
             aria-label={answerTo ?? t('form.label')} placeholder={t('form.reelPlaceholder')} aria-invalid={isTooLong} aria-describedby={showsCounter ? counterId : undefined}
             className="my-1 max-h-30 min-h-6 min-w-0 flex-1 resize-none bg-transparent text-base text-text outline-none! placeholder:whitespace-nowrap placeholder:text-muted placeholder-shown:overflow-hidden disabled:text-muted" />
-          {length > 0 && (
-            <button type="button" disabled={isTooLong} onClick={send} aria-label={isPending ? t('form.sending') : t('form.send')} title={t('form.send')}
-              className="ml-2 shrink-0 cursor-pointer rounded-full bg-accent px-3 py-1.5 text-on-accent hover:opacity-80 disabled:cursor-default disabled:opacity-50">
+          <PhotoButton onChoose={draft.choosePhoto} />
+          {!draft.isEmpty && (
+            <button type="button" disabled={!draft.canSend} onClick={draft.send} aria-label={isPending ? t('form.sending') : t('form.send')} title={t('form.send')}
+              className="ml-1 shrink-0 cursor-pointer rounded-full bg-accent px-3 py-1.5 text-on-accent hover:opacity-80 disabled:cursor-default disabled:opacity-50">
               <ArrowUp aria-hidden className="size-5" />
             </button>
           )}

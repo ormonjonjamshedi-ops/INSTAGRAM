@@ -9,9 +9,11 @@ const MAX_TEXT = 500;
 export const commentRules = z.strictObject({
   text: z.string()
     .transform((text) => text.replaceAll('\r\n', '\n').trim()) // forms send a new line as two characters
-    .pipe(z.string().min(1).max(MAX_TEXT).refine(hasNoZero)),
+    .pipe(z.string().max(MAX_TEXT).refine(hasNoZero))
+    .default(''),
   parentId: z.uuid().optional(), // the comment or the reply that is answered
-});
+  mediaId: z.uuid().optional(), // the photo, uploaded before
+}).refine(({ text, mediaId }) => text !== '' || mediaId !== undefined, { path: ['text'] }); // a comment is never empty
 export type NewComment = z.infer<typeof commentRules>;
 
 /** Comments are sorted by likes first, so their place in the list has one more number. */

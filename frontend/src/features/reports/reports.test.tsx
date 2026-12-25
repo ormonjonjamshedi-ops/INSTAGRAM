@@ -13,7 +13,7 @@ const postOf = (isOwner: boolean, kind: 'IMAGE' | 'VIDEO' = 'IMAGE'): PostView =
   viewer: { liked: false, saved: false, reposted: false, canRepost: true, isOwner },
 });
 const commentOf = (id: string, author: typeof bobur) => ({
-  id, parentId: null, author, text: `text ${id}`, createdAt: '2026-12-24T10:00:00.000Z',
+  id, parentId: null, author, text: `text ${id}`, photo: null, createdAt: '2026-12-24T10:00:00.000Z',
   counts: { likes: 0, replies: 0 }, viewer: { liked: false, canDelete: author.id === anna.id },
 });
 beforeEach(() => {

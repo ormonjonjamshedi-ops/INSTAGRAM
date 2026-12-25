@@ -148,7 +148,7 @@ async function checkPost(tx: Prisma.TransactionClient, myId: string, postId: str
 /** Puts my free file into the message. Call `lockUser` before it. We do not say why a file is bad: nobody may learn about the files of others. */
 async function takeFile(tx: Prisma.TransactionClient, myId: string, messageId: string, mediaId: string): Promise<void> {
   const { count } = await tx.media.updateMany({
-    where: { id: mediaId, ownerId: myId, postId: null, messageId: null, avatarOf: null, story: null },
+    where: { id: mediaId, ownerId: myId, postId: null, messageId: null, commentId: null, avatarOf: null, story: null },
     data: { messageId },
   });
   if (count === 0) throw new AppError(400, 'VALIDATION_ERROR', { mediaId: 'INVALID' });
