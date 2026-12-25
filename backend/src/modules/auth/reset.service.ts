@@ -1,53 +1,59 @@
-// The forgotten password: makes the secret link and changes the password by it.
-import { createHash, randomBytes } from 'node:crypto';
+// The forgotten password: a code goes to the email, and the right code changes the password.
 import { AppError } from '../../core/errors.js';
+import type { SendMail } from '../../core/mail.js';
 import { hashPassword } from '../../core/password.js';
 import type { PrismaClient } from '../../generated/prisma/client.js';
 import { closeLines } from '../live/live.hub.js';
+import { checkCode, keepCode, makeCode, spendCode, type Language, type Letters } from './email-code.service.js';
 
-const LINK_LIFE = 30 * 60 * 1000; // 30 minutes
-const HOUR = 60 * 60 * 1000;
-const MAX_MAILS = 3; // for one account in an hour
 const DEMO_EMAIL = '@lahza.example'; // the demo people have no mailbox
 
-/** Returns the token of a new link. null: no such account, a banned or a demo one, or too many mails. */
-export async function createResetToken(db: PrismaClient, email: string): Promise<string | null> {
-  if (email.endsWith(DEMO_EMAIL)) return null;
+const letters: Letters = {
+  tg: (code) => ({ subject: `${code} — рамзи Lahza`, text: `Рамзи шумо барои пароли нав дар Lahza: ${code}\nРамз 10 дақиқа кор мекунад. Агар инро шумо напурсида бошед, рамзро ба касе надиҳед: паролатон иваз намешавад.` }),
+  ru: (code) => ({ subject: `${code} — код Lahza`, text: `Ваш код для нового пароля в Lahza: ${code}\nКод действует 10 минут. Если вы его не запрашивали, никому его не сообщайте: ваш пароль не изменится.` }),
+  en: (code) => ({ subject: `${code} is your Lahza code`, text: `Your code for a new password in Lahza: ${code}\nIt works for 10 minutes. If you did not ask for it, do not give it to anyone: your password will not change.` }),
+};
 
-  return db.$transaction(async (tx) => {
-    // The row is locked, so requests at the same moment are counted one after another.
-    const [user] = await tx.$queryRaw<{ id: string }[]>`
-      SELECT "id" FROM "User" WHERE "email" = ${email} AND "bannedAt" IS NULL FOR NO KEY UPDATE`;
-    if (!user) return null;
+/** The codes of the registration and of the password live in one table. This keeps them apart: no email has ":". */
+export const resetKey = (email: string) => `reset:${email}`;
 
-    const now = new Date();
-    await tx.passwordReset.deleteMany({ where: { userId: user.id, createdAt: { lte: new Date(now.getTime() - HOUR) } } });
-    if ((await tx.passwordReset.count({ where: { userId: user.id } })) >= MAX_MAILS) return null;
+/**
+ * Returns the seconds to wait before the next code. The letter goes out later. An unknown email also gets
+ * a row, with a code that nobody knows, so all the answers are the same and nobody learns who has an account.
+ */
+export async function askForReset(db: PrismaClient, sendMail: SendMail, email: string, language: Language): Promise<number> {
+  const { code, codeHash } = await makeCode();
+  const key = resetKey(email);
+  const waitSec = await keepCode(db, key, codeHash);
 
-    await tx.passwordReset.updateMany({ where: { userId: user.id, expiresAt: { gt: now } }, data: { expiresAt: now } }); // only the last link works
-    const token = randomBytes(32).toString('base64url');
-    await tx.passwordReset.create({ data: { tokenHash: hash(token), userId: user.id, expiresAt: new Date(now.getTime() + LINK_LIFE) } });
-    return token;
+  void sendLetter().catch(async (error: Error) => {
+    console.error('The reset code was not sent:', error.name);
+    await db.emailCode.deleteMany({ where: { email: key, codeHash } }).catch(() => {}); // the person may try again at once
   });
+  return waitSec;
+
+  async function sendLetter() {
+    if (email.endsWith(DEMO_EMAIL)) return;
+    const user = await db.user.findUnique({ where: { email, bannedAt: null }, select: { id: true } });
+    if (user) await sendMail({ to: email, ...letters[language](code) });
+  }
 }
 
-/** Sets the new password, ends all sessions and opens a locked account. The link does not work a second time. */
-export async function resetPassword(db: PrismaClient, token: string, newPassword: string): Promise<void> {
-  const works = () => ({ tokenHash: hash(token), expiresAt: { gt: new Date() }, user: { bannedAt: null } });
-  const link = await db.passwordReset.findFirst({ where: works(), select: { userId: true } });
-  if (!link) throw new AppError(400, 'RESET_LINK_INVALID');
-  const { userId } = link;
+/** Sets the new password, ends all sessions and opens a locked account. The code does not work a second time. */
+export async function resetPassword(db: PrismaClient, email: string, code: string, newPassword: string): Promise<void> {
+  const codeHash = await checkCode(db, resetKey(email), code);
   const passwordHash = await hashPassword(newPassword);
 
-  await db.$transaction(async (tx) => {
-    // Of two requests with one link only the first finds it still working.
-    const { count } = await tx.passwordReset.updateMany({ where: works(), data: { expiresAt: new Date() } });
-    if (count === 0) throw new AppError(400, 'RESET_LINK_INVALID');
-    await tx.passwordReset.updateMany({ where: { userId, expiresAt: { gt: new Date() } }, data: { expiresAt: new Date() } });
-    await tx.user.update({ where: { id: userId }, data: { passwordHash, failedLoginCount: 0, lockedUntil: null } });
-    await tx.session.deleteMany({ where: { userId } });
+  const userId = await db.$transaction(async (tx) => {
+    await spendCode(tx, resetKey(email), codeHash);
+    const [user] = await tx.user.updateManyAndReturn({
+      where: { email, bannedAt: null },
+      data: { passwordHash, failedLoginCount: 0, lockedUntil: null },
+      select: { id: true },
+    });
+    if (!user) throw new AppError(400, 'CODE_EXPIRED');
+    await tx.session.deleteMany({ where: { userId: user.id } });
+    return user.id;
   });
   closeLines((owner) => owner.userId === userId);
 }
-
-const hash = (token: string) => createHash('sha256').update(token).digest('hex');

@@ -23,6 +23,8 @@ export const registerRules = z.strictObject({
 export const sendCodeRules = z.strictObject({ email: emailRule, language: z.enum(['tg', 'ru', 'en']) });
 export const checkCodeRules = z.strictObject({ email: emailRule, code });
 
+export const resetPasswordRules = z.strictObject({ email: emailRule, code, newPassword });
+
 export const loginRules = z.strictObject({ email: z.string().min(1), password: z.string().min(1) });
 
 export const changePasswordRules = z.strictObject({ currentPassword: z.string().min(1), newPassword });

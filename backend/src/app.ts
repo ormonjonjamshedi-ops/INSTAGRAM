@@ -37,7 +37,7 @@ export function createApp(db = prisma(), appOrigin = 'http://localhost:5173', se
   // Every new feature adds its own line here.
   app.use('/api/health', healthRoutes(db));
   app.use('/api/auth', authRoutes(db, appOrigin, sendMail));
-  app.use('/api/auth/reset', resetRoutes(db, appOrigin, sendMail));
+  app.use('/api/auth/reset', resetRoutes(db, sendMail));
   app.use('/api/feed', feedRoutes(db));
   app.use('/api/me', meRoutes(db, appOrigin));
   app.use('/api/me/follow-requests', followRequestRoutes(db));
