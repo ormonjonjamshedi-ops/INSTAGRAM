@@ -5,6 +5,7 @@ import { Avatar } from '../../shared/ui/avatar';
 import { profilePath } from '../profile/use-profile';
 import { postDate, postPath, type PostView } from './api';
 import { Carousel } from './carousel';
+import { LinkedText } from './linked-text';
 import { ReportButton } from '../reports/report-button';
 import { PostActions } from './post-actions';
 
@@ -32,7 +33,7 @@ export function PostCard({ post, children, footer, hasComments = false }: PostCa
       </header>
       <Carousel files={post.media} />
       <PostActions post={post} hasComments={hasComments} />
-      {post.caption && <p className="text-sm wrap-anywhere whitespace-pre-line">{post.caption}</p>}
+      {post.caption && <p className="text-sm wrap-anywhere whitespace-pre-line"><LinkedText text={post.caption} hashtags={post.hashtags} /></p>}
       {footer}
     </article>
   );
