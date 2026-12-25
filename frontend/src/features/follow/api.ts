@@ -3,6 +3,7 @@ import {
   useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData, type QueryClient,
 } from '@tanstack/react-query';
 import { api } from '../../shared/api/client';
+import { showFollowInNotifications } from '../notifications/api';
 import type { Profile } from '../profile/use-profile';
 import { showFollowInReels } from '../reels/api';
 
@@ -82,6 +83,7 @@ function showState(client: QueryClient, id: string, followState: FollowState) {
   client.setQueriesData<Profile>({ queryKey: ['user'] }, (profile) =>
     profile?.id === id ? { ...profile, followState } : profile);
   showFollowInReels(client, id, followState);
+  showFollowInNotifications(client, id, followState);
   // Числа и права в профиле и состав ленты тоже изменились: спрашиваем сервер.
   void client.invalidateQueries({ queryKey: ['user'] });
   void client.invalidateQueries({ queryKey: ['feed'] });

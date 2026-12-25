@@ -5,6 +5,12 @@
   "failed": "Огоҳиномаҳо бор нашуданд",
   "retry": "Аз нав",
   "more": "Боз нишон деҳ",
+  "groups": {
+    "today": "Имрӯз",
+    "yesterday": "Дирӯз",
+    "week": "Ин ҳафта",
+    "earlier": "Пештар"
+  },
   "text": {
     "POST_LIKE": "ба пости шумо like монд",
     "COMMENT_LIKE": "ба комменти шумо like монд",

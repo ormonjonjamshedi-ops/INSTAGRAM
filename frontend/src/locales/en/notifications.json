@@ -5,6 +5,12 @@
   "failed": "Notifications did not load",
   "retry": "Try again",
   "more": "Show more",
+  "groups": {
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "week": "This week",
+    "earlier": "Earlier"
+  },
   "text": {
     "POST_LIKE": "liked your post",
     "COMMENT_LIKE": "liked your comment",

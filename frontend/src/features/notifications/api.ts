@@ -1,8 +1,10 @@
 // Notifications on the site: the list, the number in the menu and "I have seen them".
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData, type QueryClient,
+} from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { api } from '../../shared/api/client';
-import type { Card } from '../follow/api';
+import type { Card, FollowState } from '../follow/api';
 
 export type Notification = {
   key: string;
@@ -11,10 +13,12 @@ export type Notification = {
   createdAt: string;
   post: { id: string; cover: { kind: 'IMAGE' | 'VIDEO'; url: string } | null } | null;
   text: string | null;
+  followState: FollowState | null; // only for a new follower: do I follow him back?
 };
 type Part = { items: Notification[]; nextCursor: string | null; seenAt: string | null };
 
 const countKey = ['notifications', 'count'];
+const listKey = ['notifications', 'list'];
 
 /** The number in the menu. We ask again every minute: these things happen without us. */
 export function useNewCount(): number {
@@ -30,7 +34,7 @@ export function useNewCount(): number {
 /** The list of the page. As soon as it is shown, everything in it counts as seen. */
 export function useNotifications() {
   const query = useInfiniteQuery({
-    queryKey: ['notifications', 'list'],
+    queryKey: listKey,
     queryFn: ({ pageParam }) => api<Part>(`/me/notifications?limit=10${pageParam && `&cursor=${pageParam}`}`),
     initialPageParam: '',
     getNextPageParam: (part) => part.nextCursor,
@@ -67,3 +71,26 @@ function useMarkSeen() {
 
 /** A like that was taken back and given again moves to the top and can come in two parts. */
 const withoutRepeats = (items: Notification[]) => [...new Map([...items].reverse().map((item) => [item.key, item])).values()].reverse();
+
+/** I pressed "follow" somewhere: the button in the list changes too. */
+export function showFollowInNotifications(client: QueryClient, personId: string, followState: FollowState): void {
+  client.setQueryData<InfiniteData<Part>>(listKey, (data) => data && {
+    ...data,
+    pages: data.pages.map((part) => ({
+      ...part,
+      items: part.items.map((item) => (item.type === 'FOLLOW' && item.actor.id === personId ? { ...item, followState } : item)),
+    })),
+  });
+}
+
+export const groups = ['today', 'yesterday', 'week', 'earlier'] as const;
+export type Group = (typeof groups)[number];
+
+/** Today and yesterday are days of the calendar by the clock of the browser, "this week" is the last seven days. */
+export function groupOf(date: string, now = new Date()): Group {
+  const time = Date.parse(date);
+  const [year, month, day] = [now.getFullYear(), now.getMonth(), now.getDate()];
+  if (time >= new Date(year, month, day).getTime()) return 'today';
+  if (time >= new Date(year, month, day - 1).getTime()) return 'yesterday';
+  return time > now.getTime() - 7 * 24 * 60 * 60 * 1000 ? 'week' : 'earlier';
+}

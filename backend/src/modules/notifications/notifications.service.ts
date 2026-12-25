@@ -3,6 +3,7 @@
 import { visiblePosts } from '../../core/access.js';
 import { mediaUrl } from '../../core/media-url.js';
 import type { Prisma, PrismaClient } from '../../generated/prisma/client.js';
+import { personFieldsFor, toPerson, type FollowState } from '../follows/follows.service.js';
 import { makeSpotCursor, type Spot, type SpotPage } from './notifications.schema.js';
 
 type Kind = 'POST_LIKE' | 'COMMENT_LIKE' | 'COMMENT' | 'REPLY' | 'FOLLOW' | 'FOLLOW_REQUEST';
@@ -13,6 +14,7 @@ export type NotificationView = {
   createdAt: string;
   post: { id: string; cover: { kind: 'IMAGE' | 'VIDEO' | 'AUDIO'; url: string } | null } | null; // null for a follow
   text: string | null; // the beginning of a comment
+  followState: FollowState | null; // do I follow this new follower back? null for everything else
 };
 
 // Which rows are notifications for me? My own actions are not (R-068).
@@ -123,25 +125,29 @@ async function findFollows(db: PrismaClient, myId: string, after: Spot | null, t
     where: { AND: [{ targetId: myId }, below(after, 3, ([followerId]) => [{ followerId: { lt: followerId } }])] },
     orderBy: [{ createdAt: 'desc' }, { followerId: 'desc' }],
     take,
-    select: { followerId: true, status: true, createdAt: true, follower: personFields },
+    select: { followerId: true, status: true, createdAt: true, follower: { select: personFieldsFor(myId) } },
   });
-  return rows.map((row) => found(3, [row.followerId], row.status === 'PENDING' ? 'FOLLOW_REQUEST' : 'FOLLOW', row.follower, row.createdAt));
+  return rows.map(({ follower, followerId, status, createdAt }) => {
+    const { spot, view } = found(3, [followerId], status === 'PENDING' ? 'FOLLOW_REQUEST' : 'FOLLOW', follower, createdAt);
+    return { spot, view: { ...view, followState: status === 'PENDING' ? null : toPerson(follower).followState } };
+  });
 }
 
 type PersonRow = Prisma.UserGetPayload<typeof personFields>;
 type PostRow = Prisma.PostGetPayload<typeof postFields>;
 
-function found(table: number, ids: string[], type: Kind, { avatarId, ...person }: PersonRow, date: Date, post?: PostRow, text?: string): Found {
+function found(table: number, ids: string[], type: Kind, { id, username, fullName, avatarId }: PersonRow, date: Date, post?: PostRow, text?: string): Found {
   const cover = post?.media[0];
   return {
     spot: { date, table, ids },
     view: {
       key: [table, ...ids].join(':'),
       type,
-      actor: { ...person, avatarUrl: mediaUrl(avatarId) },
+      actor: { id, username, fullName, avatarUrl: mediaUrl(avatarId) },
       createdAt: date.toISOString(),
       post: post ? { id: post.id, cover: cover ? { kind: cover.kind, url: mediaUrl(cover.id)! } : null } : null,
       text: text === undefined ? null : shorten(text),
+      followState: null,
     },
   };
 }

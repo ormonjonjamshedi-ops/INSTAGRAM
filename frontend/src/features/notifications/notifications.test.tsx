@@ -3,7 +3,7 @@ import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { noNetwork, startFakeServer } from '../../test/fake-server';
 import { address, openSite } from '../../test/open-site';
-import type { Notification } from './api';
+import { groupOf, type Notification } from './api';
 
 const DAY = 24 * 60 * 60 * 1000;
 const START = Date.now() - 10 * DAY;
@@ -11,7 +11,7 @@ const START = Date.now() - 10 * DAY;
 const at = (day: number) => new Date(START + day * DAY).toISOString();
 const made = (key: string, day: number, changes: Partial<Notification> = {}): Notification => ({
   key, type: 'POST_LIKE', createdAt: at(day), text: null, post: { id: 'post', cover: { kind: 'IMAGE', url: '/api/media/cover' } },
-  actor: { id: key, username: key, fullName: `Name ${key}`, avatarUrl: null }, ...changes,
+  actor: { id: key, username: key, fullName: `Name ${key}`, avatarUrl: null }, followState: null, ...changes,
 });
 const answer = (items: Notification[], seenAt: string | null = null, nextCursor: string | null = null) => () => Response.json({ items, nextCursor, seenAt });
 
@@ -74,8 +74,8 @@ describe('notifications', () => {
     await row('bobur');
     await waitFor(() => expect(menuLink().textContent).toBe('Огоҳиномаҳо'));
     expect(seen()).toEqual([{ until: at(5) }]);
-    expect(within(await row('bobur')).getByRole('img', { name: 'Нав' })).toBeDefined();
-    expect(within(await row('sabo')).queryByRole('img', { name: 'Нав' })).toBeNull();
+    expect(within((await row('bobur')).closest('li')!).getByRole('img', { name: 'Нав' })).toBeDefined();
+    expect(within((await row('sabo')).closest('li')!).queryByRole('img', { name: 'Нав' })).toBeNull();
 
     await userEvent.click(within(screen.getByRole('navigation')).getByRole('link', { name: 'Паёмҳо' }));
     await userEvent.click(menuLink());
@@ -127,5 +127,39 @@ describe('notifications', () => {
     if (type !== 'FOLLOW_REQUEST') return;
     await userEvent.click(await row('bobur'));
     expect(address()).toBe(path);
+  });
+
+  it('[016-AC20] today and yesterday by the calendar of the browser, then the last seven days, then earlier', () => {
+    const now = new Date(2026, 11, 25, 1, 0); // one hour after midnight
+    const before = (hours: number) => groupOf(new Date(now.getTime() - hours * 60 * 60 * 1000).toISOString(), now);
+    expect([before(0), before(0.9), before(1.1), before(24.9), before(25.1), before(24 * 7 - 1), before(24 * 7 + 1)])
+      .toEqual(['today', 'today', 'yesterday', 'yesterday', 'week', 'week', 'earlier']);
+  });
+
+  it('[016-AC20] the next ten continue their group: no title comes twice, an empty group has no title', async () => {
+    const titles = () => main().getAllByRole('heading', { level: 2 }).map((title) => title.textContent);
+    const today = made('bobur', 0, { createdAt: new Date().toISOString() });
+    server.answers['GET /me/notifications?limit=10'] = answer([today, made('sabo', 5)], null, 'next');
+    server.answers['GET /me/notifications?limit=10&cursor=next'] = answer([made('vera', 4.5), made('zara', 1)]);
+    await open();
+    await row('bobur');
+    expect(titles()).toEqual(['Имрӯз', 'Ин ҳафта']);
+    await userEvent.click(main().getByRole('button', { name: 'Боз нишон деҳ' }));
+    await row('zara');
+    expect(titles()).toEqual(['Имрӯз', 'Ин ҳафта', 'Пештар']);
+    expect(within(main().getByRole('region', { name: 'Ин ҳафта' })).getAllByRole('listitem')).toHaveLength(2);
+  });
+
+  it('[016-AC21] a new follower has the follow button, a request and a like do not', async () => {
+    server.answers['GET /me/notifications'] = answer([
+      made('bobur', 5, { type: 'FOLLOW', post: null, followState: 'none' }), made('sabo', 4, { type: 'FOLLOW_REQUEST', post: null }), made('zara', 3),
+    ]);
+    server.answers['PUT /users/bobur/follow'] = () => Response.json({ followState: 'following' });
+    await open();
+    await row('bobur');
+    const buttons = () => main().getAllByRole('button').map((button) => button.getAttribute('aria-label'));
+    expect(buttons()).toEqual(['Обуна шудан: bobur']);
+    await userEvent.click(main().getByRole('button', { name: 'Обуна шудан: bobur' }));
+    expect(await main().findByRole('button', { name: 'Обуна ҳастед: bobur' })).toBeDefined();
   });
 });

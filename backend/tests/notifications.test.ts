@@ -5,7 +5,7 @@ import { app, db, newUser, ORIGIN, PASSWORD, png, upload, type TestUser } from '
 import { follow, setPrivate } from './support/talk.js';
 
 const PATH = '/api/me/notifications';
-type Item = { key: string; type: string; actor: object & { username: string }; createdAt: string; post: { id: string; cover: object | null } | null; text: string | null };
+type Item = { key: string; type: string; actor: object & { username: string }; createdAt: string; post: { id: string; cover: object | null } | null; text: string | null; followState: string | null };
 
 const newPost = (author: TestUser) => db.post.create({ data: { authorId: author.id } });
 const like = (user: TestUser, postId: string) => user.put(`/api/posts/${postId}/like`).expect(204);
@@ -39,7 +39,7 @@ describe('what gives a notification', () => {
     await like(reader, postId);
     const { items } = await list(author);
     expect(items).toEqual([{
-      key: `0:${reader.id}:${postId}`, type: 'POST_LIKE', createdAt: expect.any(String), text: null,
+      key: `0:${reader.id}:${postId}`, type: 'POST_LIKE', createdAt: expect.any(String), text: null, followState: null,
       actor: { id: reader.id, username: 'reader', fullName: 'Name reader', avatarUrl: null },
       post: { id: postId, cover: { kind: 'IMAGE', url: `/api/media/${body.media.id}` } },
     }]);
@@ -96,6 +96,21 @@ describe('what gives a notification', () => {
     await reader.put(`/api/posts/${postId}/repost`).expect(204);
     expect(await short(author)).toEqual([]);
     expect(await count(author)).toBe(0);
+  });
+});
+
+describe('the button beside a new follower', () => {
+  it('[016-AC21] says whether I follow him, a request has no button', async () => {
+    const [open, closed, asks] = [await newUser('open'), await newUser('closed'), await newUser('asks')];
+    await Promise.all([open, closed, reader].map((user) => follow(user, author)));
+    await setPrivate(closed);
+    await setPrivate(author);
+    await follow(asks, author);
+    await follow(author, open);
+    await follow(author, closed);
+    const states = (await list(author)).items.map((item) => [item.actor.username, item.followState]);
+    expect(Object.fromEntries(states)).toEqual({ asks: null, open: 'following', closed: 'requested', reader: 'none' });
+    expect((await list(author)).items.map((item) => Object.keys(item.actor).sort())).toEqual(Array(4).fill(['avatarUrl', 'fullName', 'id', 'username']));
   });
 });
 

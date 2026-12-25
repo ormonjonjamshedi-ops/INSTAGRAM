@@ -9,7 +9,7 @@ import { quietButton } from '../../shared/ui/button-style';
 import { EmptyState } from '../../shared/ui/empty-state';
 import { RequestsIcon } from '../../shared/ui/icons';
 import { useRequestCount } from '../follow/api';
-import { useNotifications } from './api';
+import { groupOf, groups, useNotifications } from './api';
 import { NotificationItem } from './notification-item';
 
 export function NotificationsPage() {
@@ -58,9 +58,17 @@ function NotificationList() {
 
   return (
     <>
-      <ul className="mt-2 flex flex-col gap-1">
-        {items.map((item) => <li key={item.key}><NotificationItem item={item} isNew={isNew(item)} /></li>)}
-      </ul>
+      {groups.map((group) => {
+        const own = items.filter((item) => groupOf(item.createdAt) === group);
+        return own.length > 0 && (
+          <section key={group} aria-labelledby={`group-${group}`}>
+            <h2 id={`group-${group}`} className="mt-4 mb-2 px-3 font-semibold">{t(`groups.${group}`)}</h2>
+            <ul className="flex flex-col gap-1">
+              {own.map((item) => <li key={item.key}><NotificationItem item={item} isNew={isNew(item)} /></li>)}
+            </ul>
+          </section>
+        );
+      })}
       {error && !isFetching && <p role="alert" className="pt-3 text-center text-sm text-muted">{t('failed')}</p>}
       {hasNextPage && (
         <button type="button" disabled={isFetchingNextPage} onClick={() => void fetchNextPage()} className={`my-3 w-full ${quietButton}`}>
