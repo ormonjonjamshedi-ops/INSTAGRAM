@@ -6,7 +6,7 @@ const css = readFileSync(new URL('./theme.css', `file://${import.meta.dirname.re
 
 /** The line with the colours of the ring of a new story (CR-017). */
 const ring = css.match(/--background-image-story-ring:[^;]*;/)?.[0];
-const mine = css.match(/--background-image-my-message:[^;]*;/)?.[0]; // my own message (CR-024)
+const mine = css.match(/--background-image-my-message:[^;]*;/)?.[0]; // my own message (CR-025)
 const withoutGradients = css.replace(ring ?? '', '').replace(mine ?? '', '');
 
 describe('colours', () => {

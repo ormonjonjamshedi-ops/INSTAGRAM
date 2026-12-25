@@ -13,7 +13,7 @@ created: 2026-12-26
 
 ## Source
 
-[TZ.md](../../tz/TZ.md) 1.7 бо [CR-024](../../tz/changes/CR-024.md): R-049, R-057, R-059, R-047, R-048. Асос: [013](../013-messages/spec.md).
+[TZ.md](../../tz/TZ.md) 1.7 бо [CR-025](../../tz/changes/CR-025.md): R-049, R-057, R-059, R-047, R-048. Асос: [013](../013-messages/spec.md).
 
 ## Acceptance criteria
 
