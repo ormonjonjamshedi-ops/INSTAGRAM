@@ -6,6 +6,7 @@ export type Config = {
   databaseUrl: string;
   port: number;
   appOrigin: string; // the address of the site, for example http://localhost:5173
+  demoPassword?: string; // the password of the demo people; without it there are no demo people
 };
 
 // The rules every setting must follow.
@@ -15,6 +16,8 @@ const settingsRules = z.object({
   PORT: z.preprocess((value) => (value === '' ? undefined : value), z.coerce.number().int().positive().default(3000)),
   // Without http:// the address is read wrongly, and every form of the site gets 403.
   APP_ORIGIN: z.url({ protocol: /^https?$/ }).default('http://localhost:5173'),
+  // Its length is checked in demo/fill-demo.ts: a bad value must not stop the server.
+  DEMO_PASSWORD: z.string().optional(),
 });
 
 /** Copies the settings from backend/.env into process.env. */
@@ -34,8 +37,8 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
   const result = settingsRules.safeParse(env);
 
   if (result.success) {
-    const { DATABASE_URL, PORT, APP_ORIGIN } = result.data;
-    return { databaseUrl: DATABASE_URL, port: PORT, appOrigin: new URL(APP_ORIGIN).origin };
+    const { DATABASE_URL, PORT, APP_ORIGIN, DEMO_PASSWORD } = result.data;
+    return { databaseUrl: DATABASE_URL, port: PORT, appOrigin: new URL(APP_ORIGIN).origin, demoPassword: DEMO_PASSWORD || undefined };
   }
 
   // Show only the name of the setting. Its value may be a password.
