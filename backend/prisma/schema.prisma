@@ -1,6 +1,6 @@
 generator client {
-  provider = "prisma-client"
-  output = "../src/generated/prisma"
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
   importFileExtension = "js"
 }
 
@@ -21,6 +21,20 @@ enum FollowStatus {
 enum MediaKind {
   IMAGE
   VIDEO
+  AUDIO
+}
+
+// Where a conversation stands for one of its people.
+enum MemberState {
+  REQUEST
+  MAIN
+  DECLINED
+}
+
+enum MessageKind {
+  TEXT
+  FILE
+  POST
 }
 
 model User {
@@ -43,16 +57,18 @@ model User {
   avatarId String? @unique
   avatar   Media?  @relation("Avatar", fields: [avatarId], references: [id], onDelete: SetNull)
 
-  sessions     Session[]
-  media        Media[]       @relation("MediaOwner")
-  posts        Post[]
-  comments     Comment[]
-  postLikes    PostLike[]
-  commentLikes CommentLike[]
-  savedPosts   SavedPost[]
-  reposts      Repost[]
-  following    Follow[]      @relation("Follower")
-  followers    Follow[]      @relation("Target")
+  sessions      Session[]
+  media         Media[]              @relation("MediaOwner")
+  posts         Post[]
+  comments      Comment[]
+  postLikes     PostLike[]
+  commentLikes  CommentLike[]
+  savedPosts    SavedPost[]
+  reposts       Repost[]
+  following     Follow[]             @relation("Follower")
+  followers     Follow[]             @relation("Target")
+  conversations ConversationMember[]
+  messages      Message[]
 }
 
 model Session {
@@ -91,26 +107,29 @@ model Post {
   likes    PostLike[]
   saves    SavedPost[]
   reposts  Repost[]
+  messages Message[]
 
   @@index([authorId, createdAt])
   @@index([createdAt, id])
 }
 
 model Media {
-  id          String    @id @default(uuid())
-  ownerId     String
+  id          String     @id @default(uuid())
+  ownerId     String? // empty only in a message of a deleted account
   postId      String?
-  position    Int       @default(0)
+  messageId   String?    @unique
+  position    Int        @default(0)
   kind        MediaKind
   mimeType    String
   sizeBytes   Int
   width       Int
   height      Int
   durationSec Float?
-  createdAt   DateTime  @default(now())
-  owner       User      @relation("MediaOwner", fields: [ownerId], references: [id], onDelete: Cascade)
-  post        Post?     @relation(fields: [postId], references: [id], onDelete: Cascade)
-  avatarOf    User?     @relation("Avatar")
+  createdAt   DateTime   @default(now())
+  owner       User?      @relation("MediaOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  post        Post?      @relation(fields: [postId], references: [id], onDelete: Cascade)
+  message     Message?   @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  avatarOf    User?      @relation("Avatar")
   blob        MediaBlob?
 
   @@index([postId, position])
@@ -140,16 +159,16 @@ model PostHashtag {
 }
 
 model Comment {
-  id        String    @id @default(uuid())
+  id        String        @id @default(uuid())
   postId    String
   authorId  String
   parentId  String?
   text      String
-  createdAt DateTime  @default(now())
-  post      Post      @relation(fields: [postId], references: [id], onDelete: Cascade)
-  author    User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
-  parent    Comment?  @relation("Replies", fields: [parentId], references: [id], onDelete: Cascade)
-  replies   Comment[] @relation("Replies")
+  createdAt DateTime      @default(now())
+  post      Post          @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author    User          @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  parent    Comment?      @relation("Replies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies   Comment[]     @relation("Replies")
   likes     CommentLike[]
 
   @@index([postId, createdAt])
@@ -201,4 +220,46 @@ model Repost {
   @@unique([userId, postId])
   @@index([postId])
   @@index([userId, createdAt])
+}
+
+model Conversation {
+  id        String   @id @default(uuid())
+  pairKey   String?  @unique // the ids of the two people; empty for a group (later)
+  createdAt DateTime @default(now())
+
+  members  ConversationMember[]
+  messages Message[]
+}
+
+model ConversationMember {
+  conversationId String
+  userId         String
+  state          MemberState  @default(REQUEST)
+  wasWritten     Boolean      @default(false) // has the other person written to me?
+  hiddenUpTo     Int          @default(0) // I do not see messages up to this number
+  readUpTo       Int          @default(0) // I have read messages up to this number
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([conversationId, userId])
+  @@index([userId, state])
+}
+
+model Message {
+  id             String       @id @default(uuid())
+  number         Int          @unique @default(autoincrement()) // a newer message has a bigger number
+  conversationId String
+  senderId       String? // empty when the account is deleted
+  kind           MessageKind
+  text           String?
+  postId         String?
+  createdAt      DateTime     @default(now())
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender         User?        @relation(fields: [senderId], references: [id], onDelete: SetNull)
+  post           Post?        @relation(fields: [postId], references: [id], onDelete: SetNull)
+  file           Media?
+
+  @@index([conversationId, number])
+  @@index([senderId])
+  @@index([postId])
 }

@@ -94,7 +94,7 @@ WS     /api/live   браузер: иҷозатнома · сервер: { type:
 ## Tasks
 
 ### Қадами 1: сӯҳбат, матн, дархостҳо
-- [ ] T1 — Ҷадвалҳо ва migration; маълумоти мавҷуда мемонад · AC: 013-AC1, 013-AC38 · files: backend/prisma/schema.prisma, backend/prisma/migrations/, backend/tests/database.test.ts
+- [x] T1 — Ҷадвалҳо ва migration; маълумоти мавҷуда мемонад · AC: 013-AC1, 013-AC38 · files: backend/prisma/schema.prisma, backend/prisma/migrations/, backend/tests/database.test.ts
 - [ ] T2 — Кушодани сӯҳбат, навиштани матн, рӯйхати паёмҳо ва сӯҳбатҳо, ҳуқуқ · AC: 013-AC1, 013-AC2, 013-AC3, 013-AC4, 013-AC6, 013-AC7, 013-AC8, 013-AC29, 013-AC30 · files: backend/src/modules/conversations/, backend/src/app.ts, backend/tests/messages.test.ts
 - [ ] T3 — Дархост, ҳадди аккаунти пӯшида, қабул, рад, пайваст бо follow · AC: 013-AC16, 013-AC17, 013-AC18, 013-AC19, 013-AC20, 013-AC21 · files: backend/src/modules/conversations/, backend/src/modules/follows/follows.service.ts, backend/tests/message-requests.test.ts
 - [ ] T4 — Хондан ва шумораҳо, нест кардани паём, нест кардани аккаунт · AC: 013-AC5, 013-AC25, 013-AC26, 013-AC27, 013-AC28 · files: backend/src/modules/conversations/, backend/src/modules/users/users.service.ts, backend/tests/messages.test.ts
