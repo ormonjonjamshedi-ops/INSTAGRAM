@@ -75,7 +75,7 @@
 - **Маълумоти пост:** дар сервер `toPostViews(db, viewerId, postIds)` аз `backend/src/modules/posts/posts.service.ts`: постҳоро бо ҳамон тартиб ва як намуд медиҳад. Он ҳуқуқро **намесанҷад**, пеш аз он `canViewPost` ё `canViewContent`-ро даъват кунед. Дар сайт намуди `PostView`, `postPath(id)` ва `usePost(id)` дар `frontend/src/features/post/api.ts`, файлҳои пост: `<Carousel files={post.media} />`, расмҳои хурд: `post-grid.tsx`. «Пости нав» ва таҳрир як формаро истифода мебаранд: `post-form.tsx`, файлҳо ва тартибашон: `use-post-files.ts`.
 - **Тугмаи тайёр:** `disabled`-ро аз тугма ё майдон гиред, вақте функсияаш кор мекунад.
 - **Саҳифаи холӣ:** `EmptyState` аз `frontend/src/shared/ui/empty-state.tsx`.
-- **Ранг:** танҳо `bg`, `surface`, `border`, `text`, `muted`, `accent`, `on-accent` (матн дар рӯи кабуд).
+- **Ранг:** танҳо `bg`, `surface`, `border`, `text`, `muted`, `accent`, `on-accent` (матн дар рӯи кабуд). `like` (сурх) танҳо барои дили like аст: `<HeartButton />` аз `features/likes/heart-button.tsx`, барои пост ва коммент.
 
 ## Нашр
 

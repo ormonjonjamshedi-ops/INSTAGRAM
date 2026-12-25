@@ -1,7 +1,8 @@
 @import 'tailwindcss';
 
 /*
-  Only these colours exist in the site (R-049): white, black, grey and one blue.
+  Only these colours exist in the site (R-049): white, black, grey, one blue,
+  and one red that only the heart of a like uses (CR-011).
   Use them as classes: bg-surface, text-muted, border-border, text-accent ...
 */
 @theme {
@@ -13,8 +14,15 @@
   --color-muted: var(--text-muted);
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
+  --color-like: var(--like);
   --color-transparent: transparent;
   --color-current: currentColor;
+
+  /* A pressed heart grows a little and comes back. */
+  --animate-like: like 0.3s ease-out;
+  @keyframes like {
+    50% { transform: scale(1.25); }
+  }
 }
 
 /* Light theme */
@@ -27,6 +35,7 @@
   --text-muted: #6b6b6b;
   --accent: #0078d4;
   --on-accent: #ffffff;
+  --like: #ff3040;
 }
 
 /* Dark theme */

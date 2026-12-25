@@ -79,6 +79,20 @@ describe('the like button', () => {
     await waitFor(() => expect(state.asked).toBe(3));
   });
 
+  it('[008-AC10] a pressed heart is full and red, the number is not, and it moves only after a press', async () => {
+    rememberLikes();
+    openSite('/p/7');
+    const heart = (button: HTMLElement) => button.querySelector('svg')!.getAttribute('class')!.split(' ');
+    const before = await like(2);
+    expect(heart(before)).not.toContain('text-like');
+    expect(heart(before)).not.toContain('fill-current');
+    expect(heart(before)).not.toContain('motion-safe:animate-like'); // not when the page opens
+    await userEvent.click(before);
+    const after = await unlike(3);
+    expect(heart(after)).toEqual(expect.arrayContaining(['text-like', 'fill-current', 'motion-safe:animate-like']));
+    expect(after.className).not.toContain('text-like');
+  });
+
   it('[008-AC11] an error keeps the old state, and a second try works', async () => {
     rememberLikes();
     const works = server.answers['PUT /posts/7/like']!;
