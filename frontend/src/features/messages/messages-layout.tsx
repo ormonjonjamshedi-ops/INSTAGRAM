@@ -13,7 +13,7 @@ export function MessagesLayout({ children }: { children: ReactNode }) {
   const { id } = useParams<{ id?: string }>();
   const isRequestsPage = usePathname() === '/messages/requests';
   return (
-    <div className="flex h-[calc(100dvh-8.5rem)] min-h-96 overflow-hidden md:h-[calc(100dvh-4rem)] md:rounded-lg md:border md:border-border">
+    <div className="flex h-[calc(100dvh-9.25rem)] min-h-96 overflow-hidden md:h-[calc(100dvh-4rem)] md:rounded-lg md:border md:border-border">
       <section aria-label={t('list')} className={`${id ? 'hidden md:flex' : 'flex'} w-full min-w-0 flex-col md:w-80 md:shrink-0 md:border-r md:border-border`}>
         {id ? <ListOfOpenChat id={id} /> : <ChatList box={isRequestsPage ? 'requests' : 'main'} />}
       </section>

@@ -239,6 +239,15 @@ describe('writing', () => {
     await waitFor(() => expect(sent().filter((what) => what.endsWith('/messages'))).toHaveLength(2));
   });
 
+  it('[013-AC6] my new message is on the screen, even if I was reading the old ones', async () => {
+    acceptMessages();
+    await openChat({}, [messageOf('1')]);
+    const frame = chat().getByRole('list').parentElement!.parentElement!;
+    frame.scrollTop = -300;
+    await userEvent.type(field(), 'text new{Enter}');
+    expect(frame.scrollTop).toBe(0);
+  });
+
   it('[013-AC7] an empty or too long text is not sent', async () => {
     await openChat();
     expect(button('Фиристодан')).toBeNull();

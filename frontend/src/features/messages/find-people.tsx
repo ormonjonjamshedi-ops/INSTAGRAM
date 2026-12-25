@@ -21,7 +21,7 @@ export function FindPeople({ text, onText, action }: FindPeopleProps) {
   return (
     <>
       <input type="search" value={text} onChange={(event) => onText(event.target.value)} maxLength={MAX_LENGTH} autoFocus autoComplete="off"
-        aria-label={t('find')} placeholder={t('find')} className="border-b border-border bg-bg px-4 py-3 text-base outline-none placeholder:text-muted" />
+        aria-label={t('find')} placeholder={t('find')} className="border-b border-border bg-bg px-4 py-3 text-base outline-none! placeholder:text-muted focus-visible:border-accent" />
       <div className="min-h-60 flex-1 overflow-y-auto px-4 py-2">
         <Found text={wanted} action={action} />
       </div>

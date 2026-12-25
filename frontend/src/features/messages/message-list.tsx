@@ -20,10 +20,18 @@ export function MessageList({ conversation }: { conversation: Conversation }) {
   const outgoing = outbox.items.filter((item) => !messages.some((message) => message.id === item.id));
   useReading(conversation, messages);
 
+  // I have sent a message while reading the old ones: show the end of the chat.
+  const frame = useRef<HTMLDivElement>(null);
+  const newest = (outgoing.at(-1) ?? messages.findLast((message) => message.isMine))?.id;
+  useEffect(() => {
+    if (newest) frame.current!.scrollTop = 0; // in a reversed list 0 is the bottom
+  }, [newest]);
+
   return (
     // flex-col-reverse: the browser keeps the bottom of the list in place, so new and old messages do not move the screen.
-    <div className="flex min-h-0 flex-1 flex-col-reverse overflow-y-auto overscroll-contain py-4 md:px-4">
-      <div className="flex min-h-full flex-col justify-end">
+    <div ref={frame} className="flex min-h-0 flex-1 flex-col-reverse overflow-y-auto overscroll-contain py-4 pr-3 [scrollbar-width:thin] md:px-4">
+      {/* shrink-0: without it the list is pressed into the frame and its top cannot be reached */}
+      <div className="flex min-h-full shrink-0 flex-col justify-end">
         {hasNextPage && !isFetchingNextPage && !isFetchNextPageError && <TopLine onSeen={() => void fetchNextPage()} />}
         {(isFetchingNextPage || (!data && isFetching)) && (
           <p role="status" className="flex items-center justify-center gap-3 py-4 text-sm text-muted">

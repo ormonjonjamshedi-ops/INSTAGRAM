@@ -41,6 +41,7 @@ export function Composer({ conversationId }: { conversationId: string }) {
     }
     if (length > 0) send(textContent(text.trim()));
     setText('');
+    files.add([]); // forgets the errors of the old files
   }
 
   function onKey(event: KeyboardEvent) {
@@ -64,7 +65,7 @@ export function Composer({ conversationId }: { conversationId: string }) {
     <div className="pt-2 md:p-4">
       <AttachedFiles list={files} />
       {recorder.state.error && <p role="alert" className="pb-2 pl-4 text-xs">{t(`record.${recorder.state.error}`)}</p>}
-      <div className="flex items-end gap-2 rounded-3xl border border-border px-3 py-2">
+      <div className="flex items-end gap-2 rounded-3xl border border-border px-3 py-2 has-[textarea:focus-visible]:border-accent">
         <label title={t('attach')} className="cursor-pointer rounded-full p-1.5 hover:bg-surface has-focus-visible:outline-2">
           <Image aria-hidden className="size-5" />
           <span className="sr-only">{t('attach')}</span>
@@ -72,7 +73,7 @@ export function Composer({ conversationId }: { conversationId: string }) {
         </label>
         <textarea rows={1} value={text} onChange={(event) => setText(event.target.value)} onKeyDown={onKey}
           aria-label={t('field')} placeholder={t('field')} aria-invalid={length > MAX_TEXT}
-          className="field-sizing-content max-h-32 min-w-0 flex-1 resize-none bg-bg py-1 text-base outline-none placeholder:text-muted" />
+          className="field-sizing-content max-h-32 min-w-0 flex-1 resize-none bg-bg py-1 text-base outline-none! placeholder:text-muted" />
         {hasSomething ? (
           <button type="button" disabled={!canSend} onClick={sendAll}
             className="cursor-pointer py-1.5 text-sm font-semibold text-accent hover:opacity-70 disabled:cursor-not-allowed disabled:text-muted">

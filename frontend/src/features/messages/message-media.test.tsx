@@ -97,6 +97,10 @@ describe('photos and videos', () => {
     server.answers['POST /media'] = upload;
     await userEvent.click(again);
     expect(await chat().findByText('Тайёр')).toBeDefined();
+    choose(photo('gif', 100, 'wrong.gif'));
+    await chat().findByRole('alert');
+    await press('Фиристодан');
+    await waitFor(() => expect(chat().queryByText(/wrong.gif/)).toBeNull());
   });
 
   it('[013-AC9] [013-AC8] a file message that was not sent stays with its picture and "again"', async () => {

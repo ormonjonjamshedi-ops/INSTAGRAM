@@ -36,7 +36,7 @@ export function ChatList({ box, openId }: { box: Box; openId?: string }) {
         )}
       </header>
       {box === 'requests' && <p className="pb-3 text-xs text-muted md:px-5">{t('requestsHint')}</p>}
-      <div className="min-h-0 flex-1 overflow-y-auto md:px-2"><Rows box={box} openId={openId} /></div>
+      <div className="min-h-0 flex-1 overflow-y-auto [scrollbar-width:thin] md:px-2"><Rows box={box} openId={openId} /></div>
       {isChoosing && <NewChat onClose={() => setIsChoosing(false)} />}
     </>
   );
