@@ -12,11 +12,11 @@ type LiveFrameProps = {
 
 export function LiveFrame({ label, videoRef, isMine, onPlaying, badge, message }: LiveFrameProps) {
   return (
-    <div className="relative mx-auto flex h-[65dvh] w-full max-w-[480px] items-center justify-center overflow-hidden rounded-xl bg-black text-white">
+    <div className="always-dark relative mx-auto flex h-[65dvh] w-full max-w-[480px] items-center justify-center overflow-hidden rounded-xl bg-bg text-text">
       <video ref={videoRef} aria-label={label} autoPlay playsInline muted={isMine} onPlaying={onPlaying}
         className={`size-full object-contain ${isMine ? '-scale-x-100' : ''}`} />
-      {badge && <span className="absolute top-3 left-3 rounded bg-red-600 px-2 py-0.5 text-xs font-bold text-white">{badge}</span>}
-      {message && <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-black/80 px-6 text-center">{message}</div>}
+      {badge && <span className="absolute top-3 left-3 rounded bg-accent px-2 py-0.5 text-xs font-bold text-on-accent">{badge}</span>}
+      {message && <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-bg/80 px-6 text-center">{message}</div>}
     </div>
   );
 }
