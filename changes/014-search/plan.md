@@ -59,7 +59,7 @@ GET /api/search/explore                 200 { items: PostView[], nextCursor: nul
 - [x] T3 — Explore дар сервер · AC: 014-AC9, 014-AC10, 014-AC14 · files: backend/src/modules/search/, backend/tests/search.test.ts
 - [x] T4 — Саҳифаи «Ҷустуҷӯ»: майдон, натиҷаҳо, Explore · AC: 014-AC3, 014-AC6, 014-AC9, 014-AC11, 014-AC12, 014-AC13, 014-AC15, 014-AC16 · files: frontend/src/features/search/, frontend/src/features/follow/api.ts, frontend/src/locales/, frontend/src/shell/pages.test.tsx, frontend/src/test/fake-server.ts
 - [x] T5 — Саҳифаи `/tags/[name]` · AC: 014-AC7, 014-AC13, 014-AC16 · files: frontend/src/features/search/tag-page.tsx, frontend/src/app/(site)/tags/[name]/page.tsx, frontend/src/features/search/search.test.tsx
-- [ ] T6 — Санҷиш дар браузер, далелҳо, README, матни PR · AC: 014-AC1, 014-AC9, 014-AC12, 014-AC16 · files: README.md, changes/014-search/evidence.md
+- [x] T6 — Санҷиш дар браузер, далелҳо, README, матни PR · AC: 014-AC1, 014-AC9, 014-AC12, 014-AC16 · files: README.md, changes/014-search/evidence.md
 
 ## Coverage matrix
 
@@ -99,3 +99,4 @@ Must NOT:
 - 2026-12-25 — сохта шуд. Тасдиқ нашудааст.
 - 2026-12-25 — тасдиқи Ормон («утверждаю»), spec ва план якҷоя.
 - 2026-12-25 — T1–T5 иҷро шуданд. ↔ Матн ва суроғаи саҳифа дар файли алоҳида `use-search-text.ts`. ↔ `pages.test.tsx` `[024-AC5]`, `[024-AC11]`, `[024-AC12]` ва `routes.test.tsx` `[025-AC2]` нав шуданд: майдони ҷустуҷӯ акнун кор мекунад ва матни «Ҳоло ҷустуҷӯ нест» нест.
+- 2026-12-25 — T6 иҷро шуд: далелҳо, README, матни PR.
