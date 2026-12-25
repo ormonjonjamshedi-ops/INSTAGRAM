@@ -58,3 +58,20 @@
 | bicycle.webp | Diogo Tavares | https://unsplash.com/photos/PFZTiiJnjag |
 | field-rest.webp | Ilham Rahmansyah | https://unsplash.com/photos/DwTZwZYi9Ww |
 | tricycle.webp | Florian Klauer | https://unsplash.com/photos/GG0jOrmwqtw |
+
+## Видеоҳо
+
+Ҳамаи 10 видео худсохт мебошанд, 2026-12-25: суратҳои ҳамин рӯйхат бо ҳаракати камера, барф, борон, буғ, рӯшноӣ ва гулбаргҳои кашидашуда. Садо низ худсохт аст: мусиқӣ ва садои табиат бо ҳисоб сохта шудаанд, сабти бегона нест.
+
+| Видео | Аз суратҳо |
+|---|---|
+| reel-sea.mp4 | pier.webp, islands.webp, canal.webp |
+| reel-snow.mp4 | lake-peak.webp, snow-peaks.webp, ridge.webp |
+| reel-concert.mp4 | stage.webp, concert.webp |
+| reel-tea.mp4 | cafe.webp, tea.webp, honey.webp |
+| reel-road.mp4 | desert-road.webp, mountain-road.webp, road-sunset.webp |
+| reel-garden.mp4 | red-blossom.webp, violet.webp, leaf.webp |
+| reel-rain.mp4 | street-lights.webp, rain.webp |
+| reel-forest.mp4 | waterfall.webp, forest-river.webp, green-hills.webp |
+| reel-evening.mp4 | sunset-trees.webp, road-sunset.webp, night-river.webp |
+| reel-kitchen.mp4 | raspberry.webp, vegetables.webp, balcony.webp |
