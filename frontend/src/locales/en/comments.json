@@ -6,11 +6,19 @@
   "more": "Show more",
   "empty": "No comments yet",
   "reply": "Reply",
+  "menu": "Actions",
+  "time": {
+    "now": "now",
+    "minutes": "{{number}} min",
+    "hours": "{{number}} h",
+    "days": "{{number}} d",
+    "weeks": "{{number}} w"
+  },
   "cancel": "Cancel",
   "actionFailed": "It did not work. Try again.",
   "replies": {
     "show": "View replies ({{number}})",
-    "hide": "Hide replies"
+    "hide": "Hide"
   },
   "likes": {
     "number": "Likes: {{number}}",
@@ -25,10 +33,11 @@
   },
   "form": {
     "label": "Your comment",
+    "placeholder": "Add a comment…",
     "replyTo": "Reply to {{name}}",
     "counter": "{{number}} of {{max}}",
     "tooLong": "The text is too long",
-    "send": "Send",
+    "send": "Post",
     "sending": "Sending",
     "errors": {
       "noAnswer": "The server did not answer. Maybe the comment is already written: check the list before you send it again.",

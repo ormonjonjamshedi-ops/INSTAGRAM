@@ -26,7 +26,7 @@ export function Comments({ post }: { post: PostView }) {
       <h2 id={titleId} className="mb-3 font-semibold">{t('title', { number: post.counts.comments })}</h2>
       {canReact && <CommentForm postId={post.id} mainId={null} label={t('form.label')} />}
       <ListFrame list={list}>
-        {comments.length === 0 && <p className="py-6 text-center text-sm text-muted">{t('empty')}</p>}
+        {comments.length === 0 && <p className="py-6 text-center text-xs text-muted">{t('empty')}</p>}
         <ul className="flex flex-col gap-5 pt-4">
           {comments.map((comment) => <Thread key={comment.id} postId={post.id} comment={comment} canReact={canReact} />)}
         </ul>

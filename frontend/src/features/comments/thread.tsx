@@ -1,6 +1,7 @@
 // One comment with its replies and the form of a reply. There is only one level of replies.
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { textButton } from '../../shared/ui/button-style';
 import { useCommentList, withoutRepeats, type CommentView } from './api';
 import { CommentForm } from './comment-form';
 import { CommentItem } from './comment-item';
@@ -27,7 +28,8 @@ export function Thread({ postId, comment, canReact }: ThreadProps) {
       <div className="ml-11">
         {replies > 0 && (
           <button type="button" aria-expanded={isOpen} onClick={() => setIsOpen(!isOpen)}
-            className="cursor-pointer py-1 text-xs font-semibold text-muted hover:opacity-70">
+            className={`mt-2 flex items-center gap-3 py-1 ${textButton}`}>
+            <span aria-hidden className="h-px w-6 bg-muted" />
             {isOpen ? t('replies.hide') : t('replies.show', { number: replies })}
           </button>
         )}
