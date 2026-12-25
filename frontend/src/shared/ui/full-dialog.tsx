@@ -1,15 +1,16 @@
 // A window over the page: over all of it, or smaller with its own `className`. The browser itself keeps the keyboard inside and gives the focus back at the end.
-import { useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 
 type FullDialogProps = {
   label: string;
   onClose: () => void; // the Escape key
   children: ReactNode;
   className?: string; // the size and the place
+  style?: CSSProperties; // only for sizes that are measured
   closesOutside?: boolean; // does a press beside the window close it?
 };
 
-export function FullDialog({ label, onClose, children, className = 'm-0 h-dvh w-full', closesOutside = false }: FullDialogProps) {
+export function FullDialog({ label, onClose, children, className = 'm-0 h-dvh w-full', style, closesOutside = false }: FullDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const isPressedOutside = useRef(false);
 
@@ -25,7 +26,7 @@ export function FullDialog({ label, onClose, children, className = 'm-0 h-dvh w-
   }, []);
 
   return (
-    <dialog ref={dialog} aria-label={label} tabIndex={-1}
+    <dialog ref={dialog} aria-label={label} tabIndex={-1} style={style}
       onCancel={(event) => {
         if (event.target !== event.currentTarget) return; // the window for choosing a file was closed, not this one
         event.preventDefault();

@@ -176,7 +176,7 @@ export function ReelVideo({ file, label, isCurrent, isMuted, onMute, speed, isLo
       )}
 
       <button type="button" aria-label={isMuted ? t('soundOn') : t('soundOff')} title={isMuted ? t('soundOn') : t('soundOff')} onClick={() => onMute(!isMuted)}
-        className={`absolute top-[max(0.75rem,env(safe-area-inset-top))] right-3 z-10 cursor-pointer p-2 hover:opacity-80 ${round}`}>
+        className={`in-data-small:invisible absolute top-[max(0.75rem,env(safe-area-inset-top))] right-3 z-10 cursor-pointer p-2 hover:opacity-80 ${round}`}>
         {isMuted ? <VolumeX aria-hidden className="size-5" /> : <Volume2 aria-hidden className="size-5" />}
       </button>
 

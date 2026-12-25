@@ -61,9 +61,9 @@ function ReelsScreen({ id }: { id: string | undefined }) {
 
   return (
     // On a phone it covers everything above the menu at the bottom.
-    <section aria-label={t('title')} className="dark-on-phone fixed inset-x-0 top-0 bottom-[calc(2.8125rem+env(safe-area-inset-bottom))] z-20 bg-bg text-text md:relative md:inset-auto md:z-0 md:h-dvh">
+    <section aria-label={t('title')} className="group/reels dark-on-phone fixed inset-x-0 top-0 bottom-[calc(2.8125rem+env(safe-area-inset-bottom))] z-20 bg-bg text-text md:relative md:inset-auto md:z-0 md:h-dvh">
       <h1 className="sr-only">{t('title')}</h1>
-      <div role="group" aria-label={t('tabs.name')} className="always-dark pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-center gap-5 pt-[max(0.75rem,env(safe-area-inset-top))] md:pt-7">
+      <div role="group" aria-label={t('tabs.name')} className="group-has-[[data-small]]/reels:invisible always-dark pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-center gap-5 pt-[max(0.75rem,env(safe-area-inset-top))] md:pt-7">
         {tabs.map((name) => (
           <button key={name} type="button" aria-pressed={name === tab} onClick={() => { setTab(name); setSeen([]); }}
             className={`on-video pointer-events-auto cursor-pointer px-1 py-1 text-base font-semibold ${name === tab ? 'text-text' : 'text-text opacity-60 hover:opacity-80'}`}>
