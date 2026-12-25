@@ -10,7 +10,7 @@ export const anna: Me = {
 
 export const profileOf = (user: Me, changes: Partial<Profile> = {}): Profile => ({
   id: user.id, username: user.username, fullName: user.fullName, bio: user.bio, avatarUrl: user.avatarUrl, phone: null,
-  counts: { posts: 0, followers: 0, following: 0 }, isMe: true, followState: 'none', isPrivate: false, canViewContent: true, ...changes,
+  counts: { posts: 0, followers: 0, following: 0 }, isMe: true, followState: 'none', isPrivate: false, canViewContent: true, isBlocked: false, ...changes,
 });
 
 export const refuse = (status: number, code: string, fields?: Record<string, string>) =>
@@ -55,6 +55,7 @@ export function startFakeServer(me: Me | null = anna) {
     if (path === 'GET /reels' || path === 'GET /me/liked-reels' || /^GET \/(users|posts)\/[^/]+\/(reels|likes)$/.test(path)) return Response.json({ items: [], nextCursor: null });
     if (path === 'GET /feed') return Response.json({ items: [], nextCursor: null });
     if (/^GET \/users\/[^/]+\/reposts$/.test(path)) return Response.json({ items: [], nextCursor: null });
+    if (path === 'GET /me/blocked') return Response.json({ items: [], nextCursor: null });
     if (path === 'GET /me/saved') return Response.json({ items: [], nextCursor: null });
     if (what === 'PATCH /me') Object.assign((state.me = { ...state.me }), body);
     if (what.startsWith('POST /media')) return Response.json({ media: { id: 'photo', url: '/api/media/photo' } }, { status: 201 });

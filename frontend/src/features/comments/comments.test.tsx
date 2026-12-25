@@ -374,7 +374,7 @@ describe('likes and deleting', () => {
 
   it('[009-AC13] others have no delete button', async () => {
     await openPost([commentOf('1')]);
-    expect(button('Амалҳо')).toBeNull();
+    await press('Амалҳо'); // "Report" is there (017)
     expect(button('Нест кардан')).toBeNull();
   });
 

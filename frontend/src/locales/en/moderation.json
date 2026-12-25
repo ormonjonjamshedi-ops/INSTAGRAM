@@ -1,0 +1,36 @@
+{
+  "menu": "Actions",
+  "close": "Close",
+  "cancel": "Cancel",
+  "failed": "It did not work. Try again.",
+  "block": {
+    "open": "Block",
+    "question": "Block {{name}}?",
+    "about": "You will no longer see each other: the profile, posts, stories, comments and the chat will be hidden. You will stop following each other. They will not be notified.",
+    "yes": "Block",
+    "undo": "Unblock",
+    "undoFor": "Unblock: {{name}}",
+    "blocked": "You have blocked this person",
+    "blockedAbout": "Unblock them to see their posts and send messages.",
+    "list": "Blocked accounts",
+    "empty": "You have not blocked anyone"
+  },
+  "report": {
+    "open": "Report",
+    "post": "Why are you reporting this post?",
+    "comment": "Why are you reporting this comment?",
+    "user": "Why are you reporting this account?",
+    "about": "The owner will not know who reported it.",
+    "sending": "Sending",
+    "thanks": "Thanks for letting us know",
+    "thanksAbout": "An admin will look at your report.",
+    "done": "Done",
+    "gone": "This is no longer available."
+  },
+  "reasons": {
+    "SPAM": "Spam",
+    "ABUSE": "Harassment or insult",
+    "INAPPROPRIATE": "Inappropriate content",
+    "OTHER": "Something else"
+  }
+}

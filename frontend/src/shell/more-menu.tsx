@@ -1,5 +1,5 @@
-// The "More" button. It opens a small window with the language, the theme, the password and logout.
-import { Check, KeyRound, LogOut, Moon, Sun } from 'lucide-react';
+// The "More" button. It opens a small window with the language, the theme, the blocked people, the password and logout.
+import { Ban, Check, KeyRound, LogOut, Moon, Sun } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import Link from 'next/link';
@@ -12,7 +12,7 @@ import { iconStyle, itemStyle, nameStyle } from './item-style';
 const themeIcons = { light: Sun, dark: Moon };
 
 export function MoreMenu() {
-  const { t, i18n } = useTranslation(['shell', 'auth', 'form']);
+  const { t, i18n } = useTranslation(['shell', 'auth', 'form', 'moderation']);
   const logout = useLogout();
   const [isOpen, setIsOpen] = useState(false);
   const [currentTheme, setCurrentTheme] = useState(getTheme);
@@ -62,6 +62,10 @@ export function MoreMenu() {
 
             <hr className="my-2 border-border" />
 
+            <Link href="/settings/blocked" className={lineStyle} onClick={() => setIsOpen(false)}>
+              <Ban aria-hidden className="size-4.5" />
+              {t('moderation:block.list')}
+            </Link>
             <Link href="/settings/account" className={lineStyle} onClick={() => setIsOpen(false)}>
               <KeyRound aria-hidden className="size-4.5" />
               {t('auth:password.title')}

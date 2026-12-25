@@ -16,6 +16,7 @@ const pages = {
   '/settings/profile': 'Таҳрири профил',
   '/stories/archive': 'Архиви story',
   '/settings/account': 'Иваз кардани парол',
+  '/settings/blocked': 'Шумо касеро блок накардаед',
 };
 
 beforeEach(() => {
