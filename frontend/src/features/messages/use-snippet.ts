@@ -4,8 +4,14 @@ import type { Message } from './api';
 /** Shows a message in one line for the list: "You: hello". */
 export function useSnippet() {
   const { t } = useTranslation('messages');
-  return (message: Pick<Message, 'isMine' | 'text'>) => {
-    const text = message.text ?? '';
+  return (message: Message) => {
+    const text = message.text ?? t(nameOf(message));
     return message.isMine ? t('mine', { text }) : text;
   };
+}
+
+function nameOf({ kind, file }: Message) {
+  if (kind === 'POST') return 'post';
+  if (file?.kind === 'AUDIO') return 'voice';
+  return file?.kind === 'VIDEO' ? 'video' : 'photo';
 }

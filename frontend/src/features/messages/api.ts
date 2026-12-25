@@ -14,6 +14,9 @@ export type Message = {
   post: { id: string; author: Card; caption: string; cover: { kind: 'IMAGE' | 'VIDEO'; url: string } | null } | null; // null = I may not see it
 };
 
+/** What is inside a message, without who has sent it. */
+export type Content = Pick<Message, 'kind' | 'text' | 'file' | 'post'>;
+
 export type Conversation = {
   id: string;
   person: Card | null; // null = the account is deleted

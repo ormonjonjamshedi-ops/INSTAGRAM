@@ -20,3 +20,9 @@ const HOUR = 60 * 60 * 1000;
 /** Is there a long pause between two messages? Then the time stands between them. */
 export const isLongPause = (before: string | undefined, after: string) =>
   before === undefined || new Date(after).getTime() - new Date(before).getTime() > HOUR;
+
+/** 65 seconds are 1:05 */
+export function clockOf(seconds: number): string {
+  const whole = Math.round(seconds);
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
+}

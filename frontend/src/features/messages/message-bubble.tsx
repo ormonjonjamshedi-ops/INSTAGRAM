@@ -25,7 +25,7 @@ export function MessageBubble({ conversationId, person, message, isLastOfGroup }
     <div className={rowStyle(isMine)}>
       {!isMine && (isLastOfGroup ? <Avatar url={person?.avatarUrl} className="size-7" /> : <span className="w-7 shrink-0" />)}
       <span className="sr-only">{isMine ? t('you') : person?.fullName ?? t('deletedUser')}</span>
-      <MessageContent message={message} />
+      <MessageContent content={message} isMine={isMine} />
       {isMine && (
         // A computer shows the button under the mouse, a phone shows it always.
         <button type="button" aria-label={t('delete')} title={t('delete')} onClick={() => setIsAsking(true)}

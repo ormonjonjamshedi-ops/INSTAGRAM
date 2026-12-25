@@ -34,7 +34,12 @@ export function stubRecorder() {
   const getUserMedia = async () => {
     if (recorder.error) throw new DOMException('no', recorder.error);
     recorder.openMicrophones += 1;
-    return { getTracks: () => [{ stop: () => { recorder.openMicrophones -= 1; } }] };
+    let isOn = true;
+    const stop = () => { // stopping twice is allowed
+      if (isOn) recorder.openMicrophones -= 1;
+      isOn = false;
+    };
+    return { getTracks: () => [{ stop }] };
   };
   Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia }, configurable: true });
 }

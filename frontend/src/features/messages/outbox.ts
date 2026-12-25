@@ -2,14 +2,15 @@
 // also when I open another conversation. Loading the whole page again forgets them.
 import { skipToken, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { api, ApiError } from '../../shared/api/client';
-import { changeMessages, refreshConversation, type Message } from './api';
+import { changeMessages, refreshConversation, type Content, type Message } from './api';
 
 /** What the server needs to write a message. */
-export type Draft = { text: string };
+type Draft = { text: string | null } | { mediaId: string } | { postId: string };
+const draftOf = ({ text, file }: Content): Draft => (file ? { mediaId: file.id } : { text });
 
 export type Outgoing = {
   id: string; // the message keeps this id on the server, so sending it twice writes it once
-  draft: Draft;
+  content: Content;
   state: 'sending' | 'failed';
   reason?: 'noAnswer' | 'wait' | 'gone' | 'failed'; // why it has failed
 };
@@ -26,8 +27,8 @@ export function useOutbox(conversationId: string) {
 
   return {
     items,
-    send(draft: Draft) {
-      const outgoing: Outgoing = { id: crypto.randomUUID(), draft, state: 'sending' };
+    send(content: Content) {
+      const outgoing: Outgoing = { id: crypto.randomUUID(), content, state: 'sending' };
       client.setQueryData<Outgoing[]>(keyOf(conversationId), (old = []) => [...old, outgoing]);
       void sendInLine(client, conversationId, outgoing);
     },
@@ -48,9 +49,9 @@ function sendInLine(client: QueryClient, conversationId: string, outgoing: Outgo
   return line;
 }
 
-async function sendNow(client: QueryClient, conversationId: string, { id, draft }: Outgoing): Promise<void> {
+async function sendNow(client: QueryClient, conversationId: string, { id, content }: Outgoing): Promise<void> {
   try {
-    const message = await sendMessage(conversationId, id, draft);
+    const message = await sendMessage(conversationId, id, draftOf(content));
     await changeMessages(client, conversationId, (messages, part) =>
       (part === 0 ? [message, ...messages.filter((old) => old.id !== id)] : messages));
     removeOutgoing(client, conversationId, id);

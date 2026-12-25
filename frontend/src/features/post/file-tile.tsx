@@ -61,14 +61,14 @@ function MoveButton({ icon: Icon, label, isOff, onPress }: MoveButtonProps) {
   );
 }
 
-function Picture({ item: { name, kind, previewUrl, media } }: { item: UploadItem }) {
+export function Picture({ item: { name, kind, previewUrl, media } }: { item: UploadItem }) {
   const { t } = useTranslation('media');
   if (kind === 'photo') return <img src={previewUrl} alt="" className="size-full object-cover" />;
   if (!media) return <video src={previewUrl} aria-hidden muted playsInline preload="metadata" className="size-full object-cover opacity-50" />;
   return <video src={media.url} aria-label={t('video', { name })} controls playsInline preload="metadata" className="size-full object-contain" />;
 }
 
-function StateText({ item: { kind, state, progress, error } }: { item: UploadItem }) {
+export function StateText({ item: { kind, state, progress, error } }: { item: UploadItem }) {
   const { t } = useTranslation('media');
   if (state === 'failed') return t(error === 'NO_ANSWER' ? 'errors.NO_ANSWER' : 'errors.UNKNOWN');
   if (state === 'preparing' && kind === 'video') return t('state.percent', { percent: Math.floor(progress * 100) });

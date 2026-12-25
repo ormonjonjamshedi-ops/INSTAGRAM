@@ -41,7 +41,8 @@ async function openShare() {
 }
 
 it('[013-AC13] sends the post to several people', async () => {
-  [accept('p1'), accept('p2')];
+  accept('p1');
+  accept('p2');
   await openShare();
   expect(dialog().getByRole('button', { name: 'Линкро нусха кардан' })).toBeDefined();
   expect(dialog().queryByRole('button', { name: /^Фиристодан/ })).toBeNull();

@@ -107,15 +107,15 @@ WS     /api/live   браузер: иҷозатнома · сервер: { type:
 
 ### Қадами 3: пост
 - [x] T9 — Сервер: пост дар паём, порча аз рӯи ҳуқуқи бинанда · AC: 013-AC13, 013-AC14 · files: backend/src/modules/conversations/, backend/tests/message-files.test.ts
-- [ ] T10 — Экран: интихоби мубодила, якчанд одам, нарасидагон, порчаи пост · AC: 013-AC13, 013-AC14, 013-AC36 · files: frontend/src/features/post/share-button.tsx, frontend/src/features/messages/
+- [x] T10 — Экран: интихоби мубодила, якчанд одам, нарасидагон, порчаи пост · AC: 013-AC13, 013-AC14, 013-AC36 · files: frontend/src/features/post/share-button.tsx, frontend/src/features/messages/
 
 ### Қадами 4: сурат ва видео
 - [x] T11 — Сервер: файл дар паём, ҳуқуқи файл, тозакунӣ · AC: 013-AC9, 013-AC15, 013-AC38 · files: backend/src/core/access.ts, backend/src/modules/media/, backend/src/modules/posts/posts.service.ts, backend/src/modules/users/users.service.ts, backend/tests/message-files.test.ts
-- [ ] T12 — Экран: интихоб, хурд кардан, рафти фиристодан, нишон додан · AC: 013-AC9 · files: frontend/src/features/messages/
+- [x] T12 — Экран: интихоб, хурд кардан, рафти фиристодан, нишон додан · AC: 013-AC9 · files: frontend/src/features/messages/
 
 ### Қадами 5: овоз
 - [x] T13 — Сервер: қабул ва чен кардани овоз · AC: 013-AC35 · files: backend/src/modules/media/, backend/package.json, backend/tests/voice.test.ts
-- [ ] T14 — Экран: сабт, шунидан, бекор кардан, плеер, хатоҳои микрофон · AC: 013-AC10, 013-AC11, 013-AC12 · files: frontend/src/features/messages/
+- [x] T14 — Экран: сабт, шунидан, бекор кардан, плеер, хатоҳои микрофон · AC: 013-AC10, 013-AC11, 013-AC12 · files: frontend/src/features/messages/
 
 ### Охир
 - [ ] T15 — Се забон, равшан ва торик, 360 px, роҳ дар браузер бо ду корбар; README ва evidence · AC: 013-AC22, 013-AC31, 013-AC32, 013-AC33, 013-AC34 · files: frontend/src/locales/, frontend/src/features/messages/, README.md, changes/013-messages/evidence.md

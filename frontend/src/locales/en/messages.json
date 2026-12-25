@@ -52,5 +52,35 @@
     "wait": "Your earlier message must be accepted first",
     "gone": "This chat is not available any more",
     "failed": "Not sent"
+  },
+  "photo": "Photo",
+  "video": "Video",
+  "voice": "Voice message",
+  "post": "Post",
+  "postGone": "The post is not available",
+  "attach": "Photo or video",
+  "play": "Play",
+  "pause": "Pause",
+  "playFailed": "This voice could not be played",
+  "recording": "Recording",
+  "askingMicrophone": "Waiting for the microphone",
+  "stop": "Stop",
+  "cancelVoice": "Cancel the recording",
+  "voiceFailed": "The voice was not sent. Try again.",
+  "voiceRefused": "The server did not take this voice. Record it again.",
+  "record": {
+    "start": "Record a voice",
+    "noPermission": "The microphone is not allowed. Allow it in the settings of the browser.",
+    "noMicrophone": "No microphone was found",
+    "notSupported": "This browser cannot record a voice",
+    "recordFailed": "The voice could not be recorded"
+  },
+  "share": {
+    "title": "Share",
+    "pick": "Choose: {{name}}",
+    "send": "Send ({{number}})",
+    "tooMany": "You can choose up to {{max}} people",
+    "done": "The post was sent",
+    "lost": "These people did not get it:"
   }
 }
