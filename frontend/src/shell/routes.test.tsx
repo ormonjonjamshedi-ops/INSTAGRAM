@@ -15,7 +15,7 @@ const pages = {
   '/profile': 'anna',
   '/settings/profile': 'Таҳрири профил',
   '/stories/archive': 'Архиви story',
-  '/settings/account': 'Иваз кардани парол',
+  '/settings/account': 'Танзимоти аккаунт',
 };
 
 beforeEach(() => {

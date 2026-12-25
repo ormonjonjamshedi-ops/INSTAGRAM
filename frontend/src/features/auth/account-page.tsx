@@ -16,8 +16,9 @@ export function AccountPage() {
 
   return (
     <section className="mx-auto max-w-[350px]">
+      <h1 className="mb-6 text-xl font-bold">{t('settings')}</h1>
       <PrivacySwitch />
-      <h1 className="mb-6 text-xl font-bold">{t('password.title')}</h1>
+      <h2 className="mb-4 font-semibold">{t('password.title')}</h2>
       <Form button={t('password.button')} isSending={isPending} error={error}
         onSend={(values, form) => mutate(values, { onSuccess: () => form.reset() })}>
         <Field name="currentPassword" type="password" autoComplete="current-password" error={error} />
