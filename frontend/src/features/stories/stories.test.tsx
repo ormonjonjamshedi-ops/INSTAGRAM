@@ -205,12 +205,13 @@ describe('watching', () => {
     expect(openFile()).toBe('/api/media/f-2');
   });
 
-  it('[012-AC12] buttons: next, back, close; the first story has no "back"', async () => {
+  it('[012-AC12] the sides go on and back without arrows, close; the first story has no "back"', async () => {
     answerRow(groupOf('bobur', [storyOf('1'), storyOf('2')]));
     await openStoriesOf(/bobur/);
     expect(viewer().queryByRole('button', { name: 'Қаблӣ' })).toBeNull();
     await press('Навбатӣ');
     expect(openFile()).toBe('/api/media/f-2');
+    expect(document.querySelector('.lucide-chevron-left, .lucide-chevron-right')).toBeNull();
     await press('Қаблӣ');
     expect(openFile()).toBe('/api/media/f-1');
     await press('Пӯшидан');

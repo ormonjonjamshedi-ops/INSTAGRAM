@@ -2,13 +2,6 @@
   "home": {
     "story": "Your story"
   },
-  "messages": {
-    "list": "Chat list",
-    "chat": "Chat",
-    "empty": "No chats yet",
-    "yours": "Your messages",
-    "write": "Write a message"
-  },
   "notifications": {
     "empty": "No notifications yet"
   },
