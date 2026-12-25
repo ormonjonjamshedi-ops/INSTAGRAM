@@ -1,6 +1,6 @@
-// The line under the story of another person: a text goes to our conversation with the author (R-055).
+// A text under the story of another person: it goes to our conversation with the author, together with the story (R-055).
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useRef, useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { openConversation, refreshConversation } from '../messages/api';
 import { reasonOf, sendMessage } from '../messages/outbox';
@@ -8,20 +8,21 @@ import { reasonOf, sendMessage } from '../messages/outbox';
 const MAX_TEXT = 1000;
 
 type StoryReplyProps = {
+  field: RefObject<HTMLInputElement | null>;
   authorId: string;
+  storyId: string;
   onWriting: (isWriting: boolean) => void; // the story waits while I write
 };
 
-export function StoryReply({ authorId, onWriting }: StoryReplyProps) {
+export function StoryReply({ field, authorId, storyId, onWriting }: StoryReplyProps) {
   const { t } = useTranslation(['stories', 'messages']);
   const client = useQueryClient();
-  const field = useRef<HTMLInputElement>(null);
   const [text, setText] = useState('');
   const messageId = useRef(crypto.randomUUID()); // the second try has the same id, so the message is written once
   const { mutate, isPending, isSuccess, error, reset } = useMutation({
     mutationFn: async (typed: string) => {
       const conversation = await openConversation(authorId);
-      await sendMessage(conversation.id, messageId.current, { text: typed });
+      await sendMessage(conversation.id, messageId.current, { storyId, text: typed });
       return conversation.id;
     },
     onSuccess: (conversationId) => {

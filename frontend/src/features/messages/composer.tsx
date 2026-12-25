@@ -14,10 +14,10 @@ import { VoiceRecorder } from './voice-recorder';
 const MAX_TEXT = 1000;
 const SHOW_COUNTER_FROM = 900;
 
-const textContent = (text: string): Content => ({ kind: 'TEXT', text, file: null, post: null });
+const textContent = (text: string): Content => ({ kind: 'TEXT', text, file: null, post: null, story: null });
 const fileContent = ({ kind, media }: UploadItem): Content => ({
   // We know the real size only after the server has shown the message.
-  kind: 'FILE', text: null, post: null, file: { ...media!, kind: kind === 'photo' ? 'IMAGE' : 'VIDEO', width: 0, height: 0, durationSec: null },
+  kind: 'FILE', text: null, post: null, story: null, file: { ...media!, kind: kind === 'photo' ? 'IMAGE' : 'VIDEO', width: 0, height: 0, durationSec: null },
 });
 
 type ComposerProps = { conversationId: string; onSend: () => void };

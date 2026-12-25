@@ -1,10 +1,11 @@
 // Messages: writing, showing and deleting them.
-import { openTalks, visiblePosts } from '../../core/access.js';
+import { openTalks, visiblePosts, visibleStories } from '../../core/access.js';
 import { AppError } from '../../core/errors.js';
 import { mediaUrl } from '../../core/media-url.js';
 import type { MediaKind, MessageKind, Prisma, PrismaClient } from '../../generated/prisma/client.js';
 import { tellChanged } from '../live/live.hub.js';
 import { lockUser } from '../posts/posts.service.js';
+import { findStories, type LoneStory } from '../stories/stories.service.js';
 import type { NewMessage } from './conversations.schema.js';
 import { lockMembers, moveToMain, visibleTo, whoHears, writingOf } from './members.js';
 
@@ -19,6 +20,7 @@ export type MessageView = {
   text: string | null;
   file: { id: string; kind: MediaKind; url: string; width: number; height: number; durationSec: number | null } | null;
   post: MessagePost | null; // null in a message with a post: the viewer may not see it, or it is deleted
+  story: LoneStory | null; // the same; after 24 hours only its author sees it
 };
 
 /** The short look of a post inside a message. */
@@ -38,17 +40,19 @@ export async function toMessageViews(db: PrismaClient, viewerId: string, ids: st
   const rows = await db.message.findMany({
     where: { id: { in: ids } },
     select: {
-      id: true, number: true, senderId: true, createdAt: true, kind: true, text: true, postId: true,
+      id: true, number: true, senderId: true, createdAt: true, kind: true, text: true, postId: true, storyId: true,
       file: { select: { id: true, kind: true, width: true, height: true, durationSec: true } },
     },
   });
   const posts = await findPosts(db, viewerId, rows.flatMap((row) => row.postId ?? []));
-  const views = new Map(rows.map(({ senderId, createdAt, postId, file, ...message }) => [message.id, {
+  const stories = await findStories(db, viewerId, rows.flatMap((row) => row.storyId ?? []));
+  const views = new Map(rows.map(({ senderId, createdAt, postId, storyId, file, ...message }) => [message.id, {
     ...message,
     isMine: senderId === viewerId,
     createdAt: createdAt.toISOString(),
     file: file && { ...file, url: `/api/media/${file.id}` },
     post: posts.get(postId ?? '') ?? null,
+    story: stories.get(storyId ?? '') ?? null,
   }]));
   return ids.flatMap((id) => views.get(id) ?? []);
 }
@@ -128,9 +132,11 @@ export async function sendMessage(db: PrismaClient, myId: string, conversationId
 async function writeMessage(tx: Prisma.TransactionClient, myId: string, conversationId: string, message: NewMessage): Promise<number> {
   const { id } = message;
   if ('postId' in message) await checkPost(tx, myId, message.postId);
+  if ('storyId' in message) await checkStory(tx, myId, message.storyId);
   // Before the message is written: later two messages with files could wait for each other forever.
   if ('mediaId' in message) await lockUser(tx, myId);
-  const content = 'text' in message ? { kind: 'TEXT' as const, text: message.text }
+  const content = 'storyId' in message ? { kind: 'STORY' as const, storyId: message.storyId, text: message.text }
+    : 'text' in message ? { kind: 'TEXT' as const, text: message.text }
     : 'postId' in message ? { kind: 'POST' as const, postId: message.postId }
       : { kind: 'FILE' as const };
   const { number } = await tx.message.create({ data: { id, conversationId, senderId: myId, ...content } });
@@ -143,6 +149,13 @@ async function checkPost(tx: Prisma.TransactionClient, myId: string, postId: str
   await tx.$queryRaw`SELECT "id" FROM "Post" WHERE "id" = ${postId} FOR KEY SHARE`; // nobody deletes it until we finish
   const count = await tx.post.count({ where: { AND: [{ id: postId }, visiblePosts(myId)] } });
   if (count === 0) throw new AppError(400, 'VALIDATION_ERROR', { postId: 'INVALID' });
+}
+
+/** The same for a story: a hidden, an old and a missing one give the same answer. */
+async function checkStory(tx: Prisma.TransactionClient, myId: string, storyId: string): Promise<void> {
+  await tx.$queryRaw`SELECT "id" FROM "Story" WHERE "id" = ${storyId} FOR KEY SHARE`;
+  const count = await tx.story.count({ where: { AND: [{ id: storyId }, visibleStories(myId)] } });
+  if (count === 0) throw new AppError(400, 'VALIDATION_ERROR', { storyId: 'INVALID' });
 }
 
 /** Puts my free file into the message. Call `lockUser` before it. We do not say why a file is bad: nobody may learn about the files of others. */

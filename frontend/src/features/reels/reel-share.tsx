@@ -1,4 +1,4 @@
-// "Share" of a reel: choose people, write a text if you want, send. Or copy the link.
+// "Share" of a reel or a story: choose people, write a text if you want, send. Or copy the link of a reel.
 import { Check, Link as LinkIcon, LoaderCircle, Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -7,7 +7,7 @@ import { Avatar } from '../../shared/ui/avatar';
 import { useMe } from '../auth/use-me';
 import { usePeople, type Card } from '../follow/api';
 import { useConversations, withoutRepeats } from '../messages/api';
-import { useSendPost } from '../messages/send-post';
+import { useSendPost, type Shared } from '../messages/send-post';
 import { reelPath } from './api';
 import { SmallWindow } from './reel-window';
 
@@ -16,15 +16,15 @@ const MAX_TEXT = 1000;
 const MAX_SEARCH = 100; // the server takes no more
 const WAIT = 300; // milliseconds after the last letter
 
-type ReelShareProps = { postId: string; onClose: () => void; onSent: () => void };
+type ReelShareProps = { what: Shared; onClose: () => void; onSent: () => void };
 
-export function ReelShare({ postId, onClose, onSent }: ReelShareProps) {
-  const { t } = useTranslation(['messages', 'reels']);
+export function ReelShare({ what, onClose, onSent }: ReelShareProps) {
+  const { t } = useTranslation(['messages', 'reels', 'stories']);
   const [search, setSearch] = useState('');
   const [wanted, setWanted] = useState('');
   const [text, setText] = useState('');
   const [chosen, setChosen] = useState<Card[]>([]);
-  const { state, lost, sendTo } = useSendPost(postId);
+  const { state, lost, sendTo } = useSendPost(what);
   const isSending = state === 'sending';
 
   useEffect(() => {
@@ -41,9 +41,10 @@ export function ReelShare({ postId, onClose, onSent }: ReelShareProps) {
   }
 
   const isAfterSending = lost.length > 0;
+  const onlyThis = 'storyId' in what ? t('stories:share.onlyStory') : t('reels:share.onlyReel');
   return (
     <SmallWindow title={t('share.title')} onClose={onClose} height="h-[75dvh] md:h-[min(40rem,85dvh)]"
-      footer={isAfterSending ? undefined : chosen.length === 0 ? <CopyReelLink postId={postId} /> : (
+      footer={isAfterSending ? undefined : chosen.length === 0 ? ('postId' in what ? <CopyReelLink postId={what.postId} /> : undefined) : (
         <form className="flex flex-col gap-3" onSubmit={(event) => { event.preventDefault(); void send(chosen); }}>
           {chosen.length >= MAX_PEOPLE && <p role="status" className="text-center text-xs text-muted">{t('share.tooMany', { max: MAX_PEOPLE })}</p>}
           <input value={text} onChange={(event) => setText(event.target.value)} maxLength={MAX_TEXT} disabled={isSending} autoComplete="off"
@@ -56,7 +57,7 @@ export function ReelShare({ postId, onClose, onSent }: ReelShareProps) {
           <p className="font-semibold">{t('share.lost')}</p>
           <ul className="space-y-1 wrap-anywhere">
             {lost.map(({ person, reason, hasPost }) => (
-              <li key={person.id}>{person.username}: {hasPost && `${t('reels:share.onlyReel')}. `}{t(`failed.${reason ?? 'failed'}`)}</li>
+              <li key={person.id}>{person.username}: {hasPost && `${onlyThis}. `}{t(`failed.${reason ?? 'failed'}`)}</li>
             ))}
           </ul>
           <button type="button" disabled={isSending} onClick={() => void send(lost.map(({ person }) => person))} className={mainButton}>

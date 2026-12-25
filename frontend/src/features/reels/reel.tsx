@@ -93,7 +93,7 @@ export function Reel({ reel, loadedAt, isCurrent, isMuted, onMute, playback, onP
 
       {open === 'comments' && <ReelComments post={post} frame={frame} onClose={close} />}
       {open === 'likers' && <LikersWindow postId={post.id} onClose={close} />}
-      {open === 'share' && <ReelShare postId={post.id} onClose={close} onSent={() => { close(); setIsSent(true); }} />}
+      {open === 'share' && <ReelShare what={{ postId: post.id }} onClose={close} onSent={() => { close(); setIsSent(true); }} />}
       {open === 'menu' && <ReelMenu reel={reel} post={post} interest={interest} playback={playback} onPlayback={onPlayback} onClose={close} />}
     </article>
   );

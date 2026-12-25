@@ -38,6 +38,10 @@ export function StoryViewer({ groups: given, start, startStory, onClose }: Story
     if (step === 1) onClose();
   }
 
+  /** Kept here, so the heart is right when I come back to this story. */
+  const like = (storyId: string, isLiked: boolean) => setGroups((old) => old.map((one) =>
+    ({ ...one, stories: one.stories.map((other) => (other.id === storyId ? { ...other, isLiked } : other)) })));
+
   /** The person has deleted this story: show the next one of the same person, or close. */
   function forget(storyId: string) {
     const stories = group.stories.filter(({ id }) => id !== storyId);
@@ -50,7 +54,9 @@ export function StoryViewer({ groups: given, start, startStory, onClose }: Story
   // window: the pressed button may disappear with its story, but the keys must still work.
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
-      if ((event.target as Element).closest?.('input')) return; // these keys are for the text
+      // These keys are for the text, or for a window over the story.
+      const target = event.target instanceof Element ? event.target : null;
+      if (target?.closest('input') || target?.closest('dialog')?.parentElement?.closest('dialog')) return;
       if (event.key === 'ArrowLeft') go(-1);
       if (event.key === 'ArrowRight') go(1);
       // On a button or a link Space works as everywhere.
@@ -69,7 +75,7 @@ export function StoryViewer({ groups: given, start, startStory, onClose }: Story
       <StoryScreen key={story.id} group={group} story={story} isFirst={isFirst}
         isPaused={isPaused} onPause={setIsPaused} isMuted={isMuted} onMute={setIsMuted}
         onSeen={() => { if (!group.isMe) void sendSeen(story.id); }}
-        onGo={go} onDeleted={forget} onClose={onClose} />
+        onLike={like} onGo={go} onDeleted={forget} onClose={onClose} />
     </FullDialog>
   );
 }

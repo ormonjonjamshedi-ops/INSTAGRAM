@@ -9,8 +9,11 @@ export type Story = {
   media: PostFile;
   createdAt: string;
   isSeen: boolean;
+  isLiked: boolean; // by me
   viewCount: number | null; // only in my own stories
 };
+/** A story inside a message. */
+export type LoneStory = Story & { author: Card };
 export type StoryGroup = { author: Card; isMe: boolean; hasUnseen: boolean; stories: Story[] };
 
 /** The row above the feed: I and the people I follow. */
@@ -45,10 +48,21 @@ export function useArchive() {
   });
 }
 
-export const useViewers = (storyId: string) => useList<Card>('story-viewers', `/stories/${storyId}/viewers`, 10);
+export const useViewers = (storyId: string) => useList<Card & { hasLiked: boolean }>('story-viewers', `/stories/${storyId}/viewers`, 10);
 
 /** Tells the server that I have seen the story. If it fails, the story simply stays "new". */
 export const sendSeen = (storyId: string) => api(`/stories/${storyId}/view`, { method: 'PUT' }).catch(() => {});
+
+/** The heart changes at once. After an error it goes back. */
+export function useLikeStory(storyId: string, onLike: (isLiked: boolean) => void) {
+  const { mutate, isError } = useMutation({
+    scope: { id: `story-like-${storyId}` }, // quick presses go one after another, the last one wins
+    mutationFn: (isLiked: boolean) => api(`/stories/${storyId}/like`, { method: isLiked ? 'PUT' : 'DELETE' }),
+    onMutate: (isLiked) => onLike(isLiked),
+    onError: (_error, isLiked) => onLike(!isLiked),
+  });
+  return { press: mutate, isError };
+}
 
 export function usePublishStory(onPublished: () => void) {
   const client = useQueryClient();

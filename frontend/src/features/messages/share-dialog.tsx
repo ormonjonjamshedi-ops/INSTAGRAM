@@ -15,7 +15,7 @@ export function ShareDialog({ postId, onClose }: { postId: string; onClose: () =
   const { t } = useTranslation('messages');
   const [text, setText] = useState('');
   const [chosen, setChosen] = useState<Card[]>([]);
-  const { state, lost, sendTo } = useSendPost(postId);
+  const { state, lost, sendTo } = useSendPost({ postId });
 
   const isChosen = (person: Card) => chosen.some(({ id }) => id === person.id);
   const change = (person: Card) =>
