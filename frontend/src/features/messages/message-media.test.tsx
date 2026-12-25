@@ -63,7 +63,7 @@ async function openChat(messages: Message[] = [], changes: Partial<Conversation>
 }
 
 describe('photos and videos', () => {
-  it('[013-AC9] [026-AC2] chosen files go by themselves, one after another, and the text stays in the field', async () => {
+  it('[013-AC9] [029-AC2] chosen files go by themselves, one after another, and the text stays in the field', async () => {
     await openChat();
     await userEvent.type(chat().getByLabelText('Паём нависед'), 'look');
     choose(photo('png', 100, 'one.png'), videoFile('two.mov'));
@@ -75,14 +75,14 @@ describe('photos and videos', () => {
     await waitFor(() => expect(chat().queryByRole('listitem', { name: 'two.mov' })).toBeNull());
   });
 
-  it('[026-AC2] more than ten files all go', async () => {
+  it('[029-AC2] more than ten files all go', async () => {
     await openChat();
     choose(...Array.from({ length: 12 }, (_, i) => photo('png', 100, `${i}.png`)));
     await waitFor(() => expect(bodies()).toHaveLength(12));
     expect(chat().queryByRole('alert')).toBeNull();
   });
 
-  it('[026-AC2] shows the progress in the chat and can be cancelled', async () => {
+  it('[029-AC2] shows the progress in the chat and can be cancelled', async () => {
     video.waits = true;
     await openChat();
     choose(videoFile('two.mp4'));
@@ -93,7 +93,7 @@ describe('photos and videos', () => {
     expect(bodies()).toEqual([]);
   });
 
-  it('[026-AC3] a wrong file gets its reason, a file that did not load has "again"', async () => {
+  it('[029-AC3] a wrong file gets its reason, a file that did not load has "again"', async () => {
     await openChat();
     choose(photo('gif', 100, 'wrong.gif'));
     expect((await chat().findByRole('alert')).textContent).toBe('wrong.gif: Танҳо JPG, PNG, WebP, MP4, WebM ё MOV');
@@ -108,7 +108,7 @@ describe('photos and videos', () => {
     await waitFor(() => expect(bodies()).toHaveLength(1));
   });
 
-  it('[026-AC3] a file whose loading has not ended is not sent after I leave the chat', async () => {
+  it('[029-AC3] a file whose loading has not ended is not sent after I leave the chat', async () => {
     let answer = (_response: Response) => {};
     server.answers['POST /media'] = () => new Promise((resolve) => { answer = resolve; });
     await openChat();
@@ -290,7 +290,7 @@ describe('recording a voice', () => {
     await waitFor(() => expect(recorder.usedType).toBe('audio/webm;codecs=opus'));
   });
 
-  it('[026-AC4] shows how loud the sound is while recording', async () => {
+  it('[029-AC4] shows how loud the sound is while recording', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     recorder.loudness = 0.25;
     await openChat();
@@ -307,7 +307,7 @@ describe('recording a voice', () => {
     expect(recorder.openContexts).toBe(0);
   });
 
-  it('[026-AC5] a voice without any sound says so and is not sent', async () => {
+  it('[029-AC5] a voice without any sound says so and is not sent', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     recorder.loudness = 0;
     await openChat();
@@ -320,7 +320,7 @@ describe('recording a voice', () => {
     expect(await chat().findByLabelText('Паём нависед')).toBeDefined();
   });
 
-  it('[026-AC5] a browser that cannot measure the sound still sends', async () => {
+  it('[029-AC5] a browser that cannot measure the sound still sends', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     recorder.loudness = null;
     await openChat();

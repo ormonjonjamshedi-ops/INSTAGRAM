@@ -114,7 +114,7 @@ it('[013-AC22] both people are told about a new, a deleted and a read message, a
   expect(v.changed()).toEqual([]);
 });
 
-it('[026-AC10] both people are told about a reaction and about its end, a stranger is not', async () => {
+it('[029-AC10] both people are told about a reaction and about its end, a stranger is not', async () => {
   await follow(anna, bobur);
   await follow(bobur, anna);
   const talk = await open(anna, bobur);

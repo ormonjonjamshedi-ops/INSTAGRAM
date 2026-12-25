@@ -6,7 +6,7 @@ const css = readFileSync(new URL('./theme.css', `file://${import.meta.dirname.re
 
 /** The line with the colours of the ring of a new story (CR-017). */
 const ring = css.match(/--background-image-story-ring:[^;]*;/)?.[0];
-const mine = css.match(/--background-image-my-message:[^;]*;/)?.[0]; // my own message (CR-025)
+const mine = css.match(/--background-image-my-message:[^;]*;/)?.[0]; // my own message (CR-028)
 const withoutGradients = css.replace(ring ?? '', '').replace(mine ?? '', '');
 
 describe('colours', () => {
@@ -30,7 +30,7 @@ describe('colours', () => {
     expect(coloured.map((f) => f.replaceAll('\\', '/'))).toEqual(['features/stories/story-ring.tsx']);
   });
 
-  it('[026-AC1] only my messages have the purple, and white can be read on both ends', () => {
+  it('[029-AC1] only my messages have the purple, and white can be read on both ends', () => {
     const ends = mine?.match(/#[0-9a-f]{6}/g) ?? [];
     expect(ends).toEqual(['#a033ff', '#3b5bff']);
     for (const end of ends) {

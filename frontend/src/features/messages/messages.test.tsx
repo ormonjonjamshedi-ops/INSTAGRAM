@@ -161,7 +161,7 @@ describe('a chat', () => {
     expect(frame.scrollTop).toBe(-300);
   });
 
-  it('[013-AC34] [026-AC1] mine is purple and blue on the right, the other one is grey on the left', async () => {
+  it('[013-AC34] [029-AC1] mine is purple and blue on the right, the other one is grey on the left', async () => {
     await openChat({}, [messageOf('2', { isMine: true }), messageOf('1')]);
     const [other, mine] = ['text 1', 'text 2'].map((text) => chat().getByText(text)) as [HTMLElement, HTMLElement];
     const rowOf = (text: HTMLElement) => text.closest<HTMLElement>('.group')!;

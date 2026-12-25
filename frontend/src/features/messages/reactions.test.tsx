@@ -47,7 +47,7 @@ async function openChat(changes: Partial<Message> = {}, talk: Partial<Conversati
 }
 
 describe('choosing', () => {
-  it('[026-AC6] the row has six emojis, "+" opens the big list', async () => {
+  it('[029-AC6] the row has six emojis, "+" opens the big list', async () => {
     await openChat();
     await openRow();
     const names = () => row().getAllByRole('button').map((one) => one.textContent);
@@ -59,12 +59,12 @@ describe('choosing', () => {
     await waitFor(() => expect(sent()).toEqual([['PUT', '🔥']]));
   });
 
-  it('[026-AC6] every emoji of the list is one emoji and stands there once', () => {
+  it('[029-AC6] every emoji of the list is one emoji and stands there once', () => {
     expect(allEmojis.filter((one) => !/^\p{RGI_Emoji}$/v.test(one))).toEqual([]);
     expect(new Set(allEmojis).size).toBe(allEmojis.length);
   });
 
-  it('[026-AC7] it is seen at once; another one takes its place; the same one takes it away', async () => {
+  it('[029-AC7] it is seen at once; another one takes its place; the same one takes it away', async () => {
     server.answers['PUT /messages/m/reaction'] = () => new Promise(() => {});
     await openChat();
     await openRow();
@@ -85,7 +85,7 @@ describe('choosing', () => {
     await waitFor(() => expect(sent().at(-1)).toEqual(['DELETE', undefined]));
   });
 
-  it('[026-AC6] a long press of a finger opens the row, a moving finger does not', async () => {
+  it('[029-AC6] a long press of a finger opens the row, a moving finger does not', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     await openChat();
     const text = chat().getByText('text m');
@@ -103,7 +103,7 @@ describe('choosing', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('[026-AC11] a request has no reactions until it is accepted', async () => {
+  it('[029-AC11] a request has no reactions until it is accepted', async () => {
     await openChat({}, { isRequest: true });
     expect(chat().queryByRole('button', { name: 'Реаксия гузоштан' })).toBeNull();
     await userEvent.dblClick(chat().getByText('text m'));
@@ -112,7 +112,7 @@ describe('choosing', () => {
 });
 
 describe('two presses', () => {
-  it('[026-AC8] put a heart on a text and take it away', async () => {
+  it('[029-AC8] put a heart on a text and take it away', async () => {
     await openChat();
     await userEvent.dblClick(chat().getByText('text m'));
     await waitFor(() => expect(sent()).toEqual([['PUT', '❤️']]));
@@ -122,7 +122,7 @@ describe('two presses', () => {
     await waitFor(() => expect(sent().at(-1)).toEqual(['DELETE', undefined]));
   });
 
-  it('[026-AC8] a photo: two presses put a heart, one opens it', async () => {
+  it('[029-AC8] a photo: two presses put a heart, one opens it', async () => {
     const open = vi.spyOn(window, 'open').mockReturnValue(null);
     await openChat({ kind: 'FILE', text: null, file: photo });
     const picture = chat().getByRole('img', { name: 'Сурат' });
@@ -134,7 +134,7 @@ describe('two presses', () => {
     expect(sent()).toHaveLength(1);
   });
 
-  it('[026-AC8] a video has its own presses', async () => {
+  it('[029-AC8] a video has its own presses', async () => {
     await openChat({ kind: 'FILE', text: null, file: { ...photo, kind: 'VIDEO' } });
     await userEvent.dblClick(chat().getByLabelText('Видео'));
     expect(sent()).toEqual([]);
@@ -142,7 +142,7 @@ describe('two presses', () => {
 });
 
 describe('who and errors', () => {
-  it('[026-AC9] the list shows the people, I take my own away there', async () => {
+  it('[029-AC9] the list shows the people, I take my own away there', async () => {
     await openChat({ reactions: [his('👍'), mine('😂')] });
     await userEvent.click(chat().getByRole('button', { name: 'Реаксияҳо: 👍 😂' }));
     const people = within(screen.getByRole('dialog', { name: 'Реаксияҳо' }));
@@ -153,7 +153,7 @@ describe('who and errors', () => {
     await waitFor(() => expect(sent()).toEqual([['DELETE', undefined]]));
   });
 
-  it('[026-AC13] an error brings the old reaction back and says so', async () => {
+  it('[029-AC13] an error brings the old reaction back and says so', async () => {
     server.answers['PUT /messages/m/reaction'] = noNetwork;
     await openChat({ reactions: [mine('😂')] });
     server.answers['GET /conversations/c1/messages'] = noNetwork;
@@ -163,14 +163,14 @@ describe('who and errors', () => {
     expect(label()).toBe('😂');
   });
 
-  it('[026-AC7] an older server without reactions breaks nothing', async () => {
+  it('[029-AC7] an older server without reactions breaks nothing', async () => {
     await openChat({ reactions: undefined });
     expect(chat().getByText('text m')).toBeDefined();
     expect(label()).toBeNull();
   });
 });
 
-it('[026-AC14] all three languages have the same words of messages', () => {
+it('[029-AC14] all three languages have the same words of messages', () => {
   const keys = (part: object, path = ''): string[] =>
     Object.entries(part).flatMap(([key, value]) => (typeof value === 'object' ? keys(value, `${path}${key}.`) : `${path}${key}`)).sort();
   expect(keys(tg)).toEqual(expect.arrayContaining(['loudness', 'voiceSilent', 'reactions.choose', 'reactions.failed']));
