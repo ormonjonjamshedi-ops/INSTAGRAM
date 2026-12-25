@@ -51,6 +51,8 @@ model User {
   commentLikes CommentLike[]
   savedPosts   SavedPost[]
   reposts      Repost[]
+  stories      Story[]
+  storyViews   StoryView[]
   following    Follow[]      @relation("Follower")
   followers    Follow[]      @relation("Target")
 }
@@ -111,6 +113,7 @@ model Media {
   owner       User      @relation("MediaOwner", fields: [ownerId], references: [id], onDelete: Cascade)
   post        Post?     @relation(fields: [postId], references: [id], onDelete: Cascade)
   avatarOf    User?     @relation("Avatar")
+  story       Story?
   blob        MediaBlob?
 
   @@index([postId, position])
@@ -201,4 +204,29 @@ model Repost {
   @@unique([userId, postId])
   @@index([postId])
   @@index([userId, createdAt])
+}
+
+model Story {
+  id        String   @id @default(uuid())
+  authorId  String
+  mediaId   String   @unique
+  createdAt DateTime @default(now())
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  media     Media    @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+
+  views StoryView[]
+
+  @@index([authorId, createdAt])
+}
+
+model StoryView {
+  storyId   String
+  userId    String
+  createdAt DateTime @default(now())
+  story     Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([storyId, userId])
+  @@index([storyId, createdAt])
+  @@index([userId])
 }
