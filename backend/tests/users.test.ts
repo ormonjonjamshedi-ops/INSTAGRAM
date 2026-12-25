@@ -19,7 +19,7 @@ describe('editing', () => {
   it('[003-AC7] saves every field and shows it at once', async () => {
     const changes = { fullName: 'Анна Нав', username: 'Anna.New', phone: '+992911111111', bio: 'Салом\r\nдунё', birthDate: '2000-02-29', phoneVisible: true };
     const saved = await anna.patch('/api/me', changes).expect(200);
-    const expected = { ...changes, username: 'anna.new', bio: 'Салом\nдунё', id: anna.id, email: anna.email, avatarUrl: null };
+    const expected = { ...changes, username: 'anna.new', bio: 'Салом\nдунё', id: anna.id, email: anna.email, avatarUrl: null, isAdmin: false };
     expect(saved.body.user).toEqual(expected);
     expect((await anna.get('/api/me')).body.user).toEqual(expected);
   });
