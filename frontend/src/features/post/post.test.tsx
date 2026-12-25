@@ -47,7 +47,7 @@ describe('the page of a post', () => {
     expect(author.getAttribute('href')).toBe('/u/bobur');
     expect(author.querySelector('img')?.getAttribute('src')).toBe('/api/media/face');
     expect(main().getByText('24.12.2026, 22:50')).toBeDefined();
-    const text = main().getByText(/Салом\s+дунё #субҳ/);
+    const text = main().getByText(/Салом\s+дунё/);
     expect(text.textContent).toBe('Салом\nдунё #субҳ');
     expect(text.className).toContain('whitespace-pre-line');
     expect(main().getByRole('img', { name: 'Сурати 1 аз 1' }).getAttribute('src')).toBe('/api/media/a');
