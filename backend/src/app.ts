@@ -6,6 +6,7 @@ import { prisma } from './core/prisma.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
 import { followRequestRoutes, followRoutes, myFollowerRoutes, privacyRoutes } from './modules/follows/follows.routes.js';
 import { healthRoutes } from './modules/health/health.routes.js';
+import { likeRoutes } from './modules/likes/likes.routes.js';
 import { mediaRoutes } from './modules/media/media.routes.js';
 import { postRoutes, userPostRoutes } from './modules/posts/posts.routes.js';
 import { meRoutes } from './modules/users/me.routes.js';
@@ -29,6 +30,7 @@ export function createApp(db = prisma(), appOrigin = 'http://localhost:5173'): E
   app.use('/api/users', followRoutes(db)); // стоит раньше usersRoutes: suggestions здесь не имя человека
   app.use('/api/users', usersRoutes(db));
   app.use('/api/media', mediaRoutes(db));
+  app.use('/api/posts', likeRoutes(db));
   app.use('/api/posts', saveRoutes(db));
   app.use('/api/posts', postRoutes(db));
   app.use('/api/users', userPostRoutes(db));

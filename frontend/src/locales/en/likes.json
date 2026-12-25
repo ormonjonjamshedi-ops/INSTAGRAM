@@ -1,0 +1,7 @@
+{
+  "add": "Like ({{number}})",
+  "remove": "Remove like ({{number}})",
+  "comments": "Comments ({{number}})",
+  "failed": "It did not work. Try again.",
+  "onlyLook": "You can only view this post."
+}

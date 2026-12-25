@@ -21,9 +21,9 @@ export function ShareButton({ postId }: { postId: string }) {
 
   return (
     <div className="flex flex-wrap items-center gap-3 py-2 text-sm">
-      <button type="button" onClick={() => void copy()} className="flex cursor-pointer items-center gap-2 py-1 font-semibold hover:opacity-70">
-        <Send aria-hidden className="size-5" />
-        {t('share.button')}
+      <button type="button" onClick={() => void copy()} title={t('share.button')} className="flex cursor-pointer items-center gap-2 py-1 font-semibold hover:opacity-70">
+        <Send aria-hidden className="size-6" />
+        <span className="sr-only">{t('share.button')}</span>
       </button>
       {result === 'done' && <span role="status" className="text-muted">{t('share.done')}</span>}
       {result === 'failed' && <span role="alert" className="text-muted">{t('share.failed')}</span>}
