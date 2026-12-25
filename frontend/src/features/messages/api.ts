@@ -9,8 +9,9 @@ export type Message = {
   number: number; // a newer message has a bigger number
   isMine: boolean;
   sender?: Card | null; // null = the account is deleted. An older server does not send this and the next two
-  event?: 'CREATED' | 'ADDED' | 'REMOVED' | 'LEFT' | 'NAMED' | 'PHOTO' | null; // a line about the group: the sender did it
+  event?: 'CREATED' | 'ADDED' | 'REMOVED' | 'LEFT' | 'NAMED' | 'PHOTO' | 'CALL' | 'MISSED' | null; // a line about the group or a call: the sender did it
   target?: Card | null; // whom he added or removed
+  durationSec?: number | null; // how long the call was
   createdAt: string;
   kind: 'TEXT' | 'FILE' | 'POST' | 'STORY' | 'EVENT';
   text: string | null;
@@ -36,6 +37,7 @@ export type Conversation = {
   person: Card | null; // null = the account is deleted, or it is a group
   group?: Group | null; // null = a talk of two people; an older server does not send it
   isRequest: boolean;
+  canCall?: boolean; // both have accepted the talk. An older server does not send it
   writing: 'OPEN' | 'WAIT' | 'GONE'; // WAIT = a private account has not accepted my first message yet
   isUnread: boolean;
   last: Message | null;

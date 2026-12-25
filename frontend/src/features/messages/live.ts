@@ -6,6 +6,7 @@ import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { api, ApiError } from '../../shared/api/client';
 import { endSession } from '../../shared/api/query-client';
+import { refreshCalls } from '../calls/api';
 import { refreshConversation } from './api';
 
 const FIRST_WAIT = 1_000;
@@ -48,6 +49,7 @@ function keepConnected(client: QueryClient): () => void {
         refreshAll(client); // something could come while there was no connection
       }
       if (message.type === 'changed' && message.conversationId) refreshConversation(client, message.conversationId);
+      if (message.type === 'call') void refreshCalls(client);
     };
     socket.onclose = () => {
       socket = undefined;
@@ -83,5 +85,5 @@ function keepConnected(client: QueryClient): () => void {
 const liveAddress = () => `${(process.env.SERVER_ADDRESS ?? '').replace(/^http/, 'ws')}/api/live`;
 
 function refreshAll(client: QueryClient) {
-  for (const key of ['conversations', 'conversation', 'messages']) void client.invalidateQueries({ queryKey: [key] });
+  for (const key of ['conversations', 'conversation', 'messages', 'calls']) void client.invalidateQueries({ queryKey: [key] });
 }
