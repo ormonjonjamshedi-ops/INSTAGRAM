@@ -37,6 +37,7 @@ export function startFakeServer(me: Me | null = anna) {
     if (own) return own();
 
     if (what === 'GET /health') return Response.json({ status: 'ok', database: 'ok' });
+    if (what === 'GET /auth/options') return Response.json({ emailCode: false });
     if (what === 'POST /auth/register') state.me = anna;
     if (!state.me) return refuse(401, 'UNAUTHENTICATED');
     if (what === 'GET /me' || what === 'POST /auth/register') return saved();
