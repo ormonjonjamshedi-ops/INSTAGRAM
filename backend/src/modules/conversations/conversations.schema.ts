@@ -22,6 +22,9 @@ export const messageRules = z.union([
 ]);
 export type NewMessage = z.infer<typeof messageRules>;
 
+/** Exactly one emoji, also a long one like 👨‍👩‍👧. */
+export const reactionRules = z.strictObject({ emoji: z.string().regex(/^\p{RGI_Emoji}$/v) });
+
 export const readRules = z.strictObject({ number: z.number().int().min(1).max(MAX_NUMBER) });
 
 /** Lists go from new to old. `before` is the number of the last message that the site already has. */

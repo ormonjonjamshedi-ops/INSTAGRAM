@@ -41,7 +41,7 @@ DELETE /api/messages/:id/reaction               204   404
 - [x] T1 — Ранги паёми худ · AC: 026-AC1 · files: frontend/src/styles/theme.css, frontend/src/features/messages/bubble-style.ts, frontend/src/features/messages/messages.test.tsx
 - [x] T2 — Файл баъди интихоб худаш меравад · AC: 026-AC2, 026-AC3 · files: frontend/src/features/messages/
 - [x] T3 — Сатҳи садо ва сабти хомӯш · AC: 026-AC4, 026-AC5 · files: frontend/src/features/messages/, frontend/src/test/fake-recorder.ts
-- [ ] T4 — Сервер: ҷадвал, гузоштан, гирифтан, ҳуқуқ, сигнал · AC: 026-AC7, 026-AC10, 026-AC11, 026-AC12 · files: backend/prisma/, backend/src/modules/conversations/, backend/tests/reactions.test.ts
+- [x] T4 — Сервер: ҷадвал, гузоштан, гирифтан, ҳуқуқ, сигнал · AC: 026-AC7, 026-AC10, 026-AC11, 026-AC12 · files: backend/prisma/, backend/src/modules/conversations/, backend/tests/reactions.test.ts
 - [ ] T5 — Экран: интихоб, ду пахш, рӯйхати гузорандагон, хато · AC: 026-AC6, 026-AC7, 026-AC8, 026-AC9, 026-AC10, 026-AC13 · files: frontend/src/features/messages/
 - [ ] T6 — Се забон, 360 px, торик, роҳ дар браузер бо ду корбар; evidence · AC: 026-AC14 · files: frontend/src/locales/, changes/026-messages-look/evidence.md
 

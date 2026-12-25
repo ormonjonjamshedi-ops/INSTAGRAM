@@ -114,6 +114,19 @@ it('[013-AC22] both people are told about a new, a deleted and a read message, a
   expect(v.changed()).toEqual([]);
 });
 
+it('[026-AC10] both people are told about a reaction and about its end, a stranger is not', async () => {
+  await follow(anna, bobur);
+  await follow(bobur, anna);
+  const talk = await open(anna, bobur);
+  const { id } = await write(anna, talk);
+  const [a, b, v] = [await listen(anna), await listen(bobur), await listen(vera)];
+  await bobur.put(`/api/messages/${id}/reaction`, { emoji: '❤️' }).expect(204);
+  await vi.waitFor(() => expect([a.changed(), b.changed()]).toEqual([[talk], [talk]]));
+  await bobur.delete(`/api/messages/${id}/reaction`).expect(204);
+  await vi.waitFor(() => expect([a.changed(), b.changed()]).toEqual([[talk, talk], [talk, talk]]));
+  expect(v.changed()).toEqual([]);
+});
+
 it('[013-AC24] the signal has no text, only the conversation', async () => {
   const talk = await open(anna, bobur);
   const line = connect(await ticketOf(bobur));

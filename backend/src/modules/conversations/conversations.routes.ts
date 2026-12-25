@@ -5,11 +5,12 @@ import { check } from '../../core/check.js';
 import { AppError } from '../../core/errors.js';
 import { hasNoZero } from '../../core/user-rules.js';
 import type { PrismaClient } from '../../generated/prisma/client.js';
-import { messageRules, openRules, readBox, readPart, readRules } from './conversations.schema.js';
+import { messageRules, openRules, reactionRules, readBox, readPart, readRules } from './conversations.schema.js';
 import {
   acceptConversation, countConversations, declineConversation, getConversation, listConversations, openConversation, readConversation,
 } from './conversations.service.js';
 import { deleteMessage, listMessages, sendMessage } from './messages.service.js';
+import { removeReaction, setReaction } from './reactions.service.js';
 
 export function conversationRoutes(db: PrismaClient): Router {
   const router = Router();
@@ -77,6 +78,18 @@ export function messageRoutes(db: PrismaClient): Router {
   router.delete('/:id', requireUser(db), async (req, res) => {
     const me = res.locals.user as Me;
     await deleteMessage(db, me.id, readId(req.params.id));
+    res.status(204).end();
+  });
+
+  router.put('/:id/reaction', requireUser(db), async (req, res) => {
+    const me = res.locals.user as Me;
+    await setReaction(db, me.id, readId(req.params.id), check(reactionRules, req.body).emoji);
+    res.status(204).end();
+  });
+
+  router.delete('/:id/reaction', requireUser(db), async (req, res) => {
+    const me = res.locals.user as Me;
+    await removeReaction(db, me.id, readId(req.params.id));
     res.status(204).end();
   });
 
