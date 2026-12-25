@@ -52,9 +52,11 @@ type FieldProps = {
   defaultValue?: string;
   isLong?: boolean; // a text of several lines
   isReadOnly?: boolean; // only shown, never sent
+  inputMode?: 'numeric'; // the keyboard with numbers on a phone
+  autoFocus?: boolean;
 };
 
-export function Field({ name, error, type = 'text', autoComplete, placeholder, defaultValue, isLong = false, isReadOnly = false }: FieldProps) {
+export function Field({ name, error, type = 'text', autoComplete, placeholder, defaultValue, isLong = false, isReadOnly = false, inputMode, autoFocus }: FieldProps) {
   const { t } = useTranslation('form');
   const id = useId();
   const [isVisible, setIsVisible] = useState(false); // only for passwords
@@ -62,7 +64,7 @@ export function Field({ name, error, type = 'text', autoComplete, placeholder, d
   const EyeIcon = isVisible ? Eye : EyeOff;
   const code = error instanceof ApiError ? error.fields[name] : undefined;
   const inputProps = {
-    id, autoComplete, placeholder, defaultValue,
+    id, autoComplete, placeholder, defaultValue, inputMode, autoFocus,
     name: isReadOnly ? undefined : name, // a field without a name is not sent
     readOnly: isReadOnly,
     'aria-invalid': code !== undefined,
