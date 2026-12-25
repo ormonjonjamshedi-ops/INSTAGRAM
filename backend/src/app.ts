@@ -1,6 +1,7 @@
 // Builds the server and tells it which code answers which address.
 import express, { type Express } from 'express';
 import { errorHandler, notFound } from './core/errors.js';
+import type { SendMail } from './core/mail.js';
 import { checkOrigin } from './core/origin.js';
 import { prisma } from './core/prisma.js';
 import { adminRoutes } from './modules/admin/admin.routes.js';
@@ -25,7 +26,8 @@ import { myStoryRoutes, storyRoutes, userStoryRoutes } from './modules/stories/s
 import { searchRoutes } from './modules/search/search.routes.js';
 import { usersRoutes } from './modules/users/users.routes.js';
 
-export function createApp(db = prisma(), appOrigin = 'http://localhost:5173'): Express {
+/** Without `sendMail` the registration works without the code from the email. */
+export function createApp(db = prisma(), appOrigin = 'http://localhost:5173', sendMail?: SendMail): Express {
   const app = express();
   app.disable('x-powered-by'); // do not tell visitors which framework we use
   app.use('/api', checkOrigin(appOrigin));
@@ -33,7 +35,7 @@ export function createApp(db = prisma(), appOrigin = 'http://localhost:5173'): E
 
   // Every new feature adds its own line here.
   app.use('/api/health', healthRoutes(db));
-  app.use('/api/auth', authRoutes(db, appOrigin));
+  app.use('/api/auth', authRoutes(db, appOrigin, sendMail));
   app.use('/api/feed', feedRoutes(db));
   app.use('/api/me', meRoutes(db, appOrigin));
   app.use('/api/me/follow-requests', followRequestRoutes(db));

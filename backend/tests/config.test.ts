@@ -26,4 +26,13 @@ describe('config', () => {
     }
     expect(loadConfig({ DATABASE_URL: 'x', APP_ORIGIN: 'https://lahza.example/' }).appOrigin).toBe('https://lahza.example');
   });
+
+  it('[027-AC10] the mail works only with both settings, none means no codes', () => {
+    const base = { DATABASE_URL: 'x' };
+    expect(loadConfig({ ...base, BREVO_API_KEY: ' key ', MAIL_FROM: 'a@example.com' }).mail).toEqual({ apiKey: 'key', from: 'a@example.com' });
+    expect(loadConfig({ ...base, BREVO_API_KEY: '', MAIL_FROM: '' }).mail).toBeUndefined();
+    expect(() => loadConfig({ ...base, BREVO_API_KEY: 'secret' })).toThrow(new Error('Missing required setting: MAIL_FROM'));
+    expect(() => loadConfig({ ...base, MAIL_FROM: 'a@example.com' })).toThrow(new Error('Missing required setting: BREVO_API_KEY'));
+    expect(() => loadConfig({ ...base, BREVO_API_KEY: 'secret', MAIL_FROM: 'nobody' })).toThrow(new Error('Invalid setting: MAIL_FROM'));
+  });
 });
