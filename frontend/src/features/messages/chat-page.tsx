@@ -4,7 +4,7 @@
 import { ArrowLeft, CircleAlert, LoaderCircle } from 'lucide-react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Avatar } from '../../shared/ui/avatar';
 import { mainButton, quietButton } from '../../shared/ui/button-style';
@@ -22,6 +22,11 @@ export function ChatPage() {
 function Chat({ id }: { id: string }) {
   const { t } = useTranslation('messages');
   const { data: conversation, error, isFetching, refetch } = useConversation(id);
+  const frame = useRef<HTMLDivElement>(null); // the box with the messages
+  /** I have sent a message while reading the old ones: show the end of the chat. */
+  function showEnd() {
+    if (frame.current) frame.current.scrollTop = 0; // in a reversed list 0 is the bottom
+  }
 
   if (isStatus(error, 404)) {
     return (
@@ -55,9 +60,9 @@ function Chat({ id }: { id: string }) {
   return (
     <>
       <Header conversation={conversation} />
-      <MessageList conversation={conversation} />
+      <MessageList conversation={conversation} frame={frame} />
       {conversation.isRequest && <Answer conversation={conversation} />}
-      <Bottom conversation={conversation} />
+      <Bottom conversation={conversation} onSend={showEnd} />
     </>
   );
 }
@@ -110,9 +115,9 @@ function Answer({ conversation: { id, person } }: { conversation: Conversation }
 }
 
 /** The field, or the reason why I cannot write now. */
-function Bottom({ conversation: { id, person, writing } }: { conversation: Conversation }) {
+function Bottom({ conversation: { id, person, writing }, onSend }: { conversation: Conversation; onSend: () => void }) {
   const { t } = useTranslation('messages');
-  if (writing === 'OPEN') return <Composer conversationId={id} />;
+  if (writing === 'OPEN') return <Composer conversationId={id} onSend={onSend} />;
   return (
     <p className="border-t border-border px-4 py-4 text-center text-sm text-muted">
       {writing === 'WAIT' ? t('wait', { name: person?.username }) : t('gone')}

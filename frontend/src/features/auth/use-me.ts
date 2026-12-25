@@ -2,6 +2,7 @@
 import { useCallback } from 'react';
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { api, ApiError } from '../../shared/api/client';
+import { endSession } from '../../shared/api/query-client';
 
 export type Me = {
   id: string; fullName: string; username: string; email: string; phone: string;
@@ -86,9 +87,8 @@ function useLeave<T>(ask: (values: T) => Promise<void>) {
     mutationFn: ask,
     onSuccess: async () => {
       await client.cancelQueries();
-      client.removeQueries({ predicate: (query) => query.queryKey[0] !== 'me' }); // the next user must not see this data
       client.setQueryData(LOGGED_OUT, true);
-      client.setQueryData(['me'], null);
+      endSession(client);
     },
   });
 }

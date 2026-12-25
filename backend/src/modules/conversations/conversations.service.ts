@@ -139,10 +139,10 @@ const selectRows = (myId: string) => Prisma.sql`
         AND m."senderId" IS DISTINCT FROM ${myId}
     ) AS "isUnread",
     (
-      -- Only a person who has accepted the conversation shows what he has read.
+      -- Only a person who has accepted the conversation shows what he has read. Messages hidden from him do not count.
       SELECT m."id" FROM "Message" m
       JOIN "ConversationMember" other ON other."conversationId" = m."conversationId"
-        AND other."userId" <> ${myId} AND other."state" = 'MAIN' AND other."readUpTo" >= m."number"
+        AND other."userId" <> ${myId} AND other."state" = 'MAIN' AND other."readUpTo" >= m."number" AND other."hiddenUpTo" < m."number"
       WHERE m."conversationId" = me."conversationId" AND m."senderId" = ${myId}
       ORDER BY m."number" DESC LIMIT 1
     ) AS "seenId"

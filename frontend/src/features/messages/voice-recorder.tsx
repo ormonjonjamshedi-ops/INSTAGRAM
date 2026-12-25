@@ -1,6 +1,6 @@
 // Stands in the place of the text field while a voice is being recorded, heard and sent.
 import { Square, X } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, ApiError } from '../../shared/api/client';
 import type { Content } from './api';
@@ -13,9 +13,16 @@ const round = 'cursor-pointer rounded-full p-1.5 hover:bg-surface';
 
 export function VoiceRecorder({ recorder: { state, stop, cancel }, onReady }: VoiceRecorderProps) {
   const { t } = useTranslation('messages');
+  const isCancelled = useRef(false); // the voice can be on its way to the server already
+
+  function forget() {
+    isCancelled.current = true;
+    cancel();
+  }
+
   return (
     <div className="flex min-h-11 items-center gap-3 rounded-3xl border border-border px-3 py-1.5">
-      <button type="button" aria-label={t('cancelVoice')} title={t('cancelVoice')} onClick={cancel} className={round}>
+      <button type="button" aria-label={t('cancelVoice')} title={t('cancelVoice')} onClick={forget} className={round}>
         <X aria-hidden className="size-5" />
       </button>
       {state.step === 'asking' && <p role="status" className="text-sm text-muted">{t('askingMicrophone')}</p>}
@@ -29,7 +36,7 @@ export function VoiceRecorder({ recorder: { state, stop, cancel }, onReady }: Vo
           </button>
         </>
       )}
-      {state.step === 'done' && <Ready voice={state.voice} onReady={onReady} />}
+      {state.step === 'done' && <Ready voice={state.voice} onReady={(content) => !isCancelled.current && onReady(content)} />}
     </div>
   );
 }

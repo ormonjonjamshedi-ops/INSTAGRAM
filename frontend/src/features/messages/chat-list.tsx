@@ -44,7 +44,7 @@ export function ChatList({ box, openId }: { box: Box; openId?: string }) {
 
 function Rows({ box, openId }: { box: Box; openId?: string }) {
   const { t } = useTranslation('messages');
-  const { data, isFetching, isFetchingNextPage, isFetchNextPageError, hasNextPage, fetchNextPage, refetch } = useConversations(box);
+  const { data, isFetching, isFetchNextPageError, hasNextPage, fetchNextPage, refetch } = useConversations(box);
   const rows = withoutRepeats(data?.pages.flatMap((part) => part.items) ?? []);
 
   if (!data && isFetching) {
@@ -70,7 +70,7 @@ function Rows({ box, openId }: { box: Box; openId?: string }) {
       <ul>{rows.map((row) => <Row key={row.id} conversation={row} isOpen={row.id === openId} />)}</ul>
       {isFetchNextPageError && <p role="alert" className="pt-3 text-center text-sm text-muted">{t('listFailed')}</p>}
       {hasNextPage && (
-        <button type="button" disabled={isFetchingNextPage} onClick={() => void fetchNextPage()} className={`my-3 w-full ${quietButton}`}>{t('more')}</button>
+        <button type="button" disabled={isFetching} onClick={() => void fetchNextPage()} className={`my-3 w-full ${quietButton}`}>{t('more')}</button>
       )}
     </>
   );

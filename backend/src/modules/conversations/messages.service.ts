@@ -126,6 +126,8 @@ export async function sendMessage(db: PrismaClient, myId: string, conversationId
 async function writeMessage(tx: Prisma.TransactionClient, myId: string, conversationId: string, message: NewMessage): Promise<number> {
   const { id } = message;
   if ('postId' in message) await checkPost(tx, myId, message.postId);
+  // Before the message is written: later two messages with files could wait for each other forever.
+  if ('mediaId' in message) await lockUser(tx, myId);
   const content = 'text' in message ? { kind: 'TEXT' as const, text: message.text }
     : 'postId' in message ? { kind: 'POST' as const, postId: message.postId }
       : { kind: 'FILE' as const };
@@ -141,9 +143,8 @@ async function checkPost(tx: Prisma.TransactionClient, myId: string, postId: str
   if (count === 0) throw new AppError(400, 'VALIDATION_ERROR', { postId: 'INVALID' });
 }
 
-/** Puts my free file into the message. We do not say why a file is bad: nobody may learn about the files of others. */
+/** Puts my free file into the message. Call `lockUser` before it. We do not say why a file is bad: nobody may learn about the files of others. */
 async function takeFile(tx: Prisma.TransactionClient, myId: string, messageId: string, mediaId: string): Promise<void> {
-  await lockUser(tx, myId);
   const { count } = await tx.media.updateMany({
     where: { id: mediaId, ownerId: myId, postId: null, messageId: null, avatarOf: null },
     data: { messageId },

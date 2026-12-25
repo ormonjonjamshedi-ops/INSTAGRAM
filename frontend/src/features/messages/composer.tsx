@@ -20,10 +20,12 @@ const fileContent = ({ kind, media }: UploadItem): Content => ({
   kind: 'FILE', text: null, post: null, file: { ...media!, kind: kind === 'photo' ? 'IMAGE' : 'VIDEO', width: 0, height: 0, durationSec: null },
 });
 
-export function Composer({ conversationId }: { conversationId: string }) {
+type ComposerProps = { conversationId: string; onSend: () => void };
+
+export function Composer({ conversationId, onSend }: ComposerProps) {
   const { t } = useTranslation('messages');
   const [text, setText] = useState('');
-  const { send } = useOutbox(conversationId);
+  const outbox = useOutbox(conversationId);
   const files = useUploadList();
   const recorder = useRecorder();
 
@@ -31,6 +33,11 @@ export function Composer({ conversationId }: { conversationId: string }) {
   const isReady = files.items.every((item) => item.state === 'ready');
   const hasSomething = length > 0 || files.items.length > 0;
   const canSend = hasSomething && isReady && length <= MAX_TEXT;
+
+  function send(content: Content) {
+    outbox.send(content);
+    onSend();
+  }
 
   /** Every file is its own message, the text goes after them. */
   function sendAll() {

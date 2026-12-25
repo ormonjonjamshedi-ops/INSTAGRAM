@@ -5,6 +5,7 @@
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { api, ApiError } from '../../shared/api/client';
+import { endSession } from '../../shared/api/query-client';
 import { refreshConversation } from './api';
 
 const FIRST_WAIT = 1_000;
@@ -32,7 +33,7 @@ function keepConnected(client: QueryClient): () => void {
     } catch (error) {
       if (isOver) return;
       // The session has ended: the site opens the login page.
-      if (error instanceof ApiError && error.status === 401) client.setQueryData(['me'], null);
+      if (error instanceof ApiError && error.status === 401) endSession(client);
       else tryLater();
     }
   }
