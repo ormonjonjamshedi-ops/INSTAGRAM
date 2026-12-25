@@ -44,6 +44,7 @@
   },
   "errors": {
     "INVALID_CREDENTIALS": "Wrong email or password",
+    "RESET_LINK_INVALID": "The link is old or has already been used.",
     "ACCOUNT_BANNED": "Your account is banned. You cannot log in.",
     "ACCOUNT_LOCKED": "The account is locked after 5 mistakes. Try again in 15 minutes.",
     "NO_ANSWER": "The server does not answer. Try again.",
