@@ -55,6 +55,7 @@ export function useTouch({ onDouble, onLong }: Touch) {
       if (single.current !== undefined) {
         clearTimeout(single.current);
         single.current = undefined;
+        window.getSelection()?.removeAllRanges(); // two presses also choose a word
         onDouble();
         return;
       }

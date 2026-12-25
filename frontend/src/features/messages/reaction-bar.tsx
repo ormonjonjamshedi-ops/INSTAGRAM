@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { allEmojis, quickEmojis } from './emojis';
 
 const EDGE = 8; // px between the row and the edge of the screen
-const ROW = { width: 316, height: 52 };
+const ROW = { width: 316, height: 54 };
 const LIST = { width: 316, height: 280 };
 
 type ReactionBarProps = {
@@ -44,7 +44,7 @@ export function ReactionBar({ place, isMine, chosen, onChoose, onClose }: Reacti
       // Both, the press and its end: the finger of the long press goes up when we are open already.
       onPointerDown={(event) => { wasOutside.current = event.target === box.current; }}
       onClick={(event) => { if (wasOutside.current && event.target === box.current) onClose(); }}
-      className="m-0 max-w-[calc(100vw-1rem)] overflow-y-auto rounded-3xl border border-border bg-bg p-0 text-text shadow-xl backdrop:bg-transparent">
+      className="m-0 max-w-[calc(100vw-1rem)] overflow-x-hidden overflow-y-auto rounded-3xl [scrollbar-width:thin] border border-border bg-bg p-0 text-text shadow-xl backdrop:bg-transparent">
       <div className={`flex justify-between p-1.5 ${isFull ? 'flex-wrap' : ''}`}>
         {(isFull ? allEmojis : quickEmojis).map(emoji)}
         {!isFull && (

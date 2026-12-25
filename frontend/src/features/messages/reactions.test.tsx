@@ -5,6 +5,9 @@ import userEvent from '@testing-library/user-event';
 import { fakeDialog } from '../../test/fake-dialog';
 import { anna, noNetwork, startFakeServer } from '../../test/fake-server';
 import { chatOf, listOf, messageOf, noContent, stubScroll } from '../../test/messages';
+import en from '../../locales/en/messages.json';
+import ru from '../../locales/ru/messages.json';
+import tg from '../../locales/tg/messages.json';
 import { openSite } from '../../test/open-site';
 import type { Conversation, Message, Reaction } from './api';
 import { allEmojis } from './emojis';
@@ -165,4 +168,12 @@ describe('who and errors', () => {
     expect(chat().getByText('text m')).toBeDefined();
     expect(label()).toBeNull();
   });
+});
+
+it('[026-AC14] all three languages have the same words of messages', () => {
+  const keys = (part: object, path = ''): string[] =>
+    Object.entries(part).flatMap(([key, value]) => (typeof value === 'object' ? keys(value, `${path}${key}.`) : `${path}${key}`)).sort();
+  expect(keys(tg)).toEqual(expect.arrayContaining(['loudness', 'voiceSilent', 'reactions.choose', 'reactions.failed']));
+  expect(keys(ru)).toEqual(keys(tg));
+  expect(keys(en)).toEqual(keys(tg));
 });
