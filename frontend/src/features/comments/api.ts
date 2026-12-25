@@ -49,6 +49,7 @@ export function useAddComment(postId: string, mainId: string | null) {
     onSuccess: async (comment) => {
       await client.cancelQueries({ queryKey }); // an old answer must not replace the new list
       client.setQueryData<Parts>(queryKey, (list) => list && { ...list, pages: addTo(list.pages, comment) });
+      loadStopped(client, queryKey);
       if (mainId) {
         changeComment(client, postId, mainId, (main) => ({ ...main, counts: { ...main.counts, replies: main.counts.replies + 1 } }));
       }
@@ -92,6 +93,7 @@ export function useLikeComment(postId: string, { id, viewer: { liked } }: Commen
         counts: { ...comment.counts, likes: comment.counts.likes + (liked ? -1 : 1) },
         viewer: { ...comment.viewer, liked: !liked },
       }));
+      loadStopped(client, ['comments', postId]);
     },
   });
   return {
@@ -119,6 +121,7 @@ export function useDeleteComment(postId: string, { id, parentId }: CommentView) 
       if (parentId) {
         changeComment(client, postId, parentId, (main) => ({ ...main, counts: { ...main.counts, replies: main.counts.replies - 1 } }));
       }
+      loadStopped(client, ['comments', postId]);
       refreshPost(client, postId);
     },
   });
@@ -133,6 +136,11 @@ function changeComment(client: QueryClient, postId: string, id: string, change: 
       items: part.items.flatMap((comment) => (comment.id === id ? change(comment) ?? [] : comment)),
     })),
   });
+}
+
+/** cancelQueries also stops a list that has not come for the first time yet. Nobody else asks for it again, so we do. */
+function loadStopped(client: QueryClient, queryKey: string[]) {
+  void client.refetchQueries({ queryKey, type: 'active', predicate: (query) => query.state.data === undefined });
 }
 
 /** The number of comments has changed, or the post does not exist any more. */

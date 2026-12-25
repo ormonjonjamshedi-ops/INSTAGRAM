@@ -338,6 +338,58 @@ describe('likes and deleting', () => {
   });
 });
 
+describe('a list that is still loading', () => {
+  const REPLIES = 'GET /comments/1/replies';
+  const reply = commentOf('a', { parentId: '1' });
+
+  /** Opens the replies of comment 1. The first answer of the server never comes, the next ones do. */
+  async function openSlowReplies() {
+    let isFirst = true;
+    server.answers[REPLIES] = () => {
+      if (!isFirst) return part([reply])();
+      isFirst = false;
+      return new Promise(() => {});
+    };
+    await openPost([commentOf('1', { replies: 1, canDelete: true }), commentOf('2', { canDelete: true })]);
+    await press('Дидани ҷавобҳо (1)');
+    await screen.findByText('Комментҳо бор мешаванд');
+  }
+  async function expectReplies() {
+    expect(await screen.findByText('text a')).toBeDefined();
+    expect(section().queryByText('Комментҳо бор нашуданд')).toBeNull();
+  }
+
+  it('[009-AC9] [009-AC10] a like does not stop it', async () => {
+    server.answers['PUT /comments/2/like'] = noContent;
+    await openSlowReplies();
+    await userEvent.click(row('2').getByRole('button', { name: 'Like мондан (0)' }));
+    await row('2').findByRole('button', { name: 'Like-ро гирифтан (1)' });
+    await expectReplies();
+  });
+
+  it('[009-AC9] [009-AC20] my new reply does not stop it', async () => {
+    server.answers['POST /posts/7/comments'] = () => {
+      server.answers[REPLIES] = part([reply, commentOf('mine', { parentId: '1' })]);
+      return Response.json({ comment: commentOf('mine', { parentId: '1' }) }, { status: 201 });
+    };
+    await openSlowReplies();
+    await userEvent.click(row('1').getByRole('button', { name: 'Ҷавоб' }));
+    await userEvent.type(field('Ҷавоб ба karim'), 'thanks');
+    await userEvent.click(section().getAllByRole('button', { name: 'Фиристодан' }).at(-1)!);
+    await expectReplies();
+    expect(texts()).toEqual(['text 1', 'text a', 'text mine', 'text 2']);
+  });
+
+  it('[009-AC9] [009-AC11] deleting another comment does not stop it', async () => {
+    server.answers['DELETE /comments/2'] = noContent;
+    await openSlowReplies();
+    await userEvent.click(row('2').getByRole('button', { name: 'Нест кардан' }));
+    await press('Ҳа, нест кардан');
+    await waitFor(() => expect(section().queryByText('text 2')).toBeNull());
+    await expectReplies();
+  });
+});
+
 /** These letters exist only in Tajik. English must have no Cyrillic at all. */
 const foreign = { ru: /[ӣӯҳҷқғ]/i, en: /[а-яёӣӯҳҷқғ]/i };
 
