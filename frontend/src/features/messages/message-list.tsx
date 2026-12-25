@@ -53,7 +53,7 @@ export function MessageList({ conversation, files, frame }: MessageListProps) {
           {messages.map((message, i) => (
             <li key={message.id}>
               <TimeBefore message={message} before={messages[i - 1]} />
-              <MessageBubble conversationId={id} person={person} message={message} isLastOfGroup={messages[i + 1]?.isMine !== message.isMine} />
+              <MessageBubble conversationId={id} person={person} canReact={person !== null && !conversation.isRequest} message={message} isLastOfGroup={messages[i + 1]?.isMine !== message.isMine} />
               {message.id === seenId && <p className="pt-1 pr-2 text-right text-xs text-muted">{t('seen')}</p>}
             </li>
           ))}

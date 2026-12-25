@@ -89,5 +89,13 @@
     "tooMany": "You can choose up to {{max}} people",
     "done": "The post was sent",
     "lost": "These people did not get it:"
+  },
+  "reactions": {
+    "choose": "React",
+    "more": "More emojis",
+    "show": "Reactions: {{emojis}}",
+    "title": "Reactions",
+    "remove": "Remove",
+    "failed": "The reaction was not sent. Try again."
   }
 }
