@@ -38,21 +38,22 @@ enum MessageKind {
 }
 
 model User {
-  id               String    @id @default(uuid())
-  fullName         String
-  username         String    @unique
-  email            String    @unique
-  phone            String    @unique
-  passwordHash     String
-  bio              String    @default("")
-  birthDate        DateTime? @db.Date
-  phoneVisible     Boolean   @default(false)
-  isPrivate        Boolean   @default(false)
-  role             Role      @default(USER)
-  bannedAt         DateTime?
-  failedLoginCount Int       @default(0)
-  lockedUntil      DateTime?
-  createdAt        DateTime  @default(now())
+  id                  String    @id @default(uuid())
+  fullName            String
+  username            String    @unique
+  email               String    @unique
+  phone               String    @unique
+  passwordHash        String
+  bio                 String    @default("")
+  birthDate           DateTime? @db.Date
+  phoneVisible        Boolean   @default(false)
+  isPrivate           Boolean   @default(false)
+  role                Role      @default(USER)
+  bannedAt            DateTime?
+  failedLoginCount    Int       @default(0)
+  lockedUntil         DateTime?
+  createdAt           DateTime  @default(now())
+  notificationsSeenAt DateTime? // I have seen the notifications up to this moment
 
   avatarId String? @unique
   avatar   Media?  @relation("Avatar", fields: [avatarId], references: [id], onDelete: SetNull)
