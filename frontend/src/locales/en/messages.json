@@ -154,5 +154,11 @@
     "muted": "Muted",
     "clear": "Delete chat",
     "clearQuestion": "Delete the chat from your list? The other person will still have it."
+  },
+  "forward": {
+    "title": "Forward",
+    "mark": "Forwarded",
+    "tooMany": "You can choose up to {{max}} chats",
+    "done": "The message was sent"
   }
 }

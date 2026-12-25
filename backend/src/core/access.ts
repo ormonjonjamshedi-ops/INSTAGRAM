@@ -84,7 +84,7 @@ export const unblockedMessages = (viewerId: string): Prisma.MessageWhereInput =>
 export const hiddenFor = (member: { hiddenUpTo: number; clearedUpTo: number }): number => Math.max(member.hiddenUpTo, member.clearedUpTo);
 
 /** May I see this message? Only a member, and only what is not hidden for him. */
-export async function canViewMessage(db: PrismaClient, viewerId: string, messageId: string): Promise<boolean> {
+export async function canViewMessage(db: Prisma.TransactionClient, viewerId: string, messageId: string): Promise<boolean> {
   const message = await db.message.findFirst({
     where: { AND: [{ id: messageId, conversation: openTalks(viewerId) }, unblockedMessages(viewerId)] },
     select: { number: true, conversation: { select: { members: { where: { userId: viewerId }, select: { hiddenUpTo: true, clearedUpTo: true } } } } },
