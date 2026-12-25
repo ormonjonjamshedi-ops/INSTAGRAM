@@ -4,9 +4,13 @@ import { describe, expect, it } from 'vitest';
 
 const css = readFileSync(new URL('./theme.css', `file://${import.meta.dirname.replaceAll('\\', '/')}/`), 'utf8');
 
+/** The line with the colours of the ring of a new story (CR-017). */
+const ring = css.match(/--background-image-story-ring:[^;]*;/)?.[0];
+const withoutRing = css.replace(ring ?? '', '');
+
 describe('colours', () => {
-  it('[001-AC21] tokens are neutral except one blue accent and the red of a like', () => {
-    const colors = [...css.matchAll(/#[0-9a-f]{6}\b/gi)].map((m) => m[0].toLowerCase());
+  it('[001-AC21] tokens are neutral except one blue accent, the red of a like and the ring of a story', () => {
+    const colors = [...withoutRing.matchAll(/#[0-9a-f]{6}\b/gi)].map((m) => m[0].toLowerCase());
     const coloured = colors.filter((c) => !(c.slice(1, 3) === c.slice(3, 5) && c.slice(3, 5) === c.slice(5, 7)));
     expect(coloured.filter((c) => c === '#ff3040')).toHaveLength(1); // the same in light and dark
     const blue = [...new Set(coloured)].filter((c) => c !== '#ff3040');
@@ -15,6 +19,14 @@ describe('colours', () => {
     expect(b).toBeGreaterThan(Math.max(r!, g!));
     expect(css).toContain('--color-*: initial');
     expect(css).not.toMatch(/rgb\(|hsl\(|oklch\(/);
+  });
+
+  it('[012-AC7] only the ring of a story has many colours', () => {
+    expect(ring?.match(/#[0-9a-f]{6}/g)?.length).toBeGreaterThanOrEqual(4);
+    const src = join(import.meta.dirname, '..');
+    const files = readdirSync(src, { recursive: true, encoding: 'utf8' }).filter((f) => /(?<!\.test)\.tsx?$/.test(f));
+    const coloured = files.filter((f) => /story-ring(?!')/.test(readFileSync(join(src, f), 'utf8')));
+    expect(coloured.map((f) => f.replaceAll('\\', '/'))).toEqual(['features/stories/story-ring.tsx']);
   });
 
   it('[008-AC9] only the heart is red', () => {

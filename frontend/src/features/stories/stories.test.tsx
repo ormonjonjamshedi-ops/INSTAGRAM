@@ -75,6 +75,16 @@ describe('the row', () => {
     expect([await look(/bobur.*story-и нав/), await look(/sabo.*дида шуд/)]).toEqual(['new', 'seen']);
   });
 
+  it('[012-AC7] my own active story has the ring of a new one, without a story there is none', async () => {
+    const look = () => row().getByRole('button', { name: 'Story-и шумо' }).querySelector('[data-ring]')!.getAttribute('data-ring');
+    await openHome();
+    expect(look()).toBe('none');
+    cleanup();
+    answerRow(mine('m'));
+    await openHome();
+    await waitFor(() => expect(look()).toBe('new'));
+  });
+
   it('[012-AC9] loading, empty, error; the feed still works', async () => {
     let finish = () => {};
     server.answers['GET /stories'] = () => new Promise((done) => { finish = () => done(refuse(500, 'INTERNAL_ERROR')); });
