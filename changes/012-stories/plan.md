@@ -93,7 +93,7 @@ GET    /api/me/stories/archive         200 { items: StoryView[], nextCursor }
 
 ## Files
 
-**PR 1 (migration):** `backend/prisma/schema.prisma`, `backend/prisma/migrations/20261225120000_stories/migration.sql`, `backend/tests/database.test.ts`, `changes/012-stories/{spec,plan}.md`, `tz/changes/CR-010.md`, `tz/features.md`.
+**PR 1 (migration):** `backend/prisma/schema.prisma`, `backend/prisma/migrations/20261225120000_stories/migration.sql`, `backend/tests/database.test.ts`, `changes/012-stories/{spec,plan}.md`, `tz/changes/CR-012.md`, `tz/features.md`.
 
 **PR 2 (функсия):**
 - **Нав:** `backend/src/modules/stories/{stories.routes,stories.schema,stories.service}.ts`, `backend/tests/stories.test.ts`, `frontend/src/features/stories/` (`api.ts`, `story-row.tsx`, `story-ring.tsx`, `story-viewer.tsx`, `new-story.tsx`, `viewers-list.tsx`, `archive-page.tsx`, `stories.test.tsx`), `frontend/src/app/(site)/stories/archive/page.tsx`, `frontend/src/locales/{tg,ru,en}/stories.json`.
@@ -165,3 +165,4 @@ Must NOT:
 - 2026-12-25 — тасдиқи Муҳаммадалӣ («Утверждаю»), spec ва план якҷоя.
 - 2026-12-25 — T1 иҷро шуд: `Story`, `StoryView`, migration ва се тест.
 - 2026-12-25 — T2–T8 иҷро шуданд. PR 1 дар `main` аст (PR 8). ↔ Дар сайт файлҳои иловагӣ: `story-screen.tsx` (як story-и кушода), `full-dialog.tsx`, `profile-photo.tsx`. ↔ `useList`-и `follow/api.ts` ва `StateText`-и `post/file-tile.tsx` export шуданд. ↔ `pages.test.tsx` `[024-AC11]`: тугмаи «Story-и шумо» акнун кор мекунад; `routes.test.tsx` `[025-AC2]`: суроғаи `/stories/archive` илова шуд.
+- 2026-12-25 — рақами CR иваз шуд: CR-010 → CR-012 (CR-010 рақами паёмҳо аст). Ормон онро тасдиқ кард, 2026-12-25.
