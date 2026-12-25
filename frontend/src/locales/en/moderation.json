@@ -32,5 +32,49 @@
     "ABUSE": "Harassment or insult",
     "INAPPROPRIATE": "Inappropriate content",
     "OTHER": "Something else"
+  },
+  "admin": {
+    "reports": "Reports",
+    "banned": "Banned accounts",
+    "box": {
+      "new": "New",
+      "closed": "Closed"
+    },
+    "kind": {
+      "POST": "Post",
+      "COMMENT": "Comment",
+      "USER": "Account"
+    },
+    "status": {
+      "RESOLVED": "Resolved",
+      "REJECTED": "Rejected"
+    },
+    "isBanned": "The account is banned",
+    "gone": "This is already deleted.",
+    "delete": {
+      "open": "Delete",
+      "question": "Delete this?",
+      "about": "It will be gone for everybody. You cannot bring it back."
+    },
+    "ban": {
+      "open": "Ban the account",
+      "question": "Ban {{name}}?",
+      "about": "They will be logged out of every browser at once and will not be able to log in. Their posts and comments stay."
+    },
+    "reject": "Reject",
+    "unban": "Lift the ban",
+    "empty": {
+      "new": "No new reports",
+      "closed": "Nothing is closed yet",
+      "banned": "Nobody is banned"
+    },
+    "notice": {
+      "closed": "This report is already closed.",
+      "gone": "This is already deleted. Nothing has changed."
+    },
+    "loading": "Loading the reports",
+    "failed": "The reports did not load",
+    "retry": "Try again",
+    "more": "Show more"
   }
 }

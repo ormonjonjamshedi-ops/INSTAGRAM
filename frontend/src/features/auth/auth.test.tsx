@@ -114,7 +114,8 @@ describe('login page', () => {
   it.each([
     [401, 'INVALID_CREDENTIALS', 'Email ё парол нодуруст аст'],
     [423, 'ACCOUNT_LOCKED', 'Баъди 5 хато аккаунт баста шуд. Баъди 15 дақиқа аз нав кӯшиш кунед.'],
-  ])('[002-AC7] [002-AC10] answer %i is explained', async (status, code, text) => {
+    [403, 'ACCOUNT_BANNED', 'Аккаунти шумо манъ шудааст. Даромадан мумкин нест.'],
+  ])('[002-AC7] [002-AC10] [017-AC22] answer %i is explained', async (status, code, text) => {
     answers['/api/auth/login'] = () => error(status, code);
     open('/login');
     await logIn();

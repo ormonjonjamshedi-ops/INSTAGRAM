@@ -5,7 +5,7 @@ import type { Profile } from '../features/profile/use-profile';
 
 export const anna: Me = {
   id: '1', fullName: 'Anna Karimova', username: 'anna', email: 'anna@example.com', phone: '+992901234567',
-  bio: '', birthDate: null, phoneVisible: false, avatarUrl: null,
+  bio: '', birthDate: null, phoneVisible: false, avatarUrl: null, isAdmin: false,
 };
 
 export const profileOf = (user: Me, changes: Partial<Profile> = {}): Profile => ({

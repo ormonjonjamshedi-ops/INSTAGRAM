@@ -1,9 +1,9 @@
 // The "More" button. It opens a small window with the language, the theme, the blocked people, the password and logout.
-import { Ban, Check, KeyRound, LogOut, Moon, Sun } from 'lucide-react';
+import { Ban, Check, KeyRound, LogOut, Moon, ShieldAlert, Sun } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import Link from 'next/link';
-import { useLogout } from '../features/auth/use-me';
+import { useLogout, useMe } from '../features/auth/use-me';
 import { languages } from '../shared/i18n';
 import { getTheme, setTheme, themes, type Theme } from '../shared/theme/theme';
 import { MoreIcon } from '../shared/ui/icons';
@@ -13,6 +13,7 @@ const themeIcons = { light: Sun, dark: Moon };
 
 export function MoreMenu() {
   const { t, i18n } = useTranslation(['shell', 'auth', 'form', 'moderation']);
+  const me = useMe();
   const logout = useLogout();
   const [isOpen, setIsOpen] = useState(false);
   const [currentTheme, setCurrentTheme] = useState(getTheme);
@@ -62,6 +63,12 @@ export function MoreMenu() {
 
             <hr className="my-2 border-border" />
 
+            {me?.isAdmin && (
+              <Link href="/admin/reports" className={lineStyle} onClick={() => setIsOpen(false)}>
+                <ShieldAlert aria-hidden className="size-4.5" />
+                {t('moderation:admin.reports')}
+              </Link>
+            )}
             <Link href="/settings/blocked" className={lineStyle} onClick={() => setIsOpen(false)}>
               <Ban aria-hidden className="size-4.5" />
               {t('moderation:block.list')}
