@@ -13,6 +13,7 @@ import { EmptyState } from '../../shared/ui/empty-state';
 import { FollowButton } from '../follow/follow-button';
 import { PrivateAccount } from '../follow/private-account';
 import { PostGrid } from '../post/post-grid';
+import { RepostedPosts } from '../reposts/reposted-posts';
 import { SavedPosts } from '../saves/saved-posts';
 import { NotFoundPage } from '../../shell/not-found-page';
 import { profilePath, useProfile, type Profile } from './use-profile';
@@ -71,7 +72,6 @@ function ProfileView({ profile }: { profile: Profile }) {
   );
 }
 
-// Feature 011 fills the part "reposts".
 const allTabs = [
   { key: 'posts', icon: Grid3x3 },
   { key: 'reposts', icon: Repeat2 },
@@ -101,7 +101,7 @@ function ProfileTabs({ username, isMe }: { username: string; isMe: boolean }) {
       </div>
       <div id="profile-panel" role="tabpanel" aria-label={t(`tabs.${openTab.key}`)}>
         {openTab.key === 'posts' && <PostGrid username={username} />}
-        {openTab.key === 'reposts' && <EmptyState icon={Repeat2} heading="h2" title={t('empty.reposts')} />}
+        {openTab.key === 'reposts' && <RepostedPosts username={username} />}
         {openTab.key === 'saved' && <SavedPosts />}
       </div>
     </>

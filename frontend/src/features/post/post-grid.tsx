@@ -18,9 +18,10 @@ type PostListProps = {
   list: ReturnType<typeof usePostList>;
   icon: LucideIcon; // these two are shown when there are no posts
   empty: string;
+  showAuthor?: boolean; // the posts of different people: a repost shows whose post it is
 };
 
-export function PostList({ list, icon, empty }: PostListProps) {
+export function PostList({ list, icon, empty, showAuthor = false }: PostListProps) {
   const { t } = useTranslation('post');
   const { data, error, isFetching, hasNextPage, isFetchingNextPage, fetchNextPage, refetch } = list;
   const posts = data?.pages.flatMap((page) => page.items);
@@ -46,7 +47,7 @@ export function PostList({ list, icon, empty }: PostListProps) {
   return (
     <>
       <ul className="grid grid-cols-3 gap-1">
-        {posts.map((post) => <li key={post.id}><Tile post={post} /></li>)}
+        {posts.map((post) => <li key={post.id}><Tile post={post} showAuthor={showAuthor} /></li>)}
       </ul>
       {error && !isFetching && <p role="alert" className="pt-3 text-center text-sm text-muted">{t('list.failed')}</p>}
       {hasNextPage && (
@@ -58,7 +59,7 @@ export function PostList({ list, icon, empty }: PostListProps) {
   );
 }
 
-function Tile({ post }: { post: PostView }) {
+function Tile({ post, showAuthor }: { post: PostView; showAuthor: boolean }) {
   const { t } = useTranslation('post');
   const first = post.media[0];
   const picture = 'size-full object-cover';
@@ -71,6 +72,7 @@ function Tile({ post }: { post: PostView }) {
         {post.media.some((file) => file.kind === 'VIDEO') && <Mark icon={Play} name={t('list.hasVideo')} />}
         {post.media.length > 1 && <Mark icon={Copy} name={t('list.hasMany')} />}
       </span>
+      {showAuthor && <span className="absolute inset-x-1.5 bottom-1.5 flex"><span className="truncate rounded-full bg-bg px-2 py-0.5 text-xs text-text">{post.author.username}</span></span>}
     </Link>
   );
 }
