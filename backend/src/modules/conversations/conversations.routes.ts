@@ -9,7 +9,7 @@ import {
   groupEditRules, groupRules, membersRules, messageRules, openRules, reactionRules, readBox, readPart, readRules,
 } from './conversations.schema.js';
 import {
-  acceptConversation, countConversations, declineConversation, getConversation, listConversations, openConversation, readConversation,
+  acceptConversation, countConversations, declineConversation, getConversation, listConversations, openConversation, readConversation, startTyping,
 } from './conversations.service.js';
 import { addMembers, createGroup, editGroup, listMembers, removeMember } from './groups.service.js';
 import { deleteMessage, listMessages, sendMessage } from './messages.service.js';
@@ -79,6 +79,12 @@ export function conversationRoutes(db: PrismaClient): Router {
     const me = res.locals.user as Me;
     const message = await sendMessage(db, me.id, readId(req.params.id), check(messageRules, req.body));
     res.status(201).json({ message });
+  });
+
+  router.post('/:id/typing', async (req, res) => {
+    const me = res.locals.user as Me;
+    await startTyping(db, me.id, readId(req.params.id));
+    res.status(204).end();
   });
 
   router.put('/:id/read', async (req, res) => {

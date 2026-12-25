@@ -39,17 +39,22 @@ async function openChat(conversation: Conversation = chatOf(), messages: Message
   vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
   return { line: lines[0]!, field };
 }
+/** The memory of the site tells the page a moment later. */
+async function say(line: (typeof lines)[number], message: object) {
+  line.say(message);
+  await pass(5);
+}
 const pass = (ms: number) => act(async () => vi.advanceTimersByTimeAsync(ms));
 
 describe('"is writing"', () => {
   it('[033-AC1] stands in the open chat and goes away after 5 seconds', async () => {
     const { line } = await openChat();
-    line.say({ type: 'typing', conversationId: 'other', userId: '2' });
+    await say(line, { type: 'typing', conversationId: 'other', userId: '2' });
     expect(screen.queryByText('менависад…')).toBeNull();
-    line.say({ type: 'typing', conversationId: 'c1', userId: '2' });
+    await say(line, { type: 'typing', conversationId: 'c1', userId: '2' });
     expect(screen.getByText('менависад…')).toBeDefined();
     await pass(3000);
-    line.say({ type: 'typing', conversationId: 'c1', userId: '2' }); // still writing
+    await say(line, { type: 'typing', conversationId: 'c1', userId: '2' }); // still writing
     await pass(4000);
     expect(screen.getByText('менависад…')).toBeDefined();
     await pass(1100);
@@ -58,18 +63,19 @@ describe('"is writing"', () => {
 
   it('[033-AC1] goes away when the message comes', async () => {
     const { line } = await openChat();
-    line.say({ type: 'typing', conversationId: 'c1', userId: '2' });
-    line.say({ type: 'changed', conversationId: 'c1' });
+    await say(line, { type: 'typing', conversationId: 'c1', userId: '2' });
+    expect(screen.getByText('менависад…')).toBeDefined();
+    await say(line, { type: 'changed', conversationId: 'c1' });
     expect(screen.queryByText('менависад…')).toBeNull();
   });
 
   it('[033-AC1] has the names of the people in a group', async () => {
     server.answers['GET /conversations/c1/members'] = listOf([card('2', 'bobur'), card('3', 'vera')]);
     const { line } = await openChat(chatOf({ person: null, group: { name: 'Дӯстон', photoUrl: null, memberCount: 3, isAdmin: false } }));
-    line.say({ type: 'typing', conversationId: 'c1', userId: '2' });
-    await pass(50);
+    await say(line, { type: 'typing', conversationId: 'c1', userId: '2' });
+    await pass(50); // the names come from the server
     expect(screen.getByText('Name bobur менависад…')).toBeDefined();
-    line.say({ type: 'typing', conversationId: 'c1', userId: '3' });
+    await say(line, { type: 'typing', conversationId: 'c1', userId: '3' });
     expect(screen.getByText('Name bobur, Name vera менависанд…')).toBeDefined();
   });
 

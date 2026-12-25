@@ -7,6 +7,7 @@ import { countLetters } from '../post/count-letters';
 import { FileInput, Problems } from '../post/file-list';
 import type { Content } from './api';
 import { useOutbox } from './outbox';
+import { useTellTyping } from './typing';
 import type { FileSending } from './use-file-sending';
 import { useRecorder } from './use-recorder';
 import { VoiceRecorder } from './voice-recorder';
@@ -23,6 +24,7 @@ export function Composer({ conversationId, files, onSend }: ComposerProps) {
   const [text, setText] = useState('');
   const outbox = useOutbox(conversationId);
   const recorder = useRecorder();
+  const tellTyping = useTellTyping(conversationId);
 
   const length = countLetters(text);
   const canSend = length > 0 && length <= MAX_TEXT;
@@ -69,7 +71,10 @@ export function Composer({ conversationId, files, onSend }: ComposerProps) {
             onSend();
           }} />
         </label>
-        <textarea rows={1} value={text} onChange={(event) => setText(event.target.value)} onKeyDown={onKey}
+        <textarea rows={1} value={text} onChange={(event) => {
+            setText(event.target.value);
+            tellTyping(event.target.value);
+          }} onKeyDown={onKey}
           aria-label={t('field')} placeholder={t('field')} aria-invalid={length > MAX_TEXT}
           className="field-sizing-content max-h-32 min-w-0 flex-1 resize-none bg-bg py-1 text-base outline-none! placeholder:text-muted" />
         {length > 0 ? (

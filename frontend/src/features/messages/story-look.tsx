@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Avatar } from '../../shared/ui/avatar';
 import { useMe } from '../auth/use-me';
+import { LinkedText } from '../post/linked-text';
 import type { LoneStory } from '../stories/api';
 import { StoryViewer } from '../stories/story-viewer';
 import { textStyle } from './bubble-style';
@@ -16,7 +17,7 @@ export function StoryLook({ story, text, isMine }: StoryLookProps) {
   return (
     <div className={`flex min-w-0 max-w-[75%] flex-col gap-1 ${isMine ? 'items-end' : 'items-start'}`}>
       {story ? <Cover story={story} /> : <p className="px-1 text-xs text-muted italic">{t('storyGone')}</p>}
-      {text && <p className={textStyle(isMine, 'max-w-full')}>{text}</p>}
+      {text && <p className={textStyle(isMine, 'max-w-full')}><LinkedText text={text} /></p>}
     </div>
   );
 }

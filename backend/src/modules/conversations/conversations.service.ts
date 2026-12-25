@@ -1,9 +1,9 @@
 // Conversations: opening, lists, requests and reading.
-import { blockedWith, notBlocked } from '../../core/access.js';
+import { blockedWith, notBlocked, openTalks } from '../../core/access.js';
 import { AppError } from '../../core/errors.js';
 import { mediaUrl } from '../../core/media-url.js';
 import { Prisma, type PrismaClient } from '../../generated/prisma/client.js';
-import { tellChanged } from '../live/live.hub.js';
+import { tellChanged, tellTyping } from '../live/live.hub.js';
 import type { Box } from './conversations.schema.js';
 import { HIDE_ALL, lockMembers, moveToMain, visibleTo, writingOf, type Writing } from './members.js';
 import { personFields, toMessageViews, toPerson, type MessageView, type Person } from './messages.service.js';
@@ -115,6 +115,19 @@ export async function readConversation(db: PrismaClient, myId: string, id: strin
     return me.state === 'MAIN' && other ? [myId, other.userId] : [myId];
   });
   tellChanged(id, people);
+}
+
+/** Tells the others that I am writing right now. Nothing is saved. */
+export async function startTyping(db: PrismaClient, myId: string, conversationId: string): Promise<void> {
+  const members = await db.conversationMember.findMany({
+    // In a group the people with a block stay out; the talk of two people is hidden by it as a whole.
+    where: { conversationId, conversation: openTalks(myId), OR: [{ userId: myId }, { user: notBlocked(myId) }] },
+    select: { userId: true, state: true },
+  });
+  if (!members.some((member) => member.userId === myId)) throw new AppError(404, 'NOT_FOUND');
+  // While it is a request, nobody learns that the other person is here. In a group everybody is MAIN.
+  if (members.some((member) => member.state !== 'MAIN')) return;
+  tellTyping(conversationId, myId, members.map((member) => member.userId).filter((id) => id !== myId));
 }
 
 /** I follow this person now, so his conversation is not a request any more. Call it after the follow is saved. */

@@ -9,6 +9,7 @@ import { MessageBubble } from './message-bubble';
 import { useOutbox, type Outgoing } from './outbox';
 import { OutgoingBubble } from './outgoing-bubble';
 import { fullTime, isLongPause } from './time';
+import { TypingLine } from './typing-line';
 import { UploadingFile } from './uploading-file';
 import type { FileSending } from './use-file-sending';
 import { useReading } from './use-reading';
@@ -67,6 +68,7 @@ export function MessageList({ conversation, files, frame }: MessageListProps) {
           ))}
           {files.items.map((item) => <UploadingFile key={item.key} item={item} onCancel={() => files.take(item.key)} onRetry={() => files.retry(item.key)} />)}
         </ol>
+        <TypingLine conversationId={id} isGroup={Boolean(group)} />
       </div>
     </div>
   );

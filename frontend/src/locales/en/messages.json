@@ -142,5 +142,10 @@
       "PHOTO": "{{name}} changed the photo of the group",
       "PHOTO_mine": "You changed the photo of the group"
     }
+  },
+  "typing": {
+    "one": "is typing…",
+    "named": "{{names}} is typing…",
+    "many": "{{names}} are typing…"
   }
 }

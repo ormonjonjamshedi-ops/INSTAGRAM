@@ -35,9 +35,19 @@ export const removeLine = (line: Line) => void lines.delete(line);
 
 /** Tells these people that something has changed in the conversation. The site then asks the server what it is. */
 export function tellChanged(conversationId: string, userIds: string[]): void {
-  const signal = JSON.stringify({ type: 'changed', conversationId }); // never put the text of a message here
+  tell(userIds, { type: 'changed', conversationId });
+}
+
+/** Tells these people that `userId` is writing in the conversation right now. */
+export function tellTyping(conversationId: string, userId: string, readers: string[]): void {
+  tell(readers, { type: 'typing', conversationId, userId });
+}
+
+/** Never put a name or the text of a message into a signal. */
+function tell(userIds: string[], signal: object): void {
+  const text = JSON.stringify(signal);
   for (const [line, { userId }] of lines) {
-    if (userIds.includes(userId)) line.send(signal);
+    if (userIds.includes(userId)) line.send(text);
   }
 }
 
