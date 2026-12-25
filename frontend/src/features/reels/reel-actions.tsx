@@ -1,10 +1,11 @@
 // The column of buttons: like, comments, repost, share, save, more. On a phone it lies over the video.
-import { Bookmark, Ellipsis, MessageCircle, Repeat2, Send } from 'lucide-react';
+import { Bookmark, Ellipsis, MessageCircle, Send } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { HeartButton } from '../likes/heart-button';
 import type { PostView } from '../post/api';
 import { useRepost } from '../reposts/api';
+import { RepostIcon } from '../reposts/repost-icon';
 import { useSave } from '../saves/api';
 import { reelPath } from './api';
 import type { ReelWindow } from './reel';
@@ -51,7 +52,7 @@ export function ReelActions({ post, onLike, onOpen }: ReelActionsProps) {
         <MessageCircle aria-hidden className="size-7" />
       </Action>
       <Action name={repostName} onPress={repost.press} isOff={isRepostOff} isOn={viewer.reposted} count={counts.reposts}>
-        <Repeat2 aria-hidden strokeWidth={viewer.reposted ? 3.5 : 2} className="size-7" />
+        <RepostIcon reposted={viewer.reposted} className="size-7" />
       </Action>
       <Action name={t('post:share.button')} onPress={() => void share()}><Send aria-hidden className="size-7" /></Action>
       <Action name={saveName} onPress={save.press}><Bookmark aria-hidden className={`size-7 ${viewer.saved ? 'fill-current' : ''}`} /></Action>

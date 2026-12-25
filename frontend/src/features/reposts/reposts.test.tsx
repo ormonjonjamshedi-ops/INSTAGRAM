@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { noNetwork, startFakeServer } from '../../test/fake-server';
+import { startFakeServer } from '../../test/fake-server';
 import { openSite } from '../../test/open-site';
 import type { PostView } from '../post/api';
 
@@ -23,8 +23,8 @@ const postOf = (viewer: Partial<PostView['viewer']> = {}): PostView => ({
 });
 const noContent = () => new Response(null, { status: 204 });
 const sent = () => server.sent.map((request) => request.what);
-const repost = () => screen.findByRole('button', { name: 'Репост кардан' });
-const cancel = () => screen.findByRole('button', { name: 'Репостро бекор кардан' });
+const repost = () => screen.findByRole('button', { name: /^Репост кардан/ });
+const cancel = () => screen.findByRole('button', { name: /^Репостро бекор кардан/ });
 
 /** Сервер помнит, сделан ли репост поста 7. */
 function rememberReposts(reposted = false, canRepost = true) {
@@ -37,6 +37,22 @@ function rememberReposts(reposted = false, canRepost = true) {
 }
 
 describe('the repost button', () => {
+  it('[011-AC14] shows the number, and a check mark when the repost is made', async () => {
+    server.answers['GET /feed'] = () => Response.json({
+      items: [{ key: '8', section: 'suggested', repostedBy: null, post: { ...postOf(), id: '8', counts: { likes: 0, comments: 0, reposts: 426 } } }],
+      nextCursor: null,
+    });
+    server.answers['PUT /posts/8/repost'] = () => new Promise(() => {}); // ответа нет, поэтому у поста свой номер
+    openSite('/');
+    const button = await screen.findByRole('button', { name: 'Репост кардан (426)' });
+    expect(button.textContent).toBe('426');
+    expect(within(button).queryByTestId('reposted')).toBeNull();
+    await userEvent.click(button);
+    const made = await screen.findByRole('button', { name: 'Репостро бекор кардан (427)' });
+    expect(made.textContent).toBe('427');
+    expect(within(made).getByTestId('reposted')).toBeDefined();
+  });
+
   it('[011-AC13] makes a repost, and a second press cancels it', async () => {
     rememberReposts();
     openSite('/p/7');
@@ -63,7 +79,7 @@ describe('the repost button', () => {
   it('[011-AC14] the button is off for my post and a private one', async () => {
     rememberReposts(false, false);
     openSite('/p/7');
-    const button = await screen.findByRole('button', { name: 'Репост мумкин нест' });
+    const button = await screen.findByRole('button', { name: /^Репост мумкин нест/ });
     expect(button).toHaveProperty('disabled', true);
     await userEvent.click(button);
     expect(sent()).toEqual([]);
@@ -73,28 +89,36 @@ describe('the repost button', () => {
     rememberReposts(true, false);
     openSite('/p/7');
     await userEvent.click(await cancel());
-    await screen.findByRole('button', { name: 'Репост мумкин нест' });
+    await screen.findByRole('button', { name: /^Репост мумкин нест/ });
     expect(sent()).toEqual(['DELETE /posts/7/repost']);
   });
 
-  it('[011-AC15] an error keeps the old state, a second press sends nothing', async () => {
+  it('[011-AC15] an error brings the old state back', async () => {
     rememberReposts();
-    const works = server.answers['PUT /posts/7/repost']!;
-    server.answers['PUT /posts/7/repost'] = noNetwork;
+    let fail: () => void = () => {};
+    server.answers['PUT /posts/7/repost'] = () => new Promise((_, reject) => { fail = () => reject(new TypeError('no network')); });
     openSite('/p/7');
     await userEvent.click(await repost());
+    await screen.findByRole('button', { name: 'Репостро бекор кардан (1)' });
+    fail();
     expect((await screen.findByRole('alert')).textContent).toBe('Нашуд. Аз нав кӯшиш кунед.');
+    await screen.findByRole('button', { name: 'Репост кардан (0)' });
+  });
 
+  it('[011-AC15] two fast presses go one after another, the last one wins', async () => {
+    const state = rememberReposts();
+    const works = server.answers['PUT /posts/7/repost']!;
     let answer: () => void = () => {};
     server.answers['PUT /posts/7/repost'] = () => new Promise((resolve) => { answer = () => resolve(works() as Response); });
-    const button = await repost();
-    button.click();
-    button.click();
-    await waitFor(() => expect(sent()).toHaveLength(2)); // первая попытка с ошибкой и одна новая
-    await userEvent.click(button);
-    expect(sent()).toHaveLength(2);
+    openSite('/p/7');
+    await userEvent.click(await repost());
+    await userEvent.click(await cancel()); // ответа ещё нет
+    await repost();
+    expect(sent()).toEqual(['PUT /posts/7/repost']);
     answer();
-    await cancel();
+    await waitFor(() => expect(sent()).toEqual(['PUT /posts/7/repost', 'DELETE /posts/7/repost']));
+    await waitFor(() => expect(state.reposted).toBe(false));
+    await repost();
   });
 });
 

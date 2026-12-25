@@ -288,7 +288,7 @@ describe('the other actions', () => {
     const copy = vi.spyOn(navigator.clipboard, 'writeText');
     openSite('/reels');
     const buttons = (await shown()).querySelectorAll<HTMLButtonElement>('button[title]');
-    for (const icon of ['repeat-2', 'bookmark', 'send']) {
+    for (const icon of ['repeat', 'bookmark', 'send']) {
       await user.click([...buttons].find((button) => button.querySelector(`.lucide-${icon}`))!);
     }
     expect(sent()).toEqual(['PUT /posts/1/repost', 'PUT /posts/1/save']);
@@ -296,10 +296,22 @@ describe('the other actions', () => {
     expect(await within(await shown()).findByRole('status')).toBeDefined();
   });
 
+  it('[011-AC14] the number of reposts and the check mark change at once', async () => {
+    serve([reelOf('9')]);
+    server.answers['PUT /posts/9/repost'] = () => new Promise(() => {}); // no answer, so the reel has its own number
+    openSite('/reels');
+    const button = (await shown()).querySelector('.lucide-repeat')!.closest('button')!;
+    expect(button.textContent).toBe('1');
+    expect(within(button).queryByTestId('reposted')).toBeNull();
+    await userEvent.click(button);
+    await waitFor(() => expect(button.textContent).toBe('2'));
+    expect(within(button).getByTestId('reposted')).toBeDefined();
+  });
+
   it('[015-AC16] my own reel cannot be reposted', async () => {
     serve([reelOf('1', { viewer: { isOwner: true, canRepost: false } })]);
     openSite('/reels');
-    expect((await shown()).querySelector('.lucide-repeat-2')!.closest('button')!.disabled).toBe(true);
+    expect((await shown()).querySelector('.lucide-repeat')!.closest('button')!.disabled).toBe(true);
   });
 
   it('[015-AC17] following the author hides the button on all his reels', async () => {
