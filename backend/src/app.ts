@@ -4,6 +4,7 @@ import { errorHandler, notFound } from './core/errors.js';
 import { checkOrigin } from './core/origin.js';
 import { prisma } from './core/prisma.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
+import { blockRoutes, myBlockedRoutes } from './modules/blocks/blocks.routes.js';
 import { commentRoutes, postCommentRoutes } from './modules/comments/comments.routes.js';
 import { conversationRoutes, messageRoutes } from './modules/conversations/conversations.routes.js';
 import { followRequestRoutes, followRoutes, myFollowerRoutes, privacyRoutes } from './modules/follows/follows.routes.js';
@@ -34,10 +35,12 @@ export function createApp(db = prisma(), appOrigin = 'http://localhost:5173'): E
   app.use('/api/me', meRoutes(db, appOrigin));
   app.use('/api/me/follow-requests', followRequestRoutes(db));
   app.use('/api/me/followers', myFollowerRoutes(db));
+  app.use('/api/me/blocked', myBlockedRoutes(db));
   app.use('/api/me/privacy', privacyRoutes(db));
   app.use('/api/me/liked-reels', likedReelRoutes(db));
   app.use('/api/me/saved', mySavedRoutes(db));
   app.use('/api/users', followRoutes(db)); // стоит раньше usersRoutes: suggestions здесь не имя человека
+  app.use('/api/users', blockRoutes(db));
   app.use('/api/users', usersRoutes(db));
   app.use('/api/media', mediaRoutes(db));
   app.use('/api/posts', likeRoutes(db));

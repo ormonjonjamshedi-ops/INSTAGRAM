@@ -1,4 +1,5 @@
 // Conversations: opening, lists, requests and reading.
+import { blockedWith, notBlocked } from '../../core/access.js';
 import { AppError } from '../../core/errors.js';
 import { mediaUrl } from '../../core/media-url.js';
 import { Prisma, type PrismaClient } from '../../generated/prisma/client.js';
@@ -22,7 +23,7 @@ export type ConversationView = {
 /** Gives the conversation with this person, and makes it when there is none. */
 export async function openConversation(db: PrismaClient, myId: string, userId: string): Promise<ConversationView> {
   if (userId === myId) throw new AppError(400, 'CANNOT_WRITE_SELF');
-  const person = await db.user.findUnique({ where: { id: userId }, select: { id: true } });
+  const person = await db.user.findFirst({ where: { AND: [{ id: userId }, notBlocked(myId)] }, select: { id: true } });
   if (!person) throw new AppError(404, 'NOT_FOUND');
 
   const pairKey = [myId, userId].sort().join(':'); // the same for both people
@@ -41,7 +42,7 @@ export async function openConversation(db: PrismaClient, myId: string, userId: s
 }
 
 export async function getConversation(db: PrismaClient, myId: string, id: string): Promise<ConversationView> {
-  const rows = await db.$queryRaw<Row[]>`${selectRows(myId)} WHERE me."userId" = ${myId} AND me."conversationId" = ${id}`;
+  const rows = await db.$queryRaw<Row[]>`${selectRows(myId)} WHERE ${isMine(myId)} AND me."conversationId" = ${id}`;
   const [view] = await toViews(db, myId, rows);
   if (!view) throw new AppError(404, 'NOT_FOUND');
   return view;
@@ -52,7 +53,7 @@ export async function listConversations(db: PrismaClient, myId: string, { box, b
   const state = box === 'main' ? 'MAIN' : 'REQUEST';
   const rows = await db.$queryRaw<Row[]>`
     ${selectRows(myId)}
-    WHERE me."userId" = ${myId} AND me."state" = ${state}::"MemberState" AND last."number" < ${before}
+    WHERE ${isMine(myId)} AND me."state" = ${state}::"MemberState" AND last."number" < ${before}
     ORDER BY last."number" DESC
     LIMIT ${PAGE_SIZE + 1}`; // one more row shows that there is a next part
   const shown = rows.slice(0, PAGE_SIZE);
@@ -67,7 +68,7 @@ export async function countConversations(db: PrismaClient, myId: string): Promis
   const [row] = await db.$queryRaw<{ unread: number; requests: number }[]>`
     SELECT count(*) FILTER (WHERE "state" = 'MAIN' AND "isUnread")::int AS "unread",
            count(*) FILTER (WHERE "state" = 'REQUEST' AND "lastId" IS NOT NULL)::int AS "requests"
-    FROM (${selectRows(myId)} WHERE me."userId" = ${myId}) AS mine`;
+    FROM (${selectRows(myId)} WHERE ${isMine(myId)}) AS mine`;
   return row ?? { unread: 0, requests: 0 };
 }
 
@@ -129,6 +130,11 @@ export async function openForFollower(db: PrismaClient, myId: string, userId: st
 }
 
 type Row = { id: string; state: string; lastId: string | null; lastNumber: number | null; isUnread: boolean; seenId: string | null };
+
+/** My row of a conversation that no block hides. Use it with selectRows. */
+const isMine = (myId: string) => Prisma.sql`me."userId" = ${myId} AND NOT EXISTS (
+  SELECT 1 FROM "ConversationMember" person
+  WHERE person."conversationId" = me."conversationId" AND person."userId" <> ${myId} AND ${blockedWith(myId, Prisma.sql`person."userId"`)})`;
 
 /** One row for every conversation of mine: its last message, is it unread, and what the other person has read. */
 const selectRows = (myId: string) => Prisma.sql`

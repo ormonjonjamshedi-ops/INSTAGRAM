@@ -1,5 +1,5 @@
 // Правила подписок: кто на кого подписан и чей запрос ещё ждёт ответа.
-import { canViewContent } from '../../core/access.js';
+import { canViewContent, notBlocked, refuseBlocked } from '../../core/access.js';
 import { AppError } from '../../core/errors.js';
 import { makeCursor, type Page } from '../../core/page.js';
 import type { PrismaClient } from '../../generated/prisma/client.js';
@@ -17,6 +17,8 @@ export async function follow(db: PrismaClient, myId: string, targetId: string): 
     const [target] = await tx.$queryRaw<{ isPrivate: boolean }[]>`
       SELECT "isPrivate" FROM "User" WHERE "id" = ${targetId} FOR NO KEY UPDATE`;
     if (!target) throw new AppError(404, 'NOT_FOUND');
+    // After the lock: a block of this very moment is saved already, or it will delete our follow.
+    if ((await tx.user.count({ where: { AND: [{ id: targetId }, notBlocked(myId)] } })) === 0) throw new AppError(404, 'NOT_FOUND');
 
     const pair = { followerId: myId, targetId };
     const old = await tx.follow.findUnique({ where: { followerId_targetId: pair }, select: { status: true } });
@@ -129,6 +131,7 @@ type Side = 'followers' | 'following';
 export async function listPeople(db: PrismaClient, myId: string, username: string, side: Side, { limit, after }: Page) {
   const owner = await db.user.findUnique({ where: { username: username.toLowerCase() }, select: { id: true } });
   if (!owner) throw new AppError(404, 'NOT_FOUND');
+  await refuseBlocked(db, myId, owner.id);
   if (!(await canViewContent(db, myId, owner.id))) throw new AppError(403, 'PRIVATE_ACCOUNT');
 
   // Подписчики: те, кто подписан на владельца. Подписки: те, на кого подписан он сам.
@@ -139,6 +142,7 @@ export async function listPeople(db: PrismaClient, myId: string, username: strin
   const rows = await db.follow.findMany({
     where: {
       ...(isFollowers ? { targetId: owner.id } : { followerId: owner.id }),
+      [isFollowers ? 'follower' : 'target']: notBlocked(myId),
       status: 'ACCEPTED',
       ...(after && {
         OR: [{ createdAt: { lt: after.date } }, { createdAt: after.date, [idField]: { lt: after.id } }],
@@ -181,6 +185,7 @@ export async function followCounts(db: PrismaClient, userId: string): Promise<{ 
 export async function listSuggestions(db: PrismaClient, myId: string, { limit, after }: Page) {
   const users = await db.user.findMany({
     where: {
+      ...notBlocked(myId),
       id: { not: myId }, // себя не показываем
       followers: { none: { followerId: myId, status: 'ACCEPTED' } }, // моих подписок тоже нет
       ...(after && {

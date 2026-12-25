@@ -1,5 +1,5 @@
 // Comments and replies: writing, showing, liking and deleting them.
-import { canReactToPost, canViewPost } from '../../core/access.js';
+import { canReactToPost, canViewPost, notBlocked, visibleComments } from '../../core/access.js';
 import { AppError } from '../../core/errors.js';
 import { mediaUrl } from '../../core/media-url.js';
 import { makeCursor, type Page } from '../../core/page.js';
@@ -23,7 +23,7 @@ export async function listComments(db: PrismaClient, viewerId: string, postId: s
   // The database can sort by the number of likes, but it cannot start from a given number.
   // So we take the short rows of all comments and choose the next part here.
   const rows = await db.comment.findMany({
-    where: { postId, parentId: null },
+    where: { postId, parentId: null, author: notBlocked(viewerId) },
     orderBy: [{ likes: { _count: 'desc' } }, { createdAt: 'desc' }, { id: 'desc' }],
     select: { id: true, createdAt: true, _count: { select: { likes: true } } },
   });
@@ -48,12 +48,13 @@ function isAfter(place: LikedPlace, last: LikedPlace): boolean {
 
 /** The replies to a comment: the oldest first. */
 export async function listReplies(db: PrismaClient, viewerId: string, commentId: string, { limit, after }: Page) {
-  const { postId } = await findComment(db, commentId);
+  const { postId } = await findComment(db, viewerId, commentId);
   if (!(await canViewPost(db, viewerId, postId))) throw notFound();
 
   const rows = await db.comment.findMany({
     where: {
       parentId: commentId,
+      author: notBlocked(viewerId),
       ...(after && { OR: [{ createdAt: { gt: after.date } }, { createdAt: after.date, id: { gt: after.id } }] }),
     },
     orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
@@ -71,7 +72,7 @@ export async function listReplies(db: PrismaClient, viewerId: string, commentId:
 
 export async function addComment(db: PrismaClient, myId: string, postId: string, { text, parentId }: NewComment): Promise<CommentView> {
   await checkCanReact(db, myId, postId);
-  const mainId = parentId && (await findMainComment(db, postId, parentId));
+  const mainId = parentId && (await findMainComment(db, myId, postId, parentId));
   const { id } = await orNotFound(db.comment.create({ data: { postId, authorId: myId, text, parentId: mainId }, select: { id: true } }));
   const [comment] = await toCommentViews(db, myId, [id]);
   if (!comment) throw notFound(); // it was deleted a moment ago
@@ -80,13 +81,13 @@ export async function addComment(db: PrismaClient, myId: string, postId: string,
 
 /** The writer deletes his comment, the owner of the post any comment. The database removes the replies and likes itself. */
 export async function deleteComment(db: PrismaClient, myId: string, id: string): Promise<void> {
-  const { authorId, post, postId } = await findComment(db, id);
+  const { authorId, post, postId } = await findComment(db, myId, id);
   if (![authorId, post.authorId].includes(myId)) throw await refusal(db, myId, postId);
   await db.comment.deleteMany({ where: { id } });
 }
 
 export async function likeComment(db: PrismaClient, myId: string, commentId: string): Promise<void> {
-  const { postId } = await findComment(db, commentId);
+  const { postId } = await findComment(db, myId, commentId);
   await checkCanReact(db, myId, postId);
   // skipDuplicates: two presses at the same moment make one like.
   await orNotFound(db.commentLike.createMany({ data: { userId: myId, commentId }, skipDuplicates: true }));
@@ -98,8 +99,8 @@ export async function unlikeComment(db: PrismaClient, myId: string, commentId: s
 }
 
 /** There is only one level: a reply to a reply belongs to the same comment as the reply itself. */
-async function findMainComment(db: PrismaClient, postId: string, id: string): Promise<string> {
-  const answered = await db.comment.findFirst({ where: { id, postId }, select: { id: true, parentId: true } });
+async function findMainComment(db: PrismaClient, myId: string, postId: string, id: string): Promise<string> {
+  const answered = await db.comment.findFirst({ where: { AND: [{ id, postId }, visibleComments(myId)] }, select: { id: true, parentId: true } });
   if (!answered) throw notFound();
   return answered.parentId ?? answered.id;
 }
@@ -114,7 +115,7 @@ async function toCommentViews(db: PrismaClient, viewerId: string, ids: string[])
       author: { select: { id: true, username: true, fullName: true, avatarId: true } },
       post: { select: { authorId: true } },
       likes: { where: { userId: viewerId }, select: { userId: true } }, // has the viewer liked it?
-      _count: { select: { likes: true, replies: true } },
+      _count: { select: { likes: true, replies: { where: { author: notBlocked(viewerId) } } } },
     },
   });
 
@@ -134,9 +135,10 @@ async function toCommentViews(db: PrismaClient, viewerId: string, ids: string[])
   return ids.flatMap((id) => views.get(id) ?? []);
 }
 
-async function findComment(db: PrismaClient, id: string) {
-  const comment = await db.comment.findUnique({
-    where: { id },
+/** A comment hidden by a block looks missing. My own one is always mine: I may delete it. */
+async function findComment(db: PrismaClient, viewerId: string, id: string) {
+  const comment = await db.comment.findFirst({
+    where: { id, OR: [{ authorId: viewerId }, visibleComments(viewerId)] },
     select: { postId: true, authorId: true, post: { select: { authorId: true } } },
   });
   if (!comment) throw notFound();
