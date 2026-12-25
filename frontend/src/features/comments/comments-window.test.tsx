@@ -28,7 +28,7 @@ const postOf = (comments: number, kind: 'IMAGE' | 'VIDEO' = 'IMAGE'): PostView =
   viewer: { liked: false, saved: false, reposted: false, canRepost: true, isOwner: false },
 });
 const commentOf = (id: string, canDelete = false): CommentView => ({
-  id, parentId: null, author: person('karim'), text: `text ${id}`, createdAt: '2026-12-24T10:00:00.000Z',
+  id, parentId: null, author: person('karim'), text: `text ${id}`, photo: null, createdAt: '2026-12-24T10:00:00.000Z',
   counts: { likes: 0, replies: 0 }, viewer: { liked: false, canDelete },
 });
 const feedOf = (post: PostView) => () => Response.json({ items: [{ key: '7', section: 'following', repostedBy: null, post }], nextCursor: null });

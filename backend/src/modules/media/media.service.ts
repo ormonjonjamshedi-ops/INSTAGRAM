@@ -1,5 +1,5 @@
 // The files of the site live in the database: photos, videos and voice messages.
-import { canViewMessage, canViewPost, canViewStory } from '../../core/access.js';
+import { canViewComment, canViewMessage, canViewPost, canViewStory } from '../../core/access.js';
 import { AppError } from '../../core/errors.js';
 import type { MediaKind, PrismaClient } from '../../generated/prisma/client.js';
 import type { Range } from './range.js';
@@ -19,14 +19,14 @@ export async function saveFile(
 
 /**
  * Finds a file that the viewer may see, without its bytes.
- * An avatar is for everyone whom its owner has not blocked, the file of a post, a message or a story is for those who see it,
+ * An avatar is for everyone whom its owner has not blocked, the file of a post, a comment, a message or a story is for those who see it,
  * any other file is only for its owner.
  */
 export async function findFile(db: PrismaClient, viewerId: string, id: string) {
   const file = await db.media.findUnique({
     where: { id },
     select: {
-      id: true, ownerId: true, postId: true, messageId: true, mimeType: true, sizeBytes: true,
+      id: true, ownerId: true, postId: true, messageId: true, commentId: true, mimeType: true, sizeBytes: true,
       avatarOf: { select: { id: true, blocked: { where: { blockedId: viewerId }, select: { blockedId: true } } } }, // has he blocked me?
       story: { select: { id: true } },
     },
@@ -35,8 +35,10 @@ export async function findFile(db: PrismaClient, viewerId: string, id: string) {
     file.ownerId === viewerId || file.avatarOf?.blocked.length === 0
     || (file.postId && await canViewPost(db, viewerId, file.postId))
     || (file.messageId && await canViewMessage(db, viewerId, file.messageId))
+    || (file.commentId && await canViewComment(db, viewerId, file.commentId))
     || (file.story && await canViewStory(db, viewerId, file.story.id))
     || (file.postId && await isReported(db, viewerId, { postId: file.postId }))
+    || (file.commentId && await isReported(db, viewerId, { commentId: file.commentId }))
     || (file.avatarOf && await isReported(db, viewerId, { accusedId: file.avatarOf.id }))
   );
   if (!maySee) throw new AppError(404, 'NOT_FOUND');
@@ -44,7 +46,7 @@ export async function findFile(db: PrismaClient, viewerId: string, id: string) {
 }
 
 /** The admin sees the files of what was reported, and nothing else of a hidden account (R-073). */
-async function isReported(db: PrismaClient, viewerId: string, what: { postId: string } | { accusedId: string }): Promise<boolean> {
+async function isReported(db: PrismaClient, viewerId: string, what: { postId: string } | { commentId: string } | { accusedId: string }): Promise<boolean> {
   const admin = await db.user.findFirst({ where: { id: viewerId, role: 'ADMIN' }, select: { id: true } });
   return admin !== null && (await db.report.count({ where: what })) > 0;
 }

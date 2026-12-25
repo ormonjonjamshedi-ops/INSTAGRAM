@@ -34,7 +34,7 @@ const reel = (number: number): ReelView => ({
 });
 type Changes = Partial<Pick<CommentView, 'parentId'>> & { by?: string; likes?: number; replies?: number };
 const commentOf = (id: string, { by = 'karim', likes = 0, replies = 0, parentId = null }: Changes = {}): CommentView => ({
-  id, parentId, author: person(by), text: `text ${id}`, createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
+  id, parentId, author: person(by), text: `text ${id}`, photo: null, createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
   counts: { likes, replies }, viewer: { liked: false, canDelete: false },
 });
 const part = (items: CommentView[], canReact = true) => () => Response.json({ items, nextCursor: null, canReact });

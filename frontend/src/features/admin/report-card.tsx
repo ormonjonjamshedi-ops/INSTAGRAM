@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { Avatar } from '../../shared/ui/avatar';
 import { mainButton, quietButton } from '../../shared/ui/button-style';
+import { CommentPhoto } from '../comments/comment-photo';
 import { Carousel } from '../post/carousel';
 import { postDate } from '../post/api';
 import { profilePath } from '../profile/use-profile';
@@ -39,7 +40,12 @@ export function ReportCard({ report, isPending, onDecide }: ReportCardProps) {
           {post.caption && <p className="mt-2 wrap-anywhere whitespace-pre-line">{post.caption}</p>}
         </div>
       )}
-      {comment && <blockquote className="border-l-2 border-border pl-3 wrap-anywhere whitespace-pre-line">{comment.text}</blockquote>}
+      {comment && (
+        <blockquote className="border-l-2 border-border pl-3">
+          <p className="wrap-anywhere whitespace-pre-line">{comment.text}</p>
+          {comment.photo && <CommentPhoto photo={comment.photo} by={accused.username} />}
+        </blockquote>
+      )}
       {isGone && <p className="text-muted">{t('admin.gone')}</p>}
       {status === 'NEW' && (
         <div className="flex flex-wrap gap-2">

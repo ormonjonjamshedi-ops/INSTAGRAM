@@ -32,7 +32,7 @@ export async function setAvatar(db: PrismaClient, id: string, mediaId: string | 
     const [user] = await tx.$queryRaw<{ avatarId: string | null }[]>`SELECT "avatarId" FROM "User" WHERE "id" = ${id} FOR UPDATE`;
     if (mediaId) {
       const file = await tx.media.findFirst({
-        where: { id: mediaId, ownerId: id, postId: null, messageId: null, story: null, kind: 'IMAGE' }, select: { id: true },
+        where: { id: mediaId, ownerId: id, postId: null, messageId: null, commentId: null, story: null, kind: 'IMAGE' }, select: { id: true },
       });
       if (!file) throw new AppError(404, 'NOT_FOUND');
     }

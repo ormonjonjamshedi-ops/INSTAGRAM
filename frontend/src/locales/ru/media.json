@@ -14,6 +14,7 @@
   },
   "errors": {
     "FILE_TYPE": "Только JPG, PNG, WebP, MP4, WebM или MOV",
+    "NOT_PHOTO": "Только JPG, PNG или WebP",
     "FILE_TOO_LARGE": "Фото слишком большое (до 10 МБ)",
     "FILE_BROKEN": "Файл повреждён",
     "VIDEO_TOO_LARGE": "Видео слишком большое (до 50 МБ)",

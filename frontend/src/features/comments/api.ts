@@ -3,11 +3,13 @@ import { useInfiniteQuery, useMutation, useQueryClient, type InfiniteData, type 
 import { api, ApiError } from '../../shared/api/client';
 import { isStatus } from '../post/api';
 
+export type PhotoView = { url: string; width: number; height: number };
 export type CommentView = {
   id: string;
   parentId: string | null; // null = a comment of the post itself, not a reply
   author: { id: string; username: string; fullName: string; avatarUrl: string | null };
-  text: string;
+  text: string; // empty when there is only a photo
+  photo: PhotoView | null;
   createdAt: string;
   counts: { likes: number; replies: number };
   viewer: { liked: boolean; canDelete: boolean };
@@ -35,6 +37,8 @@ export function withoutRepeats(comments: CommentView[]): CommentView[] {
   return [...new Map(comments.map((comment) => [comment.id, comment])).values()];
 }
 
+type NewComment = { text: string; mediaId?: string };
+
 /** Writes a comment, or a reply when `mainId` is given. */
 export function useAddComment(postId: string, mainId: string | null) {
   const client = useQueryClient();
@@ -42,8 +46,8 @@ export function useAddComment(postId: string, mainId: string | null) {
   const queryKey = listKey(postId, mainId);
   const { mutate, isPending, error } = useMutation({
     mutationKey,
-    mutationFn: async (text: string) => {
-      const body = { text, parentId: mainId ?? undefined };
+    mutationFn: async (comment: NewComment) => {
+      const body = { ...comment, parentId: mainId ?? undefined };
       return (await api<{ comment: CommentView }>(`/posts/${postId}/comments`, { method: 'POST', body })).comment;
     },
     onSuccess: async (comment) => {
@@ -64,8 +68,8 @@ export function useAddComment(postId: string, mainId: string | null) {
   return {
     isPending,
     error,
-    send: (text: string, onAdded: () => void) => {
-      if (client.isMutating({ mutationKey }) === 0) mutate(text, { onSuccess: onAdded }); // one press, one comment
+    send: (comment: NewComment, onAdded: () => void) => {
+      if (client.isMutating({ mutationKey }) === 0) mutate(comment, { onSuccess: onAdded }); // one press, one comment
     },
   };
 }

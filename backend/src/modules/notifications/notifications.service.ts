@@ -13,7 +13,7 @@ export type NotificationView = {
   actor: { id: string; username: string; fullName: string; avatarUrl: string | null };
   createdAt: string;
   post: { id: string; cover: { kind: 'IMAGE' | 'VIDEO' | 'AUDIO'; url: string } | null } | null; // null for a follow
-  text: string | null; // the beginning of a comment
+  text: string | null; // the beginning of a comment, null when it has only a photo
   followState: FollowState | null; // do I follow this new follower back? null for everything else
 };
 
@@ -148,7 +148,7 @@ function found(table: number, ids: string[], type: Kind, { id, username, fullNam
       actor: { id, username, fullName, avatarUrl: mediaUrl(avatarId) },
       createdAt: date.toISOString(),
       post: post ? { id: post.id, cover: cover ? { kind: cover.kind, url: mediaUrl(cover.id)! } : null } : null,
-      text: text === undefined ? null : shorten(text),
+      text: text ? shorten(text) : null,
       followState: null,
     },
   };

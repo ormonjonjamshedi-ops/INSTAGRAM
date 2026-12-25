@@ -2,6 +2,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../shared/api/client';
 import { refreshAll } from '../../shared/api/query-client';
+import type { PhotoView } from '../comments/api';
 import { useList, type Card } from '../follow/api';
 import type { PostView } from '../post/api';
 import type { ReportKind, ReportReason } from '../reports/report-dialog';
@@ -14,7 +15,7 @@ export type ReportView = {
   createdAt: string;
   accused: Card & { isBanned: boolean; isAdmin: boolean };
   post: PostView | null; // null: another kind of report, or it is deleted already
-  comment: { id: string; text: string } | null;
+  comment: { id: string; text: string; photo: PhotoView | null } | null;
 };
 export type Box = 'new' | 'closed';
 export type Decision = 'delete' | 'reject' | 'ban';

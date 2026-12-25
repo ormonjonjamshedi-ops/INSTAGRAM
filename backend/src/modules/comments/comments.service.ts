@@ -1,16 +1,18 @@
 // Comments and replies: writing, showing, liking and deleting them.
 import { canReactToPost, canViewPost, notBlocked, visibleComments } from '../../core/access.js';
 import { AppError } from '../../core/errors.js';
-import { mediaUrl } from '../../core/media-url.js';
+import { mediaUrl, photoFields, toPhoto, type PhotoView } from '../../core/media-url.js';
 import { makeCursor, type Page } from '../../core/page.js';
 import { Prisma, type PrismaClient } from '../../generated/prisma/client.js';
+import { lockUser } from '../posts/posts.service.js';
 import { makeLikedCursor, type LikedPage, type LikedPlace, type NewComment } from './comments.schema.js';
 
 export type CommentView = {
   id: string;
   parentId: string | null; // null = a comment of the post itself, not a reply
   author: { id: string; username: string; fullName: string; avatarUrl: string | null };
-  text: string;
+  text: string; // empty when there is only a photo
+  photo: PhotoView | null;
   createdAt: string;
   counts: { likes: number; replies: number };
   viewer: { liked: boolean; canDelete: boolean };
@@ -70,16 +72,31 @@ export async function listReplies(db: PrismaClient, viewerId: string, commentId:
   };
 }
 
-export async function addComment(db: PrismaClient, myId: string, postId: string, { text, parentId }: NewComment): Promise<CommentView> {
+export async function addComment(db: PrismaClient, myId: string, postId: string, { text, parentId, mediaId }: NewComment): Promise<CommentView> {
   await checkCanReact(db, myId, postId);
   const mainId = parentId && (await findMainComment(db, myId, postId, parentId));
-  const { id } = await orNotFound(db.comment.create({ data: { postId, authorId: myId, text, parentId: mainId }, select: { id: true } }));
+  const id = await orNotFound(db.$transaction(async (tx) => {
+    // Before the comment is written: later two comments with photos could wait for each other forever.
+    if (mediaId) await lockUser(tx, myId);
+    const comment = await tx.comment.create({ data: { postId, authorId: myId, text, parentId: mainId }, select: { id: true } });
+    if (mediaId) await takePhoto(tx, myId, comment.id, mediaId);
+    return comment.id;
+  }));
   const [comment] = await toCommentViews(db, myId, [id]);
   if (!comment) throw notFound(); // it was deleted a moment ago
   return comment;
 }
 
-/** The writer deletes his comment, the owner of the post any comment. The database removes the replies and likes itself. */
+/** Puts my free photo into the comment. We do not say why a file is bad: nobody may learn about the files of others. */
+async function takePhoto(tx: Prisma.TransactionClient, myId: string, commentId: string, mediaId: string): Promise<void> {
+  const { count } = await tx.media.updateMany({
+    where: { id: mediaId, ownerId: myId, postId: null, messageId: null, commentId: null, avatarOf: null, story: null, kind: 'IMAGE' },
+    data: { commentId },
+  });
+  if (count === 0) throw new AppError(400, 'VALIDATION_ERROR', { mediaId: 'INVALID' });
+}
+
+/** The writer deletes his comment, the owner of the post any comment. The database removes the replies, likes and photos itself. */
 export async function deleteComment(db: PrismaClient, myId: string, id: string): Promise<void> {
   const { authorId, post, postId } = await findComment(db, myId, id);
   if (![authorId, post.authorId].includes(myId)) throw await refusal(db, myId, postId);
@@ -110,7 +127,7 @@ async function toCommentViews(db: PrismaClient, viewerId: string, ids: string[])
   const rows = await db.comment.findMany({
     where: { id: { in: ids } },
     select: {
-      id: true, parentId: true, text: true, createdAt: true,
+      id: true, parentId: true, text: true, createdAt: true, photo: photoFields,
       // Never add the email, the phone or the birthday here.
       author: { select: { id: true, username: true, fullName: true, avatarId: true } },
       post: { select: { authorId: true } },
@@ -119,11 +136,12 @@ async function toCommentViews(db: PrismaClient, viewerId: string, ids: string[])
     },
   });
 
-  const views = new Map(rows.map(({ author, post, likes, _count, createdAt, ...comment }) => {
+  const views = new Map(rows.map(({ author, post, photo, likes, _count, createdAt, ...comment }) => {
     const { avatarId, ...person } = author;
     const view: CommentView = {
       ...comment,
       author: { ...person, avatarUrl: mediaUrl(avatarId) },
+      photo: toPhoto(photo),
       createdAt: createdAt.toISOString(),
       counts: _count,
       viewer: { liked: likes.length > 0, canDelete: [author.id, post.authorId].includes(viewerId) },

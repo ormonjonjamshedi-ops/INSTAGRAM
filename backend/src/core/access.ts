@@ -59,6 +59,12 @@ export const visibleComments = (viewerId: string): Prisma.CommentWhereInput => (
   OR: [{ parentId: null }, { parent: { author: notBlocked(viewerId) } }],
 });
 
+/** May I see this comment? Both the comment and its post must be open to me. */
+export async function canViewComment(db: PrismaClient, viewerId: string, commentId: string): Promise<boolean> {
+  const count = await db.comment.count({ where: { AND: [{ id: commentId, post: visiblePosts(viewerId) }, visibleComments(viewerId)] } });
+  return count > 0;
+}
+
 /** The conversations I may open: a block hides them with everything inside. */
 export const openTalks = (viewerId: string): Prisma.ConversationWhereInput => ({ members: { every: { user: notBlocked(viewerId) } } });
 

@@ -47,7 +47,7 @@ describe('writing', () => {
   it('[009-AC1] a comment is kept, spaces around it are cut, lines stay', async () => {
     const comment = await write(reader, postId, '  first\r\nsecond \n');
     expect(comment).toEqual({
-      id: expect.any(String), parentId: null, text: 'first\nsecond', createdAt: expect.any(String),
+      id: expect.any(String), parentId: null, text: 'first\nsecond', photo: null, createdAt: expect.any(String),
       author: { id: reader.id, username: 'reader', fullName: 'Name reader', avatarUrl: null },
       counts: { likes: 0, replies: 0 }, viewer: { liked: false, canDelete: true },
     });
@@ -93,7 +93,8 @@ describe('writing', () => {
       return db.comment.create(args);
     };
     const findFirst = db.comment.findFirst.bind(db.comment);
-    const slowDb = { post: db.post, comment: { create, findFirst } } as unknown as PrismaClient;
+    const $transaction = (work: (tx: object) => unknown) => work({ comment: { create } });
+    const slowDb = { post: db.post, comment: { findFirst }, $transaction } as unknown as PrismaClient;
     await expect(addComment(slowDb, reader.id, postId, { text: 'text', parentId })).rejects.toMatchObject({ status: 404, code: 'NOT_FOUND' });
   });
 });

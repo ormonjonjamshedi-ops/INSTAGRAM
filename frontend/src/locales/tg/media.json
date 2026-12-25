@@ -14,6 +14,7 @@
   },
   "errors": {
     "FILE_TYPE": "Танҳо JPG, PNG, WebP, MP4, WebM ё MOV",
+    "NOT_PHOTO": "Танҳо JPG, PNG ё WebP",
     "FILE_TOO_LARGE": "Сурат хеле калон аст (то 10 МБ)",
     "FILE_BROKEN": "Файл вайрон аст",
     "VIDEO_TOO_LARGE": "Видео хеле калон аст (то 50 МБ)",

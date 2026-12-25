@@ -13,6 +13,7 @@ import { StoryRing } from '../stories/story-ring';
 import { ReportDialog } from '../reports/report-dialog';
 import { useDeleteComment, useLikeComment, type CommentView } from './api';
 import { CommentMenu } from './comment-menu';
+import { CommentPhoto } from './comment-photo';
 import { ReelLookContext } from './reel-look';
 import { shortTime } from './short-time';
 
@@ -60,6 +61,7 @@ export function CommentItem({ postId, comment, canReact, onReply }: CommentItemP
           {!reel && name}
           <span className="whitespace-pre-line">{comment.text}</span>
         </p>
+        {comment.photo && <CommentPhoto photo={comment.photo} by={author.username} />}
         <div className="mt-1 flex flex-wrap items-center gap-x-4 text-xs text-muted">
           {!reel && time}
           {number > 0 && !(reel && canLike) && <span className="font-semibold">{t('likes.number', { number })}</span>}

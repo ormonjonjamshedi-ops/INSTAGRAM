@@ -32,7 +32,7 @@ type Changes = Partial<Pick<CommentView, 'parentId' | 'text' | 'createdAt'>> & {
 /** A comment of Karim. Its text is "text <id>". */
 const commentOf = (id: string, { likes = 0, replies = 0, liked = false, canDelete = false, ...changes }: Changes = {}): CommentView => ({
   id, parentId: null, author: { id: '3', username: 'karim', fullName: 'Karim Rahimov', avatarUrl: '/api/media/face' },
-  text: `text ${id}`, createdAt: '2026-12-24T10:00:00.000Z', counts: { likes, replies }, viewer: { liked, canDelete }, ...changes,
+  text: `text ${id}`, photo: null, createdAt: '2026-12-24T10:00:00.000Z', counts: { likes, replies }, viewer: { liked, canDelete }, ...changes,
 });
 const part = (items: CommentView[], nextCursor: string | null = null, canReact = true) => () => Response.json({ items, nextCursor, canReact });
 
