@@ -3,6 +3,7 @@
 Where we are. Updated by the workflow; read at session start.
 
 ## Now
+- 016 (огоҳиномаҳо): код ва санҷиш тайёр, PR ва merge мондааст. CR-015 тасдиқ шуд.
 - 012 (Stories): база, сервер ва экранҳо дар `main`. CR-012 тасдиқ шуд.
 - 014 (ҷустуҷӯ ва Explore): код ва санҷиш тайёр, PR ва merge мондааст.
 - 009 (коммент): дар `main`. Намуди Instagram ҳам дар `main` (PR 10). Комментҳо дар рӯи лента: шохаи `work/2026-12-25-009-comments-window` тайёр, PR ва merge мондааст. CR-011 ва CR-013 тасдиқи Ормонро интизоранд.
