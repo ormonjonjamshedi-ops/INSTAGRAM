@@ -8,6 +8,7 @@ import { useMe } from '../auth/use-me';
 import { HeartButton } from '../likes/heart-button';
 import { postDate } from '../post/api';
 import { DeleteQuestion } from '../post/delete-question';
+import { LinkedText } from '../post/linked-text';
 import { profilePath } from '../profile/use-profile';
 import { StoryRing } from '../stories/story-ring';
 import { ReportDialog } from '../reports/report-dialog';
@@ -59,7 +60,7 @@ export function CommentItem({ postId, comment, canReact, onReply }: CommentItemP
         )}
         <p className="wrap-anywhere">
           {!reel && name}
-          <span className="whitespace-pre-line">{comment.text}</span>
+          <span className="whitespace-pre-line"><LinkedText text={comment.text} /></span>
         </p>
         {comment.photo && <CommentPhoto photo={comment.photo} by={author.username} />}
         <div className="mt-1 flex flex-wrap items-center gap-x-4 text-xs text-muted">
