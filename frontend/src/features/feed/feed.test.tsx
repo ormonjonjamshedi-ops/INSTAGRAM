@@ -3,7 +3,7 @@ import { act, cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { noNetwork, startFakeServer } from '../../test/fake-server';
 import { openSite } from '../../test/open-site';
-import type { PostView } from '../post/api';
+import { postDate, type PostView } from '../post/api';
 import type { FeedItem } from './api';
 
 let server: ReturnType<typeof startFakeServer>;
@@ -53,7 +53,8 @@ describe('the feed', () => {
     expect(card.getByRole('img', { name: 'Сурати 1 аз 1' })).toBeDefined();
     expect(card.getByText('Матни 1')).toBeDefined();
     expect(card.getByRole('button', { name: 'Like мондан (0)' })).toBeDefined();
-    expect(card.getByRole('link', { name: 'Комментҳо (2)' }).getAttribute('href')).toBe('/p/1#comments');
+    expect(card.getByRole('button', { name: 'Комментҳо (2)' })).toBeDefined(); // it opens the window: comments-window.test.tsx
+    expect(card.getByRole('link', { name: postDate('2026-12-24T10:00:00.000Z') }).getAttribute('href')).toBe('/p/1');
   });
 
   it('[007-AC10] the end of the list asks for the next part, a repeated post is shown once', async () => {

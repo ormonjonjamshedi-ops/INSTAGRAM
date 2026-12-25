@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { sendSeen, type StoryGroup } from './api';
-import { FullDialog } from './full-dialog';
+import { FullDialog } from '../../shared/ui/full-dialog';
 import { StoryScreen } from './story-screen';
 
 type StoryViewerProps = {
