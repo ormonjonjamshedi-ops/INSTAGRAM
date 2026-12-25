@@ -164,7 +164,7 @@ describe('a chat', () => {
   it('[013-AC34] mine is blue on the right, the other one is grey on the left', async () => {
     await openChat({}, [messageOf('2', { isMine: true }), messageOf('1')]);
     const [other, mine] = ['text 1', 'text 2'].map((text) => chat().getByText(text)) as [HTMLElement, HTMLElement];
-    expect(mine.className).toContain('bg-accent');
+    expect(mine.className).toContain('bg-my-message');
     expect(mine.parentElement!.className).toContain('flex-row-reverse');
     expect(other.className).toContain('bg-surface');
     expect(other.parentElement!.className).not.toContain('flex-row-reverse');
