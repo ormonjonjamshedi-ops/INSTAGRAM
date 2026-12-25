@@ -3,6 +3,7 @@
 //   MAIN      a usual conversation
 //   DECLINED  I have refused the request
 // The other person never learns my state. He only learns whether he may write (see writingOf).
+import { openTalks } from '../../core/access.js';
 import { AppError } from '../../core/errors.js';
 import { Prisma, type ConversationMember } from '../../generated/prisma/client.js';
 
@@ -13,11 +14,11 @@ export const HIDE_ALL = 2_147_483_647;
 
 /**
  * Locks the conversation until the end of the transaction, so changes of one conversation go one after another.
- * A stranger gets 404, the same as for a missing conversation.
+ * A stranger gets 404, the same as for a missing conversation. So do the two people when one has blocked the other.
  */
 export async function lockMembers(tx: Tx, myId: string, conversationId: string) {
   await tx.$queryRaw`SELECT "id" FROM "Conversation" WHERE "id" = ${conversationId} FOR UPDATE`;
-  const members = await tx.conversationMember.findMany({ where: { conversationId } });
+  const members = await tx.conversationMember.findMany({ where: { conversationId, conversation: openTalks(myId) } });
   const me = members.find((member) => member.userId === myId);
   if (!me) throw new AppError(404, 'NOT_FOUND');
   return { me, other: members.find((member) => member.userId !== myId) }; // no other: his account is deleted

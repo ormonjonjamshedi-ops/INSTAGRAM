@@ -1,10 +1,12 @@
-// The "…" button of a comment. It opens a small window with "Delete".
+// The "…" button of a comment. It opens a small window with "Report" and "Delete".
 import { Ellipsis } from 'lucide-react';
 import { useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
-export function CommentMenu({ onDelete }: { onDelete: () => void }) {
-  const { t } = useTranslation('comments');
+type CommentMenuProps = { onReport?: () => void; onDelete?: () => void }; // no function, no button
+
+export function CommentMenu({ onReport, onDelete }: CommentMenuProps) {
+  const { t } = useTranslation(['comments', 'moderation']);
   const [isOpen, setIsOpen] = useState(false);
 
   function closeOnEscape(event: KeyboardEvent) {
@@ -25,13 +27,13 @@ export function CommentMenu({ onDelete }: { onDelete: () => void }) {
           <div data-testid="comment-menu-backdrop" className="fixed inset-0 z-10" onClick={() => setIsOpen(false)} />
           {/* Beside the button: above or below it, the edge of the list would cut it at the first or the last comment. */}
           <div className="absolute top-1/2 right-full z-10 mr-1 -translate-y-1/2 rounded-lg border border-border bg-bg p-1 shadow-xl">
-            <button type="button" onClick={onDelete}
-              className="cursor-pointer rounded-md px-2.5 py-2 text-sm font-semibold whitespace-nowrap text-text hover:bg-surface">
-              {t('deleting.open')}
-            </button>
+            {onReport && <button type="button" onClick={() => { setIsOpen(false); onReport(); }} className={line}>{t('moderation:report.open')}</button>}
+            {onDelete && <button type="button" onClick={onDelete} className={line}>{t('deleting.open')}</button>}
           </div>
         </>
       )}
     </div>
   );
 }
+
+const line = 'block w-full cursor-pointer rounded-md px-2.5 py-2 text-left text-sm font-semibold whitespace-nowrap text-text hover:bg-surface';

@@ -1,0 +1,80 @@
+{
+  "menu": "Actions",
+  "close": "Close",
+  "cancel": "Cancel",
+  "failed": "It did not work. Try again.",
+  "block": {
+    "open": "Block",
+    "question": "Block {{name}}?",
+    "about": "You will no longer see each other: the profile, posts, stories, comments and the chat will be hidden. You will stop following each other. They will not be notified.",
+    "yes": "Block",
+    "undo": "Unblock",
+    "undoFor": "Unblock: {{name}}",
+    "blocked": "You have blocked this person",
+    "blockedAbout": "Unblock them to see their posts and send messages.",
+    "list": "Blocked accounts",
+    "empty": "You have not blocked anyone"
+  },
+  "report": {
+    "open": "Report",
+    "post": "Why are you reporting this post?",
+    "comment": "Why are you reporting this comment?",
+    "user": "Why are you reporting this account?",
+    "about": "The owner will not know who reported it.",
+    "sending": "Sending",
+    "thanks": "Thanks for letting us know",
+    "thanksAbout": "An admin will look at your report.",
+    "done": "Done",
+    "gone": "This is no longer available."
+  },
+  "reasons": {
+    "SPAM": "Spam",
+    "ABUSE": "Harassment or insult",
+    "INAPPROPRIATE": "Inappropriate content",
+    "OTHER": "Something else"
+  },
+  "admin": {
+    "reports": "Reports",
+    "banned": "Banned accounts",
+    "box": {
+      "new": "New",
+      "closed": "Closed"
+    },
+    "kind": {
+      "POST": "Post",
+      "COMMENT": "Comment",
+      "USER": "Account"
+    },
+    "status": {
+      "RESOLVED": "Resolved",
+      "REJECTED": "Rejected"
+    },
+    "isBanned": "The account is banned",
+    "gone": "This is already deleted.",
+    "delete": {
+      "open": "Delete",
+      "question": "Delete this?",
+      "about": "It will be gone for everybody. You cannot bring it back."
+    },
+    "ban": {
+      "open": "Ban the account",
+      "question": "Ban {{name}}?",
+      "about": "They will be logged out of every browser at once and will not be able to log in. Their posts and comments stay."
+    },
+    "reject": "Reject",
+    "unban": "Lift the ban",
+    "empty": {
+      "new": "No new reports",
+      "closed": "Nothing is closed yet",
+      "banned": "Nobody is banned"
+    },
+    "notice": {
+      "closed": "This report is already closed.",
+      "gone": "This is already deleted. Nothing has changed."
+    },
+    "loading": "Loading the reports",
+    "failed": "The reports did not load",
+    "retry": "Try again",
+    "more": "Show more"
+  }
+}

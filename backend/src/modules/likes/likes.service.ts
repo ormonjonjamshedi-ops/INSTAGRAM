@@ -1,5 +1,5 @@
 // Like посту. Количество считает toPostViews, здесь только поставить и забрать.
-import { canReactToPost, canViewPost } from '../../core/access.js';
+import { canReactToPost, canViewPost, notBlocked } from '../../core/access.js';
 import { AppError } from '../../core/errors.js';
 import { makeCursor, type Page } from '../../core/page.js';
 import { Prisma, type PrismaClient } from '../../generated/prisma/client.js';
@@ -33,6 +33,7 @@ export async function listLikers(db: PrismaClient, myId: string, postId: string,
   const rows = await db.postLike.findMany({
     where: {
       postId,
+      user: notBlocked(myId),
       ...(after && { OR: [{ createdAt: { lt: after.date } }, { createdAt: after.date, userId: { lt: after.id } }] }),
     },
     orderBy: [{ createdAt: 'desc' }, { userId: 'desc' }],

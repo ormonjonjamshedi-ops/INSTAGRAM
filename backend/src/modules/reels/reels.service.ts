@@ -1,5 +1,5 @@
 // Reels: the posts with one video and nothing else. This file finds them and adds what their screen needs.
-import { canViewContent, visiblePosts } from '../../core/access.js';
+import { canViewContent, refuseBlocked, visiblePosts } from '../../core/access.js';
 import { AppError } from '../../core/errors.js';
 import { mediaUrl } from '../../core/media-url.js';
 import { makeCursor, type Page, type Place } from '../../core/page.js';
@@ -62,6 +62,7 @@ export async function listUserReels(db: PrismaClient, myId: string, typedName: s
   const username = usernameRule.safeParse(typedName).data;
   const author = username === undefined ? null : await db.user.findUnique({ where: { username }, select: { id: true } });
   if (!author) throw new AppError(404, 'NOT_FOUND');
+  await refuseBlocked(db, myId, author.id);
   if (!(await canViewContent(db, myId, author.id))) throw new AppError(403, 'PRIVATE_ACCOUNT');
 
   const { ids, nextCursor } = await findNewest(db, { AND: [onlyVideo, { authorId: author.id }] }, page);

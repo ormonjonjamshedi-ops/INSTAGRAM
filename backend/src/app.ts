@@ -3,7 +3,9 @@ import express, { type Express } from 'express';
 import { errorHandler, notFound } from './core/errors.js';
 import { checkOrigin } from './core/origin.js';
 import { prisma } from './core/prisma.js';
+import { adminRoutes } from './modules/admin/admin.routes.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
+import { blockRoutes, myBlockedRoutes } from './modules/blocks/blocks.routes.js';
 import { commentRoutes, postCommentRoutes } from './modules/comments/comments.routes.js';
 import { conversationRoutes, messageRoutes } from './modules/conversations/conversations.routes.js';
 import { followRequestRoutes, followRoutes, myFollowerRoutes, privacyRoutes } from './modules/follows/follows.routes.js';
@@ -16,6 +18,7 @@ import { notificationRoutes } from './modules/notifications/notifications.routes
 import { postRoutes, userPostRoutes } from './modules/posts/posts.routes.js';
 import { meRoutes } from './modules/users/me.routes.js';
 import { likedReelRoutes, reelRoutes, userReelRoutes } from './modules/reels/reels.routes.js';
+import { reportRoutes } from './modules/reports/reports.routes.js';
 import { repostRoutes, userRepostRoutes } from './modules/reposts/reposts.routes.js';
 import { mySavedRoutes, saveRoutes } from './modules/saves/saves.routes.js';
 import { myStoryRoutes, storyRoutes, userStoryRoutes } from './modules/stories/stories.routes.js';
@@ -35,11 +38,13 @@ export function createApp(db = prisma(), appOrigin = 'http://localhost:5173'): E
   app.use('/api/me', meRoutes(db, appOrigin));
   app.use('/api/me/follow-requests', followRequestRoutes(db));
   app.use('/api/me/followers', myFollowerRoutes(db));
+  app.use('/api/me/blocked', myBlockedRoutes(db));
   app.use('/api/me/notifications', notificationRoutes(db));
   app.use('/api/me/privacy', privacyRoutes(db));
   app.use('/api/me/liked-reels', likedReelRoutes(db));
   app.use('/api/me/saved', mySavedRoutes(db));
   app.use('/api/users', followRoutes(db)); // стоит раньше usersRoutes: suggestions здесь не имя человека
+  app.use('/api/users', blockRoutes(db));
   app.use('/api/users', usersRoutes(db));
   app.use('/api/media', mediaRoutes(db));
   app.use('/api/posts', likeRoutes(db));
@@ -59,6 +64,8 @@ export function createApp(db = prisma(), appOrigin = 'http://localhost:5173'): E
   app.use('/api/stories', storyRoutes(db));
   app.use('/api/me/stories', myStoryRoutes(db));
   app.use('/api/users', userStoryRoutes(db));
+  app.use('/api/reports', reportRoutes(db));
+  app.use('/api/admin', adminRoutes(db));
 
   // These two stay last: they run when nothing above has answered.
   app.use(notFound);

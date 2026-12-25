@@ -10,6 +10,7 @@ export type Me = {
   birthDate: string | null; // 2000-12-31
   phoneVisible: boolean;
   avatarUrl: string | null;
+  isAdmin: boolean; // only shows the link to the reports, the server checks the right itself
 };
 
 /** undefined = we do not know yet, null = a guest. */

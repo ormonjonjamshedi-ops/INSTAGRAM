@@ -1,5 +1,5 @@
 // Posts: making, showing, editing and deleting them.
-import { canViewContent, canViewPost } from '../../core/access.js';
+import { canViewContent, canViewPost, refuseBlocked, visibleComments } from '../../core/access.js';
 import { AppError } from '../../core/errors.js';
 import { mediaUrl } from '../../core/media-url.js';
 import { makeCursor, type Page } from '../../core/page.js';
@@ -34,7 +34,7 @@ export async function toPostViews(db: PrismaClient, viewerId: string, postIds: s
       author: { select: { id: true, username: true, fullName: true, avatarId: true, isPrivate: true } },
       media: { orderBy: { position: 'asc' }, select: { id: true, kind: true, width: true, height: true } },
       likes: mine, saves: mine, reposts: mine,
-      _count: { select: { likes: true, comments: true, reposts: true } },
+      _count: { select: { likes: true, comments: { where: visibleComments(viewerId) }, reposts: true } },
     },
   });
 
@@ -122,6 +122,7 @@ export async function listPosts(db: PrismaClient, viewerId: string, typedName: s
   const username = usernameRule.safeParse(typedName).data;
   const author = username === undefined ? null : await db.user.findUnique({ where: { username }, select: { id: true } });
   if (!author) throw new AppError(404, 'NOT_FOUND');
+  await refuseBlocked(db, viewerId, author.id);
   if (!(await canViewContent(db, viewerId, author.id))) throw new AppError(403, 'PRIVATE_ACCOUNT');
 
   const rows = await db.post.findMany({

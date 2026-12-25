@@ -51,7 +51,7 @@ async function enter(db: PrismaClient, ws: WebSocket, ticket: string): Promise<v
 
   addLine(ws, owner); // before the check: if the person logs out right now, this line is closed too
   const session = await db.session.findUnique({
-    where: { tokenHash: owner.tokenHash, expiresAt: { gt: new Date() } },
+    where: { tokenHash: owner.tokenHash, expiresAt: { gt: new Date() }, user: { bannedAt: null } },
     select: { expiresAt: true },
   });
   if (!session) return ws.terminate();

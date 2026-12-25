@@ -1,5 +1,5 @@
 // Messages: writing, showing and deleting them.
-import { visiblePosts } from '../../core/access.js';
+import { openTalks, visiblePosts } from '../../core/access.js';
 import { AppError } from '../../core/errors.js';
 import { mediaUrl } from '../../core/media-url.js';
 import type { MediaKind, MessageKind, Prisma, PrismaClient } from '../../generated/prisma/client.js';
@@ -75,7 +75,7 @@ async function findPosts(db: PrismaClient, viewerId: string, ids: string[]): Pro
 
 /** The messages of a conversation, new first. */
 export async function listMessages(db: PrismaClient, myId: string, conversationId: string, before?: number) {
-  const me = await db.conversationMember.findUnique({ where: { conversationId_userId: { conversationId, userId: myId } } });
+  const me = await db.conversationMember.findFirst({ where: { conversationId, userId: myId, conversation: openTalks(myId) } });
   if (!me) throw new AppError(404, 'NOT_FOUND');
 
   const rows = await db.message.findMany({

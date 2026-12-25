@@ -15,6 +15,9 @@ const pages = {
   '/profile': 'anna',
   '/settings/profile': 'Таҳрири профил',
   '/stories/archive': 'Архиви story',
+  '/admin/reports': 'Саҳифа дастрас нест', // anna is not an admin
+  '/admin/banned': 'Саҳифа дастрас нест',
+  '/settings/blocked': 'Шумо касеро блок накардаед',
   '/settings/account': 'Танзимоти аккаунт',
 };
 

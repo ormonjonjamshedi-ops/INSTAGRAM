@@ -294,6 +294,29 @@ describe('rights', () => {
     expect(await short(author)).toEqual(['POST_LIKE reader']);
   });
 
+  it.each(['author', 'reader'])('[017-AC5] [017-AC6] a block by the %s hides the likes and comments of the other one', async (blocker) => {
+    const other = await newUser('other');
+    const mine = await write(author, postId, 'mine');
+    await like(reader, postId);
+    await likeComment(reader, mine);
+    const main = await write(reader, postId, 'main');
+    await write(other, postId, 'under a hidden comment', main);
+    await like(other, postId);
+    await author.put(`/api/users/${reader.id}/follow`).expect(200);
+    await reader.put(`/api/users/${author.id}/follow`).expect(200);
+    const before = await short(author);
+    expect([before.length, await count(author)]).toEqual([6, 6]);
+
+    const [from, to] = blocker === 'author' ? [author, reader] : [reader, author];
+    await from.put(`/api/users/${to.id}/block`).expect(204);
+    expect([await short(author), await count(author)]).toEqual([['POST_LIKE other'], 1]);
+    expect([await short(reader), await count(reader)]).toEqual([[], 0]); // the whole post is hidden from him
+
+    // After "unblock" the old ones are back, but not the follow.
+    await from.delete(`/api/users/${to.id}/block`).expect(204);
+    expect(await short(author)).toEqual(before.filter((line) => line !== 'FOLLOW reader'));
+  });
+
   it('[016-AC16] a guest gets 401 everywhere', async () => {
     await request(app).get(PATH).expect(401);
     await request(app).get(`${PATH}/count`).expect(401);

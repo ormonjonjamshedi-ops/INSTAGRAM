@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { ApiError } from '../../shared/api/client';
 import { mainButton, quietButton } from '../../shared/ui/button-style';
 import { EmptyState } from '../../shared/ui/empty-state';
+import { BlockedProfile } from '../blocks/blocked-profile';
 import { FollowButton } from '../follow/follow-button';
 import { PrivateAccount } from '../follow/private-account';
 import { PostGrid, ReelGrid } from '../post/post-grid';
@@ -18,6 +19,7 @@ import { MessageButton } from '../messages/message-button';
 import { ProfilePhoto } from '../stories/profile-photo';
 import { SavedPosts } from '../saves/saved-posts';
 import { NotFoundPage } from '../../shell/not-found-page';
+import { ProfileMenu } from './profile-menu';
 import { profilePath, useProfile, type Profile } from './use-profile';
 
 export function ProfilePage() {
@@ -26,6 +28,7 @@ export function ProfilePage() {
   const { data: profile, error, isFetching, refetch } = useProfile(username);
 
   if (error instanceof ApiError && error.status === 404) return <NotFoundPage />;
+  if (profile?.isBlocked) return <BlockedProfile profile={profile} />;
   if (profile) return <ProfileView key={profile.id} profile={profile} />;
   if (isFetching) {
     return (
@@ -78,6 +81,7 @@ function ProfileView({ profile }: { profile: Profile }) {
             <div className="flex flex-wrap gap-2">
               <FollowButton person={profile} />
               <MessageButton personId={profile.id} />
+              <ProfileMenu person={profile} />
             </div>
           )}
         </div>

@@ -257,8 +257,8 @@ describe('likes', () => {
       await db.comment.delete({ where: { id } });
       return db.commentLike.createMany(args);
     };
-    const findUnique = db.comment.findUnique.bind(db.comment);
-    const slowDb = { post: db.post, comment: { findUnique }, commentLike: { createMany } } as unknown as PrismaClient;
+    const findFirst = db.comment.findFirst.bind(db.comment);
+    const slowDb = { post: db.post, comment: { findFirst }, commentLike: { createMany } } as unknown as PrismaClient;
     await expect(likeComment(slowDb, reader.id, id)).rejects.toMatchObject({ status: 404, code: 'NOT_FOUND' });
   });
 });

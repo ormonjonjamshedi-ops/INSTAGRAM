@@ -1,6 +1,6 @@
 // Notifications. They have no table of their own: a like, a comment and a follow already say who, what and when.
 // So a like that was taken back leaves the list by itself (R-069). We only keep the moment up to which I have seen them.
-import { visiblePosts } from '../../core/access.js';
+import { notBlocked, visibleComments, visiblePosts } from '../../core/access.js';
 import { mediaUrl } from '../../core/media-url.js';
 import type { Prisma, PrismaClient } from '../../generated/prisma/client.js';
 import { personFieldsFor, toPerson, type FollowState } from '../follows/follows.service.js';
@@ -18,11 +18,13 @@ export type NotificationView = {
 };
 
 // Which rows are notifications for me? My own actions are not (R-068).
+// After a block nothing from that person is shown (R-070).
 // Under the post of another person I must still see the post, otherwise its comments stay hidden (R-023).
-const likesOfMyPosts = (myId: string): Prisma.PostLikeWhereInput => ({ userId: { not: myId }, post: { authorId: myId } });
+const likesOfMyPosts = (myId: string): Prisma.PostLikeWhereInput => ({ userId: { not: myId }, user: notBlocked(myId), post: { authorId: myId } });
 const likesOfMyComments = (myId: string): Prisma.CommentLikeWhereInput =>
-  ({ userId: { not: myId }, comment: { authorId: myId, post: visiblePosts(myId) } });
+  ({ userId: { not: myId }, user: notBlocked(myId), comment: { authorId: myId, post: visiblePosts(myId) } });
 const commentsForMe = (myId: string): Prisma.CommentWhereInput => ({
+  AND: [visibleComments(myId)],
   authorId: { not: myId },
   OR: [{ post: { authorId: myId } }, { parent: { authorId: myId }, post: visiblePosts(myId) }],
 });

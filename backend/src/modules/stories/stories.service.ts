@@ -1,5 +1,5 @@
 // Stories: publishing, showing, watching and deleting them. After 24 hours only the owner sees a story, in the archive.
-import { canViewStory, oldestActive, visibleStories } from '../../core/access.js';
+import { canViewStory, notBlocked, oldestActive, refuseBlocked, visibleStories } from '../../core/access.js';
 import { AppError } from '../../core/errors.js';
 import { mediaUrl } from '../../core/media-url.js';
 import { makeCursor, type Page, type Place } from '../../core/page.js';
@@ -27,7 +27,7 @@ const storyFields = (viewerId: string) => ({
   id: true, createdAt: true, authorId: true,
   media: { select: { id: true, kind: true, width: true, height: true } },
   views: { where: { userId: viewerId }, select: { userId: true } }, // have I seen it?
-  _count: { select: { views: true } },
+  _count: { select: { views: { where: { user: notBlocked(viewerId) } } } },
 }) satisfies Prisma.StorySelect;
 type StoryRow = Prisma.StoryGetPayload<{ select: ReturnType<typeof storyFields> }>;
 
@@ -74,6 +74,7 @@ export async function getStoriesOf(db: PrismaClient, viewerId: string, typedName
   const username = usernameRule.safeParse(typedName).data;
   const author = username === undefined ? null : await db.user.findUnique({ where: { username }, select: { id: true } });
   if (!author) throw notFound();
+  await refuseBlocked(db, viewerId, author.id);
   const [group] = await findGroups(db, viewerId, { id: author.id });
   return group ?? null;
 }
@@ -138,6 +139,7 @@ export async function listViewers(db: PrismaClient, myId: string, storyId: strin
   const rows = await db.storyView.findMany({
     where: {
       storyId,
+      user: notBlocked(myId),
       ...(after && { OR: [{ createdAt: { lt: after.date } }, { createdAt: after.date, userId: { lt: after.id } }] }),
     },
     orderBy: [{ createdAt: 'desc' }, { userId: 'desc' }],

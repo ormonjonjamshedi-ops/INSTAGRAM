@@ -19,7 +19,7 @@ describe('editing', () => {
   it('[003-AC7] saves every field and shows it at once', async () => {
     const changes = { fullName: 'Анна Нав', username: 'Anna.New', phone: '+992911111111', bio: 'Салом\r\nдунё', birthDate: '2000-02-29', phoneVisible: true };
     const saved = await anna.patch('/api/me', changes).expect(200);
-    const expected = { ...changes, username: 'anna.new', bio: 'Салом\nдунё', id: anna.id, email: anna.email, avatarUrl: null };
+    const expected = { ...changes, username: 'anna.new', bio: 'Салом\nдунё', id: anna.id, email: anna.email, avatarUrl: null, isAdmin: false };
     expect(saved.body.user).toEqual(expected);
     expect((await anna.get('/api/me')).body.user).toEqual(expected);
   });
@@ -100,7 +100,7 @@ describe('profile', () => {
 
     expect(await profile(bobur, 'anna')).toEqual({
       id: anna.id, username: 'anna', fullName: 'Name anna', bio: 'Салом', avatarUrl: `/api/media/${avatar}`, phone: null,
-      counts: { posts: 2, followers: 2, following: 1 }, isMe: false, followState: 'following', isPrivate: false, canViewContent: true,
+      counts: { posts: 2, followers: 2, following: 1 }, isMe: false, followState: 'following', isPrivate: false, canViewContent: true, isBlocked: false,
     });
     expect((await profile(anna, 'anna')).isMe).toBe(true);
   });
@@ -163,7 +163,7 @@ describe('profile', () => {
     await anna.patch('/api/me', { birthDate: '2000-01-01' });
     const seen = await profile(bobur, 'anna');
     expect(Object.keys(seen).sort()).toEqual(
-      ['avatarUrl', 'bio', 'canViewContent', 'counts', 'followState', 'fullName', 'id', 'isMe', 'isPrivate', 'phone', 'username']);
+      ['avatarUrl', 'bio', 'canViewContent', 'counts', 'followState', 'fullName', 'id', 'isBlocked', 'isMe', 'isPrivate', 'phone', 'username']);
   });
 });
 
