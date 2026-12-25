@@ -14,7 +14,7 @@ services:
         sync: false
       - key: DEMO_PASSWORD
         sync: false
-      # Both are needed for the email code. Without them the registration works without a code.
+      # Both are needed for the email code and the forgotten password. Without them both functions are off.
       - key: BREVO_API_KEY
         sync: false
       - key: MAIL_FROM

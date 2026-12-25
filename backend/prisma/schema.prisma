@@ -96,9 +96,22 @@ model User {
   blockedBy     Block[]              @relation("Blocked")
   reportsMade   Report[]             @relation("Reporter")
   reportsOnMe   Report[]             @relation("Accused")
+
+  passwordResets PasswordReset[]
 }
 
 model Session {
+  tokenHash String   @id
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// A link for a forgotten password. The row stays for an hour, so we can count the mails.
+model PasswordReset {
   tokenHash String   @id
   userId    String
   expiresAt DateTime
@@ -317,10 +330,10 @@ model Story {
 model StoryView {
   storyId   String
   userId    String
-  createdAt DateTime @default(now())
+  createdAt DateTime  @default(now())
   likedAt   DateTime? // empty: no like
-  story     Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  story     Story     @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([storyId, userId])
   @@index([storyId, createdAt])

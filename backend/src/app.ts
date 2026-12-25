@@ -6,6 +6,7 @@ import { checkOrigin } from './core/origin.js';
 import { prisma } from './core/prisma.js';
 import { adminRoutes } from './modules/admin/admin.routes.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
+import { resetRoutes } from './modules/auth/reset.routes.js';
 import { blockRoutes, myBlockedRoutes } from './modules/blocks/blocks.routes.js';
 import { commentRoutes, postCommentRoutes } from './modules/comments/comments.routes.js';
 import { conversationRoutes, messageRoutes } from './modules/conversations/conversations.routes.js';
@@ -26,7 +27,7 @@ import { myStoryRoutes, storyRoutes, userStoryRoutes } from './modules/stories/s
 import { searchRoutes } from './modules/search/search.routes.js';
 import { usersRoutes } from './modules/users/users.routes.js';
 
-/** Without `sendMail` the registration works without the code from the email. */
+/** Without `sendMail` the registration works without the code from the email, and there is no "Forgot password?". */
 export function createApp(db = prisma(), appOrigin = 'http://localhost:5173', sendMail?: SendMail): Express {
   const app = express();
   app.disable('x-powered-by'); // do not tell visitors which framework we use
@@ -36,6 +37,7 @@ export function createApp(db = prisma(), appOrigin = 'http://localhost:5173', se
   // Every new feature adds its own line here.
   app.use('/api/health', healthRoutes(db));
   app.use('/api/auth', authRoutes(db, appOrigin, sendMail));
+  app.use('/api/auth/reset', resetRoutes(db, appOrigin, sendMail));
   app.use('/api/feed', feedRoutes(db));
   app.use('/api/me', meRoutes(db, appOrigin));
   app.use('/api/me/follow-requests', followRequestRoutes(db));
