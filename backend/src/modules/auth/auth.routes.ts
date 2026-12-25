@@ -75,6 +75,7 @@ export function authRoutes(db: PrismaClient, appOrigin: string): Router {
     await db.$transaction([
       db.user.update({ where: { id }, data: { passwordHash: newHash } }),
       db.session.deleteMany({ where: { userId: id, tokenHash: { not: currentSession } } }),
+      db.passwordReset.updateMany({ where: { userId: id, expiresAt: { gt: new Date() } }, data: { expiresAt: new Date() } }), // old links stop too
     ]);
     closeLines((owner) => owner.userId === id && owner.tokenHash !== currentSession);
     res.status(204).end();
