@@ -1,5 +1,5 @@
 // The people and the posts of the demo. Only text: fill-demo.ts puts it into the database.
-// The photos are in backend/demo, their authors are in backend/demo/SOURCES.md.
+// The photos and the videos are in backend/demo, their authors are in backend/demo/SOURCES.md.
 
 export type DemoPerson = {
   username: string;
@@ -18,6 +18,7 @@ export type DemoPost = {
   by: string;
   daysAgo: number;
   photos: string[];
+  video?: string; // instead of photos: a post with one video is a reel
   caption: string;
   likes: number;
   comments: DemoComment[];
@@ -189,4 +190,65 @@ export const posts: DemoPost[] = [
   { key: 'pier', by: 'iskandar.sayr', daysAgo: 17.8, photos: ['pier'], likes: 7, savedBy: ['zarina.safar'],
     caption: 'То охири пул рафтем ва баргаштем. Даҳ бор. #баҳр #сайр',
     comments: [{ by: 'rustam.kuh', text: 'Инро машқ меноманд 💪', likes: 2 }] },
+  // Reels. New posts stand at the end: the place of a post decides who likes it.
+  { key: 'reel-sea', by: 'zarina.safar', daysAgo: 0.1, photos: [], video: 'reel-sea', likes: 11, savedBy: ['nigina.kitob', 'madina.choy'], repostedBy: ['shahlo.gul'],
+    caption: 'Се шаҳр, як баҳр 🌊 Кадомашро интихоб мекунед? #сафар #баҳр #reels',
+    comments: [
+      { by: 'nigina.kitob', text: 'Дуюм! Он осиёбро дидед? 😍', likes: 4, replies: [{ by: 'zarina.safar', text: 'Аз наздик боз ҳам зеботар аст', likes: 2 }] },
+      { by: 'jahongir.roh', text: 'Пули чӯбин то охир меравад?', likes: 1 },
+    ] },
+  { key: 'reel-snow', by: 'rustam.kuh', daysAgo: 0.4, photos: [], video: 'reel-snow', likes: 10, savedBy: ['iskandar.sayr', 'zarina.safar'], repostedBy: ['iskandar.sayr'],
+    caption: 'Барфи аввал дар қулла ❄️ Садоро фаъол кунед! #кӯҳ #барф #reels',
+    comments: [
+      { by: 'iskandar.sayr', text: 'Барс аз барф метарсад, ман не 😄', likes: 5 },
+      { by: 'madina.choy', text: 'Танҳо дидан хунук кард. Чой меорам ☕', likes: 6, replies: [{ by: 'rustam.kuh', text: 'Ду термос биёр!', likes: 3 }] },
+    ] },
+  { key: 'reel-concert', by: 'daler.musiqi', daysAgo: 0.7, photos: [], video: 'reel-concert', likes: 11, savedBy: ['somon.shahr'], repostedBy: ['somon.shahr', 'nigina.kitob'],
+    caption: 'Шаш сония аз беҳтарин шаб 🎤🔥 #консерт #мусиқӣ #reels',
+    comments: [
+      { by: 'somon.shahr', text: 'Он дасти баланд дасти ман аст 🙋', likes: 8 },
+      { by: 'farhod.aks', text: 'Рӯшноии саҳна 👌', likes: 1 },
+    ] },
+  { key: 'reel-tea', by: 'madina.choy', daysAgo: 1.2, photos: [], video: 'reel-tea', likes: 8, savedBy: ['malika.oshpaz'],
+    caption: 'Чой, асал, оромӣ. Субҳ ҳамин тавр сар мешавад 🍵 #чой #субҳ #reels',
+    comments: [
+      { by: 'malika.oshpaz', text: 'Асалро аз куҷо мегирӣ?', likes: 1, replies: [{ by: 'madina.choy', text: 'Аз бобоям, вай занбӯр дорад 🐝', likes: 5 }] },
+      { by: 'nigina.kitob', text: 'Се бор пайдарпай дидам', likes: 3 },
+    ] },
+  { key: 'reel-road', by: 'jahongir.roh', daysAgo: 1.9, photos: [], video: 'reel-road', likes: 9, savedBy: ['rustam.kuh'], repostedBy: ['farhod.aks'],
+    caption: 'Биёбон, кӯҳ, ғуруб. 900 километр дар 7 сония 🛣️ #роҳ #сафар #reels',
+    comments: [
+      { by: 'farhod.aks', text: 'Кадри охирин аз пули ман аст! 😄', likes: 4, replies: [{ by: 'jahongir.roh', text: 'Медонам, даст афшондам 👋', likes: 6 }] },
+      { by: 'zarina.safar', text: 'Дафъаи оянда ман дар пеш мешинам', likes: 2 },
+    ] },
+  { key: 'reel-garden', by: 'shahlo.gul', daysAgo: 2.4, photos: [], video: 'reel-garden', likes: 10, savedBy: ['malika.oshpaz', 'nigina.kitob'],
+    caption: 'Боғчаи ман дар як дақиқаи хуб 🌸 #гул #табиат #reels',
+    comments: [
+      { by: 'malika.oshpaz', text: 'Баргҳо парвоз мекунанд, чӣ зебо!', likes: 2 },
+      { by: 'madina.choy', text: 'Бунафш ҳанӯз ҳам дӯстдоштаи ман аст 💜', likes: 1 },
+    ] },
+  { key: 'reel-rain', by: 'somon.shahr', daysAgo: 3.1, photos: [], video: 'reel-rain', likes: 8, savedBy: ['nigina.kitob', 'daler.musiqi'],
+    caption: 'Борон ва чароғҳои шаҳр. Беҳтарин садо барои код навиштан 🌧️ #борон #шаҳр #reels',
+    comments: [
+      { by: 'daler.musiqi', text: 'Ин садоро дар трек истифода мебарам!', likes: 4, replies: [{ by: 'somon.shahr', text: 'Номи маро ҳам навис 😎', likes: 3 }] },
+      { by: 'jahongir.roh', text: 'Пагоҳ ҳам борон аст', likes: 1 },
+    ] },
+  { key: 'reel-forest', by: 'iskandar.sayr', daysAgo: 3.8, photos: [], video: 'reel-forest', likes: 9, savedBy: ['rustam.kuh'], repostedBy: ['rustam.kuh'],
+    caption: 'Аз шаршара то теппа, Барс аз ман пештар расид 🐾 #табиат #сайр #reels',
+    comments: [
+      { by: 'rustam.kuh', text: 'Барсро роҳбари гурӯҳ мекунем', likes: 7 },
+      { by: 'shahlo.gul', text: 'Ин сабзиро бинед! 🌿', likes: 1 },
+    ] },
+  { key: 'reel-evening', by: 'farhod.aks', daysAgo: 4.6, photos: [], video: 'reel-evening', likes: 10, savedBy: ['zarina.safar', 'somon.shahr'], repostedBy: ['zarina.safar'],
+    caption: 'Аз ғуруб то шаб: як бегоҳи суратгир 🌇 #ғуруб #шаб #reels',
+    comments: [
+      { by: 'nigina.kitob', text: 'Дарахтҳо мисли наққошӣ', likes: 2 },
+      { by: 'rustam.kuh', text: 'Соати чанд сар кардӣ?', replies: [{ by: 'farhod.aks', text: 'Соати 6, то 10 нарафтам', likes: 1 }] },
+    ] },
+  { key: 'reel-kitchen', by: 'malika.oshpaz', daysAgo: 5.7, photos: [], video: 'reel-kitchen', likes: 9, savedBy: ['madina.choy', 'shahlo.gul'],
+    caption: 'Аз бозор то миз: сабзавот, мева ва як гулдон 🥗 #хӯрок #хона #reels',
+    comments: [
+      { by: 'daler.musiqi', text: 'Гурусна шудам 😩', likes: 6, replies: [{ by: 'malika.oshpaz', text: 'Биё, барои ҳама мерасад!', likes: 4 }] },
+      { by: 'iskandar.sayr', text: 'Малинаро ман нахӯрдаам 🤫', likes: 8 },
+    ] },
 ];

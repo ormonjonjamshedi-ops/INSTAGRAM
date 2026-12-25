@@ -12,7 +12,7 @@ type Tx = Prisma.TransactionClient;
 
 const DAY = 24 * 60 * 60 * 1000;
 const LOCK = 22; // any number, but always the same: two runs at once wait for each other
-const PHOTOS = new URL('../../demo/', import.meta.url);
+const FILES = new URL('../../demo/', import.meta.url);
 
 /** An error with a text that is safe to show: no passwords, no addresses. */
 export class DemoError extends Error {}
@@ -86,7 +86,7 @@ async function addPeople(tx: Tx, now: Date): Promise<void> {
   for (const { username } of people) {
     const ownerId = personId(username);
     if (!withoutFace.some((user) => user.id === ownerId)) continue;
-    const mediaId = await addPhoto(tx, { id: demoId(`face:${username}`), ownerId, file: `face-${username.split('.')[0]}`, createdAt: now });
+    const mediaId = await addFile(tx, { id: demoId(`face:${username}`), ownerId, file: `face-${username.split('.')[0]}.webp`, createdAt: now });
     await tx.user.update({ where: { id: ownerId }, data: { avatarId: mediaId } });
   }
 }
@@ -139,8 +139,9 @@ async function addPost(tx: Tx, post: DemoPost, now: Date): Promise<void> {
 
   const createdAt = timeOf(post, now);
   await tx.post.create({ data: { id, authorId: personId(post.by), caption: post.caption, createdAt } });
-  for (const [position, file] of post.photos.entries()) {
-    await addPhoto(tx, { id: demoId(`photo:${post.key}:${position}`), ownerId: personId(post.by), file, createdAt, postId: id, position });
+  const files = post.video ? [`${post.video}.mp4`] : post.photos.map((photo) => `${photo}.webp`);
+  for (const [position, file] of files.entries()) {
+    await addFile(tx, { id: demoId(`photo:${post.key}:${position}`), ownerId: personId(post.by), file, createdAt, postId: id, position });
   }
 
   const names = findHashtags(post.caption);
@@ -149,22 +150,38 @@ async function addPost(tx: Tx, post: DemoPost, now: Date): Promise<void> {
   await tx.postHashtag.createMany({ data: hashtags.map((hashtag) => ({ postId: id, hashtagId: hashtag.id })) });
 }
 
-type Photo = { id: string; ownerId: string; file: string; createdAt: Date; postId?: string; position?: number };
+type DemoFile = { id: string; ownerId: string; file: string; createdAt: Date; postId?: string; position?: number };
 
-async function addPhoto(tx: Tx, { file, ...photo }: Photo): Promise<string> {
-  const data = await readFile(new URL(`${file}.webp`, PHOTOS));
-  // The photo may be left without its post, for example after an edit.
-  await tx.media.deleteMany({ where: { id: photo.id } });
+async function addFile(tx: Tx, { file, ...row }: DemoFile): Promise<string> {
+  const data = await readFile(new URL(file, FILES));
+  const about = file.endsWith('.mp4')
+    ? { kind: 'VIDEO' as const, mimeType: 'video/mp4', ...mp4Size(data) }
+    : { kind: 'IMAGE' as const, mimeType: 'image/webp', ...webpSize(data) };
+  // The file may be left without its post, for example after an edit.
+  await tx.media.deleteMany({ where: { id: row.id } });
   await tx.media.create({
-    data: { ...photo, kind: 'IMAGE', mimeType: 'image/webp', sizeBytes: data.length, ...webpSize(data), blob: { create: { data: new Uint8Array(data) } } },
+    data: { ...row, ...about, sizeBytes: data.length, blob: { create: { data: new Uint8Array(data) } } },
   });
-  return photo.id;
+  return row.id;
 }
 
 /** A simple WebP file keeps its width and height in bytes 26 to 29. */
 export function webpSize(file: Buffer): { width: number; height: number } {
   if (file.toString('latin1', 8, 16) !== 'WEBPVP8 ') throw new Error('The demo photo is not a simple WebP file');
   return { width: file.readUInt16LE(26) & 0x3fff, height: file.readUInt16LE(28) & 0x3fff };
+}
+
+/** An MP4 file keeps its length in the box mvhd, and the size of the picture at the end of the first box tkhd. */
+export function mp4Size(file: Buffer): { width: number; height: number; durationSec: number } {
+  const film = file.indexOf('mvhd') + 4;
+  const track = file.indexOf('tkhd') + 4;
+  // The first byte is the version. Our videos have version 0, where the numbers take 4 bytes.
+  if (film < 4 || track < 4 || file[film] !== 0 || file[track] !== 0) throw new Error('The demo video is not a simple MP4 file');
+  return {
+    width: file.readUInt16BE(track + 76),
+    height: file.readUInt16BE(track + 80),
+    durationSec: file.readUInt32BE(film + 16) / file.readUInt32BE(film + 12),
+  };
 }
 
 /** Likes, comments, saves and reposts of one post. */
