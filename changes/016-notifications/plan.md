@@ -21,29 +21,28 @@ created: 2026-12-25
 - D4 — Тартиб: `createdAt` аз нав ба кӯҳна, баъд рақами намуд, баъд id-ҳо. `cursor` ҳамаи инро дорад, зеро додаҳои намоишӣ вақтҳои якхела доранд. Ҳар манбаъ `limit + 1` сатр медиҳад, баъд якҷоя мешаванд (AC9). `makeCursor`-и `core/page.ts` танҳо сана ва як id дорад, барои ҳамин модул cursor-и худро месозад, мисли `comments`.
 - D5 — Ҳуқуқ аз `core/access`: барои коммент дар пости дигарон `post: visiblePosts(me)` (AC14). Санҷиши худӣ навишта намешавад.
 - D6 — Рақами меню = дархостҳои `PENDING` + нахондаҳо бе `PENDING`. Дархост дар рӯйхат низ ҳаст, вале дар рақам як бор (AC10). Ин ҳисоб дар `GET /me/notifications/count` аст, `useRequestCount` барои сатри «Дархостҳо» мемонад.
-- D7 — Сайт `seenAt`-и боркунии аввалро то баромадан нигоҳ медорад, то навҳо баъди «хонда» шудан ҷудо намоён монанд (AC11).
+- D7 — Сайт `seenAt`-и боркунии аввалро то баромадан нигоҳ медорад, то навҳо баъди «хонда» шудан ҷудо намоён монанд (AC11). Барои ҳамин сервер `isUnread`-и алоҳида намедиҳад: сайт `createdAt`-ро бо `seenAt` муқоиса мекунад.
 - D8 — Китобхонаи нав лозим нест. Рақам ҳар дақиқа пурсида мешавад, мисли ҳозира.
 - D9 — Баъди қабул `Follow.createdAt` вақти дархост мемонад. Пас «шуморо follow кард» дар ҷойи дархост меистад ва худи корбарро аз нав огоҳ намекунад.
 
 ## Database
 
-`backend/prisma/migrations/<вақт баъди 013>_notifications/migration.sql`, аз `schema.prisma` сохта мешавад:
+`backend/prisma/migrations/20261225160000_notifications/migration.sql`, аз `schema.prisma` сохта мешавад:
 
 ```sql
 ALTER TABLE "User" ADD COLUMN "notificationsSeenAt" TIMESTAMP(3);
 ```
 
-Санҷиши пешакӣ, 2026-12-25: `prisma migrate diff` аз `main` c6fea93 маҳз ҳамин як сатрро дод. Дар база ҳанӯз иҷро нашудааст.
+Санҷиши пешакӣ, 2026-12-25: `prisma migrate diff` аз `main` c6fea93 маҳз ҳамин як сатрро дод. Баъд аз 013 дар базаи дорои корбар иҷро шуд: корбар монд, фарқ бо `schema.prisma` нест.
 
 ## Contracts
 
 ```ts
 type NotificationView = {
-  key: string;                       // "POST_LIKE:<userId>:<postId>", барои рӯйхати React
+  key: string;                       // "0:<userId>:<postId>": рақами ҷадвал ва калиди сатр
   type: "POST_LIKE" | "COMMENT_LIKE" | "COMMENT" | "REPLY" | "FOLLOW" | "FOLLOW_REQUEST";
   actor: UserCard;
   createdAt: string;
-  isUnread: boolean;
   post: { id: string; cover: { kind: "IMAGE" | "VIDEO"; url: string } | null } | null;  // null барои follow
   text: string | null;               // то 100 аломати коммент, барои дигарон null
 };
@@ -67,19 +66,19 @@ PUT  /api/me/notifications/seen  { until }  204       400 VALIDATION_ERROR
 
 ## Files
 
-- **Нав:** `backend/src/modules/notifications/{notifications.routes,notifications.schema,notifications.service}.ts`, `backend/tests/notifications.test.ts`, `backend/prisma/migrations/<вақт>_notifications/migration.sql`, `frontend/src/features/notifications/{api.ts,notification-item.tsx,notifications.test.tsx}`, `frontend/src/locales/{tg,ru,en}/notifications.json`.
+- **Нав:** `backend/src/modules/notifications/{notifications.routes,notifications.schema,notifications.service}.ts`, `backend/tests/notifications.test.ts`, `backend/prisma/migrations/20261225160000_notifications/migration.sql`, `frontend/src/features/notifications/{api.ts,notification-item.tsx,notifications.test.tsx}`, `frontend/src/locales/{tg,ru,en}/notifications.json`.
 - **Тағйир:** `backend/prisma/schema.prisma` (як сатр), `backend/src/app.ts`, `frontend/src/features/notifications/notifications-page.tsx`, `frontend/src/features/follow/api.ts` (баъди қабул ва рад рақам нав мешавад), `frontend/src/shell/side-menu.tsx` (рақам), `frontend/src/test/fake-server.ts`, `frontend/src/features/follow/follow.test.tsx` ва `frontend/src/shell/pages.test.tsx` (манбаи рақам), `README.md`, `tz/features.md`, `tz/changes/CR-015.md`.
 
 `schema.prisma`, `app.ts` ва `shell/` файлҳои умумӣ мебошанд, барои онҳо розигии Ормон лозим аст (architecture, қисми 4).
 
 ## Tasks
 
-- [ ] T1 — Сутун ва migration · AC: 016-AC12 · files: backend/prisma/
-- [ ] T2 — Рӯйхат: чор манбаъ, тартиб, cursor, ҳуқуқ · AC: 016-AC1…AC9, 016-AC14, 016-AC15, 016-AC16 · files: backend/src/modules/notifications/, backend/src/app.ts
-- [ ] T3 — Рақам ва «хонда» дар сервер · AC: 016-AC10, 016-AC11, 016-AC12, 016-AC13, 016-AC15, 016-AC16 · files: backend/src/modules/notifications/
-- [ ] T4 — Саҳифа · AC: 016-AC9, 016-AC11, 016-AC13, 016-AC17, 016-AC18 · files: frontend/src/features/notifications/
-- [ ] T5 — Рақам дар меню · AC: 016-AC10, 016-AC11 · files: frontend/src/shell/side-menu.tsx, frontend/src/features/follow/api.ts
-- [ ] T6 — Браузер, се забон, далелҳо, README, матни PR · AC: 016-AC19 · files: README.md, changes/016-notifications/evidence.md
+- [x] T1 — Сутун ва migration · AC: 016-AC12 · files: backend/prisma/
+- [x] T2 — Рӯйхат: чор манбаъ, тартиб, cursor, ҳуқуқ · AC: 016-AC1…AC9, 016-AC14, 016-AC15, 016-AC16 · files: backend/src/modules/notifications/, backend/src/app.ts
+- [x] T3 — Рақам ва «хонда» дар сервер · AC: 016-AC10, 016-AC11, 016-AC12, 016-AC13, 016-AC15, 016-AC16 · files: backend/src/modules/notifications/
+- [x] T4 — Саҳифа · AC: 016-AC9, 016-AC11, 016-AC13, 016-AC17, 016-AC18 · files: frontend/src/features/notifications/
+- [x] T5 — Рақам дар меню · AC: 016-AC10, 016-AC11 · files: frontend/src/shell/side-menu.tsx, frontend/src/features/follow/api.ts
+- [x] T6 — Браузер, се забон, далелҳо, README, матни PR · AC: 016-AC19 · files: README.md, changes/016-notifications/evidence.md
 
 ## Coverage matrix
 
