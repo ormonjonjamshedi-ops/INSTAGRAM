@@ -67,8 +67,8 @@ DELETE /api/conversations/:id/members/:userId                            204   4
 - [x] T3 — Сохтан, илова, хориҷ, баромадан, ном ва сурат, хабарҳо, нест кардани аккаунт · AC: 031-AC1, 031-AC2, 031-AC3, 031-AC5, 031-AC6, 031-AC7, 031-AC8, 031-AC12, 031-AC15 · files: backend/src/modules/conversations/, backend/src/modules/media/, backend/src/modules/users/users.service.ts, backend/tests/groups.test.ts
 
 ### Қадами 2: сайт
-- [ ] T4 — «Гурӯҳи нав» ва гурӯҳ дар рӯйхат · AC: 031-AC1, 031-AC2, 031-AC3, 031-AC15 · files: frontend/src/features/messages/, frontend/src/locales/
-- [ ] T5 — Сӯҳбат: нависанда, хабарҳо, бе «хонда шуд»; равзанаи гурӯҳ · AC: 031-AC5, 031-AC6, 031-AC7, 031-AC11, 031-AC12, 031-AC13, 031-AC14 · files: frontend/src/features/messages/, frontend/src/locales/
+- [x] T4 — «Гурӯҳи нав» ва гурӯҳ дар рӯйхат · AC: 031-AC1, 031-AC2, 031-AC3, 031-AC15 · files: frontend/src/features/messages/, frontend/src/locales/
+- [x] T5 — Сӯҳбат: нависанда, хабарҳо, бе «хонда шуд»; равзанаи гурӯҳ · AC: 031-AC5, 031-AC6, 031-AC7, 031-AC11, 031-AC12, 031-AC13, 031-AC14 · files: frontend/src/features/messages/, frontend/src/locales/
 
 ### Охир
 - [ ] T6 — Роҳ дар браузер бо се корбар, се забон, равшан ва торик, 360 px; README ва evidence · AC: 031-AC1, 031-AC6, 031-AC10, 031-AC11, 031-AC14, 031-AC16 · files: README.md, changes/031-group-chat/evidence.md

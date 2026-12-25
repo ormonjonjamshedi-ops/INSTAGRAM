@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { api, ApiError } from '../../shared/api/client';
 import { Avatar } from '../../shared/ui/avatar';
 import { useShowMe, type Me } from '../auth/use-me';
-import { makeSmall } from '../media/make-small';
+import { uploadPhoto } from '../media/upload-photo';
 
 const badFile = ['FILE_TOO_LARGE', 'FILE_TYPE', 'FILE_BROKEN'];
 
@@ -60,7 +60,5 @@ export function PhotoPicker({ me, photo, isLocked = false }: PhotoPickerProps) {
 }
 
 async function sendPhoto(chosen: File): Promise<{ user: Me }> {
-  const { file, width, height } = await makeSmall(chosen);
-  const { media } = await api<{ media: { id: string } }>(`/media?width=${width}&height=${height}`, { method: 'POST', body: file });
-  return api('/me/avatar', { method: 'PUT', body: { mediaId: media.id } });
+  return api('/me/avatar', { method: 'PUT', body: { mediaId: await uploadPhoto(chosen) } });
 }

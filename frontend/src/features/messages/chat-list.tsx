@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Avatar } from '../../shared/ui/avatar';
 import { quietButton } from '../../shared/ui/button-style';
 import { chatPath, useConversations, useMessageCounts, withoutRepeats, type Box, type Conversation } from './api';
+import { GroupAvatar } from './group-avatar';
 import { NewChat } from './new-chat';
 import { shortTime } from './time';
 import { useSnippet } from './use-snippet';
@@ -79,17 +80,17 @@ function Rows({ box, openId }: { box: Box; openId?: string }) {
 function Row({ conversation, isOpen }: { conversation: Conversation; isOpen: boolean }) {
   const { t } = useTranslation('messages');
   const snippet = useSnippet();
-  const { id, person, last, isUnread } = conversation;
+  const { id, person, group, last, isUnread } = conversation;
   return (
     <li>
       <Link href={chatPath(id)} aria-current={isOpen ? 'page' : undefined}
         className={`flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-surface md:px-3 ${isOpen ? 'bg-surface' : ''}`}>
-        <Avatar url={person?.avatarUrl} className="size-14" />
+        {group ? <GroupAvatar url={group.photoUrl} className="size-14" /> : <Avatar url={person?.avatarUrl} className="size-14" />}
         <span className={`min-w-0 flex-1 text-sm ${isUnread ? 'font-bold' : ''}`}>
-          <span className="block truncate">{person?.fullName ?? t('deletedUser')}</span>
+          <span className="block truncate">{group?.name ?? person?.fullName ?? t('deletedUser')}</span>
           {last && (
             <span className={`flex gap-1 text-xs ${isUnread ? '' : 'text-muted'}`}>
-              <span className="truncate">{snippet(last)}</span>
+              <span className="truncate">{snippet(last, Boolean(group))}</span>
               <time dateTime={last.createdAt} className="shrink-0 font-normal text-muted">· {shortTime(last.createdAt)}</time>
             </span>
           )}
