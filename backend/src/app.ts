@@ -11,6 +11,7 @@ import { mediaRoutes } from './modules/media/media.routes.js';
 import { postRoutes, userPostRoutes } from './modules/posts/posts.routes.js';
 import { meRoutes } from './modules/users/me.routes.js';
 import { mySavedRoutes, saveRoutes } from './modules/saves/saves.routes.js';
+import { searchRoutes } from './modules/search/search.routes.js';
 import { usersRoutes } from './modules/users/users.routes.js';
 
 export function createApp(db = prisma(), appOrigin = 'http://localhost:5173'): Express {
@@ -35,6 +36,7 @@ export function createApp(db = prisma(), appOrigin = 'http://localhost:5173'): E
   app.use('/api/posts', postRoutes(db));
   app.use('/api/comments', commentRoutes(db));
   app.use('/api/users', userPostRoutes(db));
+  app.use('/api/search', searchRoutes(db));
 
   // These two stay last: they run when nothing above has answered.
   app.use(notFound);
