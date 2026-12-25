@@ -23,6 +23,7 @@ created: 2026-12-25
 - D6 — Рақами меню = дархостҳои `PENDING` + нахондаҳо бе `PENDING`. Дархост дар рӯйхат низ ҳаст, вале дар рақам як бор (AC10). Ин ҳисоб дар `GET /me/notifications/count` аст, `useRequestCount` барои сатри «Дархостҳо» мемонад.
 - D7 — Сайт `seenAt`-и боркунии аввалро то баромадан нигоҳ медорад, то навҳо баъди «хонда» шудан ҷудо намоён монанд (AC11). Барои ҳамин сервер `isUnread`-и алоҳида намедиҳад: сайт `createdAt`-ро бо `seenAt` муқоиса мекунад.
 - D8 — Китобхонаи нав лозим нест. Рақам ҳар дақиқа пурсида мешавад, мисли ҳозира.
+- D10 — Гурӯҳҳоро сайт месозад, зеро «имрӯз» ба соати корбар вобаста аст.
 - D9 — Баъди қабул `Follow.createdAt` вақти дархост мемонад. Пас «шуморо follow кард» дар ҷойи дархост меистад ва худи корбарро аз нав огоҳ намекунад.
 
 ## Database
@@ -45,6 +46,7 @@ type NotificationView = {
   createdAt: string;
   post: { id: string; cover: { kind: "IMAGE" | "VIDEO"; url: string } | null } | null;  // null барои follow
   text: string | null;               // то 100 аломати коммент, барои дигарон null
+  followState: FollowState | null;   // танҳо барои FOLLOW
 };
 ```
 
@@ -78,6 +80,7 @@ PUT  /api/me/notifications/seen  { until }  204       400 VALIDATION_ERROR
 - [x] T3 — Рақам ва «хонда» дар сервер · AC: 016-AC10, 016-AC11, 016-AC12, 016-AC13, 016-AC15, 016-AC16 · files: backend/src/modules/notifications/
 - [x] T4 — Саҳифа · AC: 016-AC9, 016-AC11, 016-AC13, 016-AC17, 016-AC18 · files: frontend/src/features/notifications/
 - [x] T5 — Рақам дар меню · AC: 016-AC10, 016-AC11 · files: frontend/src/shell/side-menu.tsx, frontend/src/features/follow/api.ts
+- [x] T7 — Гурӯҳҳо ва тугмаи обуна · AC: 016-AC20, 016-AC21 · files: backend/src/modules/notifications/, frontend/src/features/notifications/
 - [x] T6 — Браузер, се забон, далелҳо, README, матни PR · AC: 016-AC19 · files: README.md, changes/016-notifications/evidence.md
 
 ## Coverage matrix
@@ -102,6 +105,8 @@ PUT  /api/me/notifications/seen  { until }  204       400 VALIDATION_ERROR
 | 016-AC16 | T2, T3 | тест `[016-AC16] a guest gets 401 everywhere` |
 | 016-AC17 | T4 | тест `[016-AC17] every kind opens its own page` |
 | 016-AC18 | T4 | тест `[016-AC18] loading, empty, error; the requests line still works` |
+| 016-AC20 | T7 | тест `[016-AC20] today and yesterday by the calendar of the browser…` ва `[016-AC20] the next ten continue their group…` |
+| 016-AC21 | T7 | тест `[016-AC21]` дар сервер ва сайт |
 | 016-AC19 | T6 | `locales.test.ts`; браузер дар 360 px ва 1280 px, равшан ва торик |
 
 Must NOT: тести AC1 калидҳои `actor`-ро месанҷад (бе email, телефон, санаи таваллуд); тести AC14 матни комменти пинҳонро; тестҳои 006, 008 ва 009 бояд гузаранд.
