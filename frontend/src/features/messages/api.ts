@@ -11,8 +11,11 @@ export type Message = {
   kind: 'TEXT' | 'FILE' | 'POST';
   text: string | null;
   file: { id: string; kind: 'IMAGE' | 'VIDEO' | 'AUDIO'; url: string; width: number; height: number; durationSec: number | null } | null;
-  post: { id: string; author: Card; caption: string; cover: { kind: 'IMAGE' | 'VIDEO'; url: string } | null } | null; // null = I may not see it
+  post: PostLook | null; // null = I may not see it
 };
+
+/** The short look of a post. `isReel`: its only file is a video. */
+export type PostLook = { id: string; author: Card; caption: string; cover: { kind: 'IMAGE' | 'VIDEO'; url: string } | null; isReel: boolean };
 
 /** What is inside a message, without who has sent it. */
 export type Content = Pick<Message, 'kind' | 'text' | 'file' | 'post'>;
