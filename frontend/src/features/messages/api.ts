@@ -8,8 +8,11 @@ export type Message = {
   id: string;
   number: number; // a newer message has a bigger number
   isMine: boolean;
+  sender?: Card | null; // null = the account is deleted. An older server does not send this and the next two
+  event?: 'CREATED' | 'ADDED' | 'REMOVED' | 'LEFT' | 'NAMED' | 'PHOTO' | null; // a line about the group: the sender did it
+  target?: Card | null; // whom he added or removed
   createdAt: string;
-  kind: 'TEXT' | 'FILE' | 'POST' | 'STORY';
+  kind: 'TEXT' | 'FILE' | 'POST' | 'STORY' | 'EVENT';
   text: string | null;
   file: { id: string; kind: 'IMAGE' | 'VIDEO' | 'AUDIO'; url: string; width: number; height: number; durationSec: number | null } | null;
   post: PostLook | null; // null = I may not see it
@@ -26,9 +29,12 @@ export type PostLook = { id: string; author: Card; caption: string; cover: { kin
 /** What is inside a message, without who has sent it. */
 export type Content = Pick<Message, 'kind' | 'text' | 'file' | 'post' | 'story'>;
 
+export type Group = { name: string; photoUrl: string | null; memberCount: number; isAdmin: boolean };
+
 export type Conversation = {
   id: string;
-  person: Card | null; // null = the account is deleted
+  person: Card | null; // null = the account is deleted, or it is a group
+  group?: Group | null; // null = a talk of two people; an older server does not send it
   isRequest: boolean;
   writing: 'OPEN' | 'WAIT' | 'GONE'; // WAIT = a private account has not accepted my first message yet
   isUnread: boolean;

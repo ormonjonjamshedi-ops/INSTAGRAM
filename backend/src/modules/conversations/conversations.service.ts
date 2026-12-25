@@ -6,18 +6,19 @@ import { Prisma, type PrismaClient } from '../../generated/prisma/client.js';
 import { tellChanged } from '../live/live.hub.js';
 import type { Box } from './conversations.schema.js';
 import { HIDE_ALL, lockMembers, moveToMain, visibleTo, writingOf, type Writing } from './members.js';
-import { toMessageViews, type MessageView } from './messages.service.js';
+import { personFields, toMessageViews, toPerson, type MessageView, type Person } from './messages.service.js';
 
 const PAGE_SIZE = 10;
 
 export type ConversationView = {
   id: string;
-  person: { id: string; username: string; fullName: string; avatarUrl: string | null } | null; // null: the account is deleted
+  person: Person | null; // null: the account is deleted, or it is a group
+  group: { name: string; photoUrl: string | null; memberCount: number; isAdmin: boolean } | null; // null: a talk of two people
   isRequest: boolean;
   writing: Writing;
   isUnread: boolean;
   last: MessageView | null;
-  seenId: string | null; // my last message that the other person has read
+  seenId: string | null; // my last message that the other person has read; a group does not show it
 };
 
 /** Gives the conversation with this person, and makes it when there is none. */
@@ -131,10 +132,14 @@ export async function openForFollower(db: PrismaClient, myId: string, userId: st
 
 type Row = { id: string; state: string; lastId: string | null; lastNumber: number | null; isUnread: boolean; seenId: string | null };
 
-/** My row of a conversation that no block hides. Use it with selectRows. */
-const isMine = (myId: string) => Prisma.sql`me."userId" = ${myId} AND NOT EXISTS (
+/** My row of a conversation that no block hides; a block never hides a group. Use it with selectRows. */
+const isMine = (myId: string) => Prisma.sql`me."userId" = ${myId} AND (talk."isGroup" OR NOT EXISTS (
   SELECT 1 FROM "ConversationMember" person
-  WHERE person."conversationId" = me."conversationId" AND person."userId" <> ${myId} AND ${blockedWith(myId, Prisma.sql`person."userId"`)})`;
+  WHERE person."conversationId" = me."conversationId" AND person."userId" <> ${myId} AND ${blockedWith(myId, Prisma.sql`person."userId"`)}))`;
+
+/** A message of a person without a block, and not a line about a blocked one. The same rule as unblockedMessages. */
+const isOpen = (myId: string) =>
+  Prisma.sql`NOT ${blockedWith(myId, Prisma.sql`m."senderId"`)} AND NOT ${blockedWith(myId, Prisma.sql`m."targetId"`)}`;
 
 /** One row for every conversation of mine: its last message, is it unread, and what the other person has read. */
 const selectRows = (myId: string) => Prisma.sql`
@@ -142,31 +147,40 @@ const selectRows = (myId: string) => Prisma.sql`
     EXISTS (
       SELECT 1 FROM "Message" m
       WHERE m."conversationId" = me."conversationId" AND m."number" > GREATEST(me."hiddenUpTo", me."readUpTo")
-        AND m."senderId" IS DISTINCT FROM ${myId}
+        AND m."senderId" IS DISTINCT FROM ${myId} AND ${isOpen(myId)}
     ) AS "isUnread",
     (
       -- Only a person who has accepted the conversation shows what he has read. Messages hidden from him do not count.
       SELECT m."id" FROM "Message" m
       JOIN "ConversationMember" other ON other."conversationId" = m."conversationId"
         AND other."userId" <> ${myId} AND other."state" = 'MAIN' AND other."readUpTo" >= m."number" AND other."hiddenUpTo" < m."number"
-      WHERE m."conversationId" = me."conversationId" AND m."senderId" = ${myId}
+      WHERE m."conversationId" = me."conversationId" AND m."senderId" = ${myId} AND NOT talk."isGroup"
       ORDER BY m."number" DESC LIMIT 1
     ) AS "seenId"
   FROM "ConversationMember" me
+  JOIN "Conversation" talk ON talk."id" = me."conversationId"
   LEFT JOIN LATERAL (
-    SELECT "id", "number" FROM "Message"
-    WHERE "conversationId" = me."conversationId" AND "number" > me."hiddenUpTo"
-    ORDER BY "number" DESC LIMIT 1
+    SELECT m."id", m."number" FROM "Message" m
+    WHERE m."conversationId" = me."conversationId" AND m."number" > me."hiddenUpTo" AND ${isOpen(myId)}
+    ORDER BY m."number" DESC LIMIT 1
   ) last ON true`;
 
 async function toViews(db: PrismaClient, myId: string, rows: Row[]): Promise<ConversationView[]> {
-  const [others, messages] = await Promise.all([
+  const ids = rows.map((row) => row.id);
+  const [others, groups, messages] = await Promise.all([
     db.conversationMember.findMany({
-      where: { conversationId: { in: rows.map((row) => row.id) }, userId: { not: myId } },
+      where: { conversationId: { in: ids }, userId: { not: myId }, conversation: { isGroup: false } },
       select: {
         conversationId: true, state: true, wasWritten: true,
-        // Never add the email, the phone or the birthday here.
-        user: { select: { id: true, username: true, fullName: true, avatarId: true, isPrivate: true } },
+        user: { select: { ...personFields, isPrivate: true } },
+      },
+    }),
+    db.conversation.findMany({
+      where: { id: { in: ids }, isGroup: true },
+      select: {
+        id: true, name: true, photoId: true,
+        members: { orderBy: { seat: 'asc' }, take: 1, select: { userId: true } }, // the admin
+        _count: { select: { members: { where: { user: notBlocked(myId) } } } },
       },
     }),
     toMessageViews(db, myId, rows.flatMap((row) => row.lastId ?? [])),
@@ -174,19 +188,19 @@ async function toViews(db: PrismaClient, myId: string, rows: Row[]): Promise<Con
 
   return rows.map(({ id, state, lastId, isUnread, seenId }) => {
     const other = others.find((member) => member.conversationId === id);
+    const group = groups.find((one) => one.id === id);
     const last = messages.find((message) => message.id === lastId) ?? null;
     return {
       id,
-      person: other ? toCard(other.user) : null,
+      person: other ? toPerson(other.user) : null,
+      group: group ? {
+        name: group.name ?? '', photoUrl: mediaUrl(group.photoId), memberCount: group._count.members, isAdmin: group.members[0]?.userId === myId,
+      } : null,
       isRequest: state === 'REQUEST' && last !== null,
-      writing: writingOf(other),
+      writing: group ? 'OPEN' : writingOf(other),
       isUnread,
       last,
       seenId,
     };
   });
-}
-
-function toCard({ id, username, fullName, avatarId }: { id: string; username: string; fullName: string; avatarId: string | null }) {
-  return { id, username, fullName, avatarUrl: mediaUrl(avatarId) };
 }

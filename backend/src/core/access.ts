@@ -65,13 +65,22 @@ export async function canViewComment(db: PrismaClient, viewerId: string, comment
   return count > 0;
 }
 
-/** The conversations I may open: a block hides them with everything inside. */
-export const openTalks = (viewerId: string): Prisma.ConversationWhereInput => ({ members: { every: { user: notBlocked(viewerId) } } });
+/** The conversations I may open: a block hides the talk of two people with everything inside. A group stays (Q-172). */
+export const openTalks = (viewerId: string): Prisma.ConversationWhereInput =>
+  ({ OR: [{ isGroup: true }, { members: { every: { user: notBlocked(viewerId) } } }] });
 
-/** May I see this message? Only the two people of the conversation, and not what was hidden after "decline". */
+/** In a group a block hides the messages of the other person and the lines about him. A deleted account has no id. */
+export const unblockedMessages = (viewerId: string): Prisma.MessageWhereInput => ({
+  AND: [
+    { OR: [{ senderId: null }, { sender: notBlocked(viewerId) }] },
+    { OR: [{ targetId: null }, { target: notBlocked(viewerId) }] },
+  ],
+});
+
+/** May I see this message? Only a member, and not what was hidden after "decline" or was written before he came to the group. */
 export async function canViewMessage(db: PrismaClient, viewerId: string, messageId: string): Promise<boolean> {
   const message = await db.message.findFirst({
-    where: { id: messageId, conversation: openTalks(viewerId) },
+    where: { AND: [{ id: messageId, conversation: openTalks(viewerId) }, unblockedMessages(viewerId)] },
     select: { number: true, conversation: { select: { members: { where: { userId: viewerId }, select: { hiddenUpTo: true } } } } },
   });
   const me = message?.conversation.members[0];

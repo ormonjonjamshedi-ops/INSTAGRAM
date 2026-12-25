@@ -19,10 +19,11 @@ type MessageBubbleProps = {
   person: Card | null;
   message: Message;
   canReact: boolean;
+  hasName: boolean; // in a group the name stands above the first message of a person
   isLastOfGroup: boolean; // the small photo stands only at the last message of a person
 };
 
-export function MessageBubble({ conversationId, person, message, canReact, isLastOfGroup }: MessageBubbleProps) {
+export function MessageBubble({ conversationId, person, message, canReact, hasName, isLastOfGroup }: MessageBubbleProps) {
   const { t } = useTranslation('messages');
   const [isAsking, setIsAsking] = useState(false); // "delete it?"
   const [place, setPlace] = useState<DOMRect | null>(null); // where the row of emojis stands, null = it is closed
@@ -38,6 +39,7 @@ export function MessageBubble({ conversationId, person, message, canReact, isLas
   });
   return (
     <>
+      {hasName && !isMine && <p aria-hidden className="truncate pt-1 pb-0.5 pl-12 text-xs text-muted">{person?.fullName ?? t('deletedUser')}</p>}
       <div className={rowStyle(isMine)}>
         {!isMine && (isLastOfGroup ? <Avatar url={person?.avatarUrl} className="size-7" /> : <span className="w-7 shrink-0" />)}
         <span className="sr-only">{isMine ? t('you') : person?.fullName ?? t('deletedUser')}</span>

@@ -157,7 +157,7 @@ async function putFiles(tx: Prisma.TransactionClient, myId: string, postId: stri
   await tx.$queryRaw`SELECT "id" FROM "Media" WHERE "id" = ANY(${mediaIds}) AND "ownerId" = ${myId} FOR UPDATE`;
   const goodFiles = await tx.media.count({
     where: {
-      id: { in: mediaIds }, ownerId: myId, avatarOf: null, messageId: null, commentId: null, story: null, kind: { not: 'AUDIO' },
+      id: { in: mediaIds }, ownerId: myId, avatarOf: null, groupPhotoOf: null, messageId: null, commentId: null, story: null, kind: { not: 'AUDIO' },
       OR: [{ postId: null }, { postId }],
     },
   });

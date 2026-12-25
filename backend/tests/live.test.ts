@@ -1,6 +1,7 @@
 // The live connection: who may open it, who is told about a change and when it is closed.
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import { randomUUID } from 'node:crypto';
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import { WebSocket } from 'ws';
 import { startLive } from '../src/modules/live/live.server.js';
@@ -199,4 +200,18 @@ it('[013-AC37] a new password closes the other sessions, a deleted account close
   await anna.delete('/api/me', { password: 'second-password' }).expect(204);
   await vi.waitFor(() => expect(here.isClosed()).toBe(true), { timeout: 2000 });
   expect(b.isClosed()).toBe(false);
+});
+
+it('[031-AC11] [031-AC6] everybody in a group is told, also the removed person, and later not', async () => {
+  const lines = [await listen(anna), await listen(bobur), await listen(vera)];
+  const id = randomUUID();
+  await anna.post('/api/conversations/groups', { id, name: 'Дӯстон', userIds: [bobur.id, vera.id] }).expect(201);
+  const heard = (...times: number[]) => vi.waitFor(() => expect(lines.map((line) => line.changed().length)).toEqual(times));
+  await heard(1, 1, 1);
+  await write(bobur, id);
+  await heard(2, 2, 2);
+  await anna.delete(`/api/conversations/${id}/members/${vera.id}`).expect(204);
+  await heard(3, 3, 3);
+  await write(anna, id);
+  await heard(4, 4, 3);
 });

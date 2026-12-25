@@ -154,7 +154,7 @@ describe('a declined request', () => {
     const answer = await send(user, id, { text: 'again' });
     const parts = [answer.body, await see(user, id), await messages(user, id), await box(user), await counts(user)];
     return JSON.stringify([answer.status, parts], (key, value) =>
-      (['id', 'number', 'createdAt', 'person', 'seenId', 'ids', 'nextCursor'].includes(key) ? value === null : value));
+      (['id', 'number', 'createdAt', 'person', 'sender', 'seenId', 'ids', 'nextCursor'].includes(key) ? value === null : value));
   }
 
   it.each([true, false])('[013-AC20] the owner gets nothing more, the sender sees no difference (private: %s)', async (isPrivate) => {

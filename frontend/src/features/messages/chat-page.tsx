@@ -4,7 +4,7 @@
 import { ArrowLeft, CircleAlert, LoaderCircle } from 'lucide-react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { useRef, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Avatar } from '../../shared/ui/avatar';
 import { mainButton, quietButton } from '../../shared/ui/button-style';
@@ -13,6 +13,8 @@ import { profilePath } from '../profile/use-profile';
 import { useAnswerChat, useConversation, type Conversation } from './api';
 import { Composer } from './composer';
 import { useFileSending, type FileSending } from './use-file-sending';
+import { GroupAvatar } from './group-avatar';
+import { GroupWindow } from './group-window';
 import { MessageList } from './message-list';
 
 export function ChatPage() {
@@ -73,10 +75,19 @@ const Middle = ({ children }: { children: ReactNode }) => (
   <div className="m-auto flex flex-col items-center gap-4 p-4 text-center">{children}</div>
 );
 
-function Header({ conversation: { person, isRequest } }: { conversation: Conversation }) {
+function Header({ conversation: { id, person, group, isRequest } }: { conversation: Conversation }) {
   const { t } = useTranslation('messages');
+  const [isOpen, setIsOpen] = useState(false); // the window of the group
   const back = t('back');
-  const name = (
+  const name = group ? (
+    <>
+      <GroupAvatar url={group.photoUrl} className="size-11" />
+      <span className="min-w-0 text-sm">
+        <b className="block truncate font-semibold">{group.name}</b>
+        <span className="block truncate text-xs text-muted">{t('group.members', { number: group.memberCount })}</span>
+      </span>
+    </>
+  ) : (
     <>
       <Avatar url={person?.avatarUrl} className="size-11" />
       <span className="min-w-0 text-sm">
@@ -90,9 +101,11 @@ function Header({ conversation: { person, isRequest } }: { conversation: Convers
       <Link href={isRequest ? '/messages/requests' : '/messages'} aria-label={back} title={back} className="rounded-full p-1.5 hover:bg-surface md:hidden">
         <ArrowLeft aria-hidden className="size-6" />
       </Link>
-      {person
+      {group && <button type="button" aria-haspopup="dialog" onClick={() => setIsOpen(true)} className="flex min-w-0 cursor-pointer items-center gap-3 text-left hover:opacity-70">{name}</button>}
+      {isOpen && group && <GroupWindow id={id} group={group} onClose={() => setIsOpen(false)} />}
+      {!group && (person
         ? <Link href={profilePath(person.username)} className="flex min-w-0 items-center gap-3 hover:opacity-70">{name}</Link>
-        : <div className="flex min-w-0 items-center gap-3">{name}</div>}
+        : <div className="flex min-w-0 items-center gap-3">{name}</div>)}
     </header>
   );
 }

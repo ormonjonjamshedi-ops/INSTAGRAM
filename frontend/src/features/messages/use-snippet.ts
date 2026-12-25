@@ -1,12 +1,16 @@
 import { useTranslation } from 'react-i18next';
 import type { Message } from './api';
+import { useEventText } from './event-line';
 
 /** Shows a message in one line for the list: "You: hello". */
 export function useSnippet() {
   const { t } = useTranslation('messages');
-  return (message: Message) => {
+  const eventText = useEventText();
+  return (message: Message, isInGroup = false) => {
+    if (message.kind === 'EVENT') return eventText(message);
     const text = message.text ?? t(nameOf(message));
-    return message.isMine ? t('mine', { text }) : text;
+    if (message.isMine) return t('mine', { text });
+    return isInGroup ? `${message.sender?.fullName ?? t('deletedUser')}: ${text}` : text;
   };
 }
 
