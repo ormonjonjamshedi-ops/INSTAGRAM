@@ -1,6 +1,6 @@
 # ADR-0006: Видеои пахши зинда тавассути LiveKit Cloud меравад, ҳуқуқро сервери мо месанҷад
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-25
 
 ## Context
