@@ -4,7 +4,7 @@ import { AppError } from '../../core/errors.js';
 import type { MediaKind, PrismaClient } from '../../generated/prisma/client.js';
 import type { Range } from './range.js';
 
-export type FileType = { kind: MediaKind; mimeType: string };
+export type FileType = { kind: Exclude<MediaKind, 'AUDIO'>; mimeType: string };
 export type FileSize = { width: number; height: number; durationSec?: number };
 
 export async function saveFile(

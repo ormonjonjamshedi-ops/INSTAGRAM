@@ -3,6 +3,7 @@ import { canViewContent } from '../../core/access.js';
 import { AppError } from '../../core/errors.js';
 import { makeCursor, type Page } from '../../core/page.js';
 import type { PrismaClient } from '../../generated/prisma/client.js';
+import { openForFollower } from '../conversations/conversations.service.js';
 
 /** Что показывает кнопка: подписаться, запрос отправлен, вы подписаны. */
 export type FollowState = 'none' | 'requested' | 'following';
@@ -11,7 +12,7 @@ export type FollowState = 'none' | 'requested' | 'following';
 export async function follow(db: PrismaClient, myId: string, targetId: string): Promise<FollowState> {
   if (myId === targetId) throw new AppError(400, 'CANNOT_FOLLOW_SELF');
 
-  return db.$transaction(async (tx) => {
+  const state = await db.$transaction(async (tx) => {
     // Блокируем строку человека, чтобы он не закрыл аккаунт посреди нашей подписки.
     const [target] = await tx.$queryRaw<{ isPrivate: boolean }[]>`
       SELECT "isPrivate" FROM "User" WHERE "id" = ${targetId} FOR NO KEY UPDATE`;
@@ -31,6 +32,8 @@ export async function follow(db: PrismaClient, myId: string, targetId: string): 
     });
     return status === 'ACCEPTED' ? 'following' : 'requested';
   });
+  await openForFollower(db, myId, targetId); // his message is not a request any more
+  return state;
 }
 
 /** Убирает мою подписку или мой запрос. Если их нет, ничего не происходит. */

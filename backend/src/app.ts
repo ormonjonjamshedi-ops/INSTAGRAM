@@ -5,6 +5,7 @@ import { checkOrigin } from './core/origin.js';
 import { prisma } from './core/prisma.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
 import { commentRoutes, postCommentRoutes } from './modules/comments/comments.routes.js';
+import { conversationRoutes, messageRoutes } from './modules/conversations/conversations.routes.js';
 import { followRequestRoutes, followRoutes, myFollowerRoutes, privacyRoutes } from './modules/follows/follows.routes.js';
 import { feedRoutes } from './modules/feed/feed.routes.js';
 import { healthRoutes } from './modules/health/health.routes.js';
@@ -44,6 +45,8 @@ export function createApp(db = prisma(), appOrigin = 'http://localhost:5173'): E
   app.use('/api/users', userPostRoutes(db));
   app.use('/api/search', searchRoutes(db));
   app.use('/api/users', userRepostRoutes(db));
+  app.use('/api/conversations', conversationRoutes(db));
+  app.use('/api/messages', messageRoutes(db));
 
   // These two stay last: they run when nothing above has answered.
   app.use(notFound);

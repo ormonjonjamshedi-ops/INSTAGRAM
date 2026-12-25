@@ -68,7 +68,7 @@ describe('a request', () => {
     await write(stranger, talk);
     await follow(owner, stranger);
     expect(await placeOf(owner)).toBe('main');
-    await owner.delete(`/api/users/${stranger.id}/follow`).expect(200);
+    await owner.delete(`/api/users/${stranger.id}/follow`).expect(204);
     await write(stranger, talk);
     expect(await placeOf(owner)).toBe('main');
   });

@@ -1,0 +1,91 @@
+// /api/conversations: my conversations and their messages. /api/messages/<id>: one message.
+import { Router } from 'express';
+import { requireUser, type Me } from '../../core/auth.js';
+import { check } from '../../core/check.js';
+import { AppError } from '../../core/errors.js';
+import { hasNoZero } from '../../core/user-rules.js';
+import type { PrismaClient } from '../../generated/prisma/client.js';
+import { messageRules, openRules, readBox, readPart, readRules } from './conversations.schema.js';
+import {
+  acceptConversation, countConversations, declineConversation, getConversation, listConversations, openConversation, readConversation,
+} from './conversations.service.js';
+import { deleteMessage, listMessages, sendMessage } from './messages.service.js';
+
+export function conversationRoutes(db: PrismaClient): Router {
+  const router = Router();
+  router.use(requireUser(db));
+  router.use((_req, res, next) => {
+    res.set('Cache-Control', 'no-store'); // the browser must not keep private messages
+    next();
+  });
+
+  router.post('/', async (req, res) => {
+    const me = res.locals.user as Me;
+    res.json({ conversation: await openConversation(db, me.id, check(openRules, req.body).userId) });
+  });
+
+  router.get('/', async (req, res) => {
+    const me = res.locals.user as Me;
+    res.json(await listConversations(db, me.id, readBox(req.query)));
+  });
+
+  router.get('/counts', async (_req, res) => {
+    const me = res.locals.user as Me;
+    res.json(await countConversations(db, me.id));
+  });
+
+  router.get('/:id', async (req, res) => {
+    const me = res.locals.user as Me;
+    res.json({ conversation: await getConversation(db, me.id, readId(req.params.id)) });
+  });
+
+  router.get('/:id/messages', async (req, res) => {
+    const me = res.locals.user as Me;
+    res.json(await listMessages(db, me.id, readId(req.params.id), readPart(req.query).before));
+  });
+
+  router.post('/:id/messages', async (req, res) => {
+    const me = res.locals.user as Me;
+    const message = await sendMessage(db, me.id, readId(req.params.id), check(messageRules, req.body));
+    res.status(201).json({ message });
+  });
+
+  router.put('/:id/read', async (req, res) => {
+    const me = res.locals.user as Me;
+    await readConversation(db, me.id, readId(req.params.id), check(readRules, req.body).number);
+    res.status(204).end();
+  });
+
+  router.post('/:id/accept', async (req, res) => {
+    const me = res.locals.user as Me;
+    await acceptConversation(db, me.id, readId(req.params.id));
+    res.status(204).end();
+  });
+
+  router.post('/:id/decline', async (req, res) => {
+    const me = res.locals.user as Me;
+    await declineConversation(db, me.id, readId(req.params.id));
+    res.status(204).end();
+  });
+
+  return router;
+}
+
+export function messageRoutes(db: PrismaClient): Router {
+  const router = Router();
+
+  router.delete('/:id', requireUser(db), async (req, res) => {
+    const me = res.locals.user as Me;
+    await deleteMessage(db, me.id, readId(req.params.id));
+    res.status(204).end();
+  });
+
+  return router;
+}
+
+/** The database cannot search for the character \0, so there is no such conversation or message. */
+function readId(part: unknown): string {
+  const id = String(part);
+  if (!hasNoZero(id)) throw new AppError(404, 'NOT_FOUND');
+  return id;
+}

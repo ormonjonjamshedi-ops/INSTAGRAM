@@ -95,9 +95,9 @@ WS     /api/live   браузер: иҷозатнома · сервер: { type:
 
 ### Қадами 1: сӯҳбат, матн, дархостҳо
 - [x] T1 — Ҷадвалҳо ва migration; маълумоти мавҷуда мемонад · AC: 013-AC1, 013-AC38 · files: backend/prisma/schema.prisma, backend/prisma/migrations/, backend/tests/database.test.ts
-- [ ] T2 — Кушодани сӯҳбат, навиштани матн, рӯйхати паёмҳо ва сӯҳбатҳо, ҳуқуқ · AC: 013-AC1, 013-AC2, 013-AC3, 013-AC4, 013-AC6, 013-AC7, 013-AC8, 013-AC29, 013-AC30 · files: backend/src/modules/conversations/, backend/src/app.ts, backend/tests/messages.test.ts
-- [ ] T3 — Дархост, ҳадди аккаунти пӯшида, қабул, рад, пайваст бо follow · AC: 013-AC16, 013-AC17, 013-AC18, 013-AC19, 013-AC20, 013-AC21 · files: backend/src/modules/conversations/, backend/src/modules/follows/follows.service.ts, backend/tests/message-requests.test.ts
-- [ ] T4 — Хондан ва шумораҳо, нест кардани паём, нест кардани аккаунт · AC: 013-AC5, 013-AC25, 013-AC26, 013-AC27, 013-AC28 · files: backend/src/modules/conversations/, backend/src/modules/users/users.service.ts, backend/tests/messages.test.ts
+- [x] T2 — Кушодани сӯҳбат, навиштани матн, рӯйхати паёмҳо ва сӯҳбатҳо, ҳуқуқ · AC: 013-AC1, 013-AC2, 013-AC3, 013-AC4, 013-AC6, 013-AC7, 013-AC8, 013-AC29, 013-AC30 · files: backend/src/modules/conversations/, backend/src/app.ts, backend/tests/messages.test.ts
+- [x] T3 — Дархост, ҳадди аккаунти пӯшида, қабул, рад, пайваст бо follow · AC: 013-AC16, 013-AC17, 013-AC18, 013-AC19, 013-AC20, 013-AC21 · files: backend/src/modules/conversations/, backend/src/modules/follows/follows.service.ts, backend/tests/message-requests.test.ts
+- [x] T4 — Хондан ва шумораҳо, нест кардани паём, нест кардани аккаунт · AC: 013-AC5, 013-AC25, 013-AC26, 013-AC27, 013-AC28 · files: backend/src/modules/conversations/, backend/src/modules/users/users.service.ts, backend/tests/messages.test.ts
 - [ ] T5 — Экран: рӯйхат, дархостҳо, сӯҳбат, ҳолатҳо, ду намуди ҷойгирӣ · AC: 013-AC3, 013-AC4, 013-AC16, 013-AC17, 013-AC20, 013-AC31, 013-AC32, 013-AC34 · files: frontend/src/features/messages/, frontend/src/app/(site)/messages/, frontend/src/shell/site-frame.tsx, frontend/src/test/fake-server.ts
 - [ ] T6 — Экран: навиштан, «Аз нав», нест кардан, «Паём навиштан» дар профил ва ҷустуҷӯи одам, шумора дар меню · AC: 013-AC1, 013-AC5, 013-AC6, 013-AC7, 013-AC8, 013-AC19, 013-AC26, 013-AC27, 013-AC28 · files: frontend/src/features/messages/, frontend/src/features/profile/profile-page.tsx, frontend/src/shell/side-menu.tsx, frontend/src/shared/ui/dialog.tsx
 
