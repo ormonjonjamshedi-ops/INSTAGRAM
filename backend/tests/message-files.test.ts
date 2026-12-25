@@ -29,6 +29,15 @@ async function sendPhoto(user: TestUser, talk: string) {
   return { mediaId, messageId: body.message.id as string };
 }
 
+it('[013-AC9] files sent to two people at the same moment both arrive', async () => {
+  const talks = [await open(anna, bobur), await open(anna, vera)];
+  for (let i = 0; i < 6; i += 1) {
+    const files = [await photo(anna), await photo(anna)];
+    const answers = await Promise.all(talks.map((talk, j) => send(anna, talk, { mediaId: files[j] })));
+    expect(answers.map((res) => res.status)).toEqual([201, 201]);
+  }
+});
+
 describe('a post in a message', () => {
   it('[013-AC13] [013-AC14] both see the author, the first file and the text', async () => {
     const post = await newPost(vera, 'Субҳ');

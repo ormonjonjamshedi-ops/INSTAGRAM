@@ -148,6 +148,19 @@ describe('a chat', () => {
     expect(await chat().findByText('text 1')).toBeDefined();
   });
 
+  it('[013-AC4] older messages do not move me to the end, even if one of them is mine', async () => {
+    answerChat(chatOf(), []);
+    server.answers['GET /conversations/c1/messages'] = listOf([messageOf('2')], '2');
+    server.answers['GET /conversations/c1/messages?before=2'] = listOf([messageOf('1', { isMine: true })]);
+    await openMessages('/messages/c1');
+    await chat().findByText('text 2');
+    const frame = chat().getByRole('list').parentElement!.parentElement!;
+    frame.scrollTop = -300;
+    act(() => screenEdge.scrollUp());
+    await chat().findByText('text 1');
+    expect(frame.scrollTop).toBe(-300);
+  });
+
   it('[013-AC34] mine is blue on the right, the other one is grey on the left', async () => {
     await openChat({}, [messageOf('2', { isMine: true }), messageOf('1')]);
     const [other, mine] = ['text 1', 'text 2'].map((text) => chat().getByText(text)) as [HTMLElement, HTMLElement];
@@ -296,6 +309,24 @@ describe('writing', () => {
     expect(chat().queryByRole('alert')).toBeNull();
   });
 
+  it('[013-AC26] a deleted message does not come back as a failed one', async () => {
+    server.answers['POST /conversations/c1/messages'] = () => {
+      const { id, text } = server.sent.at(-1)!.body as { id: string; text: string };
+      server.answers['GET /conversations/c1/messages'] = listOf([messageOf(id, { isMine: true, text })]);
+      server.answers[`DELETE /messages/${id}`] = () => {
+        server.answers['GET /conversations/c1/messages'] = listOf([]);
+        return noContent();
+      };
+      return noNetwork(); // the message is on the server, only the answer was lost
+    };
+    await openChat();
+    await userEvent.type(field(), 'text once{Enter}');
+    await press('Паёмро нест кардан');
+    await press('Ҳа, нест кардан');
+    expect(await chat().findByText('Ҳоло паём нест. Аввалинро нависед.')).toBeDefined();
+    expect(texts()).toEqual([]);
+  });
+
   it('[013-AC8] a failed message can be removed', async () => {
     server.answers['POST /conversations/c1/messages'] = () => refuse(500, 'INTERNAL_ERROR');
     await openChat();
@@ -386,6 +417,32 @@ describe('reading', () => {
     expect(seen).toHaveLength(1);
     expect(seen[0]!.closest('li')!.textContent).toContain('text 1');
   });
+});
+
+it('[013-AC32] a phone shows only the list or only the chat', async () => {
+  const isOnPhone = (name: string) => !screen.getByRole('region', { name, hidden: true }).className.split(' ').includes('hidden');
+  await openMessages('/messages');
+  expect([isOnPhone('Рӯйхати сӯҳбатҳо'), isOnPhone('Сӯҳбат')]).toEqual([true, false]);
+  cleanup();
+  await openChat();
+  expect([isOnPhone('Рӯйхати сӯҳбатҳо'), isOnPhone('Сӯҳбат')]).toEqual([false, true]);
+});
+
+const foreign = { ru: /[ӣӯҳҷқғ]/i, en: /[а-яёӣӯҳҷқғ]/i };
+
+it.each([
+  ['ru', 'Напишите сообщение'],
+  ['en', 'Write a message'],
+] as const)('[013-AC33] a chat and the names of its buttons in %s', async (language, place) => {
+  localStorage.setItem('lahza.lang', language);
+  const person = { id: '2', username: 'bobur', fullName: 'Bobur Aliev', avatarUrl: null };
+  answerChat(chatOf({ person, isRequest: true }), [messageOf('1', { isMine: true }), messageOf('2', { kind: 'POST', text: null })]);
+  openSite('/messages/c1');
+  expect(await screen.findByLabelText(place)).toBeDefined();
+  await screen.findByText('text 1');
+  const main = screen.getByRole('main');
+  const names = [...main.querySelectorAll('[aria-label], [title]')].map((one) => `${one.getAttribute('aria-label')} ${one.getAttribute('title')}`);
+  expect(`${main.textContent} ${names.join(' ')}`).not.toMatch(foreign[language]);
 });
 
 it.each([

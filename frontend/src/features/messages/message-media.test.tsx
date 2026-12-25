@@ -202,6 +202,20 @@ describe('recording a voice', () => {
     expect(server.sent).toEqual([]);
   });
 
+  it('[013-AC10] cancelled while it is on its way: it is not sent', async () => {
+    let answer = (_response: Response) => {};
+    server.answers['POST /media/voice'] = () => new Promise((resolve) => { answer = resolve; });
+    await openChat();
+    await press('Сабти овоз');
+    await press('Қатъ кардан');
+    await press('Фиристодан');
+    await press('Сабтро бекор кардан');
+    await press('Сабти овоз'); // the next voice must stay
+    await act(async () => answer(Response.json({ media: { id: 'late', url: '/api/media/late' } }, { status: 201 })));
+    expect(await chat().findByRole('button', { name: 'Қатъ кардан' })).toBeDefined();
+    expect(bodies()).toEqual([]);
+  });
+
   it('[013-AC10] a voice that did not load stays, "send" tries again', async () => {
     const upload = server.answers['POST /media/voice']!;
     server.answers['POST /media/voice'] = noNetwork;
@@ -252,6 +266,8 @@ describe('recording a voice', () => {
     await waitFor(() => expect(bodies()).toHaveLength(1));
     choose(photo());
     expect(await chat().findByText('Тайёр')).toBeDefined();
+    await press('Фиристодан');
+    await waitFor(() => expect(bodies()).toHaveLength(2));
   });
 
   it('[013-AC11] an old browser says that it cannot record', async () => {

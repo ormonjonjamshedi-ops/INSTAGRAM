@@ -131,6 +131,24 @@ describe('a request', () => {
 });
 
 describe('a declined request', () => {
+  it('[013-AC20] the sender does not learn that the owner read the request and then declined it', async () => {
+    const { number } = await write(stranger, talk);
+    await owner.put(`/api/conversations/${talk}/read`, { number }).expect(204);
+    await decline().expect(204);
+    expect((await see(stranger, talk)).seenId).toBeNull();
+  });
+
+  it('[013-AC25] a message that was hidden from the owner is never "seen"', async () => {
+    await write(stranger, talk, 'old');
+    await decline().expect(204);
+    await write(stranger, talk, 'hidden');
+    await follow(owner, stranger);
+    const { id, number } = await write(stranger, talk, 'new');
+    await owner.put(`/api/conversations/${talk}/read`, { number }).expect(204);
+    await stranger.delete(`/api/messages/${id}`).expect(204);
+    expect((await see(stranger, talk)).seenId).toBeNull();
+  });
+
   /** Everything the sender can learn about the conversation, without ids and times. */
   async function sideOfSender(user: TestUser, id: string) {
     const answer = await send(user, id, { text: 'again' });

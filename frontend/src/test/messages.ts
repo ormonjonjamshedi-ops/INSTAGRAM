@@ -28,5 +28,5 @@ export function stubScroll() {
     observe() { seen.add(this.call); }
     disconnect() { seen.delete(this.call); }
   });
-  return { scrollUp: () => [...seen].forEach((call) => call()) };
+  return { scrollUp: () => [...seen].forEach((call) => call()), isWatching: () => seen.size > 0 };
 }
