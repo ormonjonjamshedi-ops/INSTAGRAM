@@ -5,7 +5,7 @@ import type { Conversation, Message } from '../features/messages/api';
 let lastNumber = 0;
 /** A message of the other person. Its text is "text <id>". */
 export const messageOf = (id: string, changes: Partial<Message> = {}): Message => ({
-  id, number: (lastNumber += 1), isMine: false, createdAt: '2026-12-24T10:00:00.000Z', kind: 'TEXT', text: `text ${id}`, ...changes,
+  id, number: (lastNumber += 1), isMine: false, createdAt: '2026-12-24T10:00:00.000Z', kind: 'TEXT', text: `text ${id}`, file: null, post: null, ...changes,
 });
 
 /** The conversation "c1" with Bobur. */

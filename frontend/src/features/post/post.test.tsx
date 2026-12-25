@@ -168,6 +168,7 @@ describe('share', () => {
     withClipboard(copied);
     await openPost();
     fireEvent.click(button('Мубодила')!);
+    fireEvent.click(button('Линкро нусха кардан')!);
     expect(await main().findByText('Линк нусха шуд')).toBeDefined();
     expect(copied).toHaveBeenCalledWith(`${window.location.origin}/p/7`);
   });
@@ -176,6 +177,7 @@ describe('share', () => {
     withClipboard(write);
     await openPost();
     fireEvent.click(button('Мубодила')!);
+    fireEvent.click(button('Линкро нусха кардан')!);
     expect((await main().findByRole('alert')).textContent).toContain('Линк нусха нашуд');
     expect(main().queryByText('Линк нусха шуд')).toBeNull();
   });

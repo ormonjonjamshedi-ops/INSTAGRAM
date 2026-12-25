@@ -10,6 +10,8 @@ export type Message = {
   createdAt: string;
   kind: 'TEXT' | 'FILE' | 'POST';
   text: string | null;
+  file: { id: string; kind: 'IMAGE' | 'VIDEO' | 'AUDIO'; url: string; width: number; height: number; durationSec: number | null } | null;
+  post: { id: string; author: Card; caption: string; cover: { kind: 'IMAGE' | 'VIDEO'; url: string } | null } | null; // null = I may not see it
 };
 
 export type Conversation = {
