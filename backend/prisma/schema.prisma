@@ -373,3 +373,14 @@ model Report {
   @@index([commentId])
   @@index([accusedId])
 }
+
+/// The code that proves the email during registration. One row for one email: a new code replaces the old one.
+model EmailCode {
+  email      String   @id
+  codeHash   String
+  sentAt     DateTime
+  expiresAt  DateTime // 10 minutes; after the right code 30 more to fill in the last step
+  tries      Int      @default(0)
+  hourStart  DateTime // the count of letters started here
+  sentInHour Int      @default(1)
+}

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
 import { createApp } from '../src/app.js';
-import { createMailer, type Mail } from '../src/core/mail.js';
+import type { Mail } from '../src/core/mail.js';
 import { addLine, removeLine } from '../src/modules/live/live.hub.js';
 import { app as appWithoutMail, db, newUser, ORIGIN, PASSWORD, type TestUser } from './support/people.js';
 
@@ -184,30 +184,5 @@ describe('secrets and settings', () => {
     expect((await state(app)).body).toEqual({ enabled: true });
     expect((await state(appWithoutMail)).body).toEqual({ enabled: false });
     await post('/api/auth/reset', { email: anna.email, language: 'tg' }, appWithoutMail).expect(404);
-  });
-
-  it('[026-AC8] a missing or a wrong setting switches the mail off and does not stop the server', () => {
-    const shown = vi.spyOn(console, 'error').mockImplementation(() => {});
-    expect(createMailer({})).toBeUndefined();
-    expect(createMailer({ BREVO_API_KEY: '', MAIL_FROM: '' })).toBeUndefined();
-    expect(shown).not.toHaveBeenCalled();
-    expect(createMailer({ BREVO_API_KEY: 'secret-key' })).toBeUndefined();
-    expect(createMailer({ BREVO_API_KEY: 'secret-key', MAIL_FROM: 'wrong' })).toBeUndefined();
-    expect(shown.mock.calls).toEqual([['The mail is off. Check the settings BREVO_API_KEY and MAIL_FROM.'], ['The mail is off. Check the settings BREVO_API_KEY and MAIL_FROM.']]);
-  });
-
-  it('[026-AC2] [026-AC7] the mailer asks the service, its error has no secrets', async () => {
-    const fetchIt = vi.fn(async (_url: string, _init: RequestInit) => new Response('{"messageId":"1"}', { status: 201 }));
-    vi.stubGlobal('fetch', fetchIt);
-    const mail = createMailer({ BREVO_API_KEY: 'secret-key', MAIL_FROM: 'team@example.com' })!;
-    await mail({ to: 'anna@example.com', subject: 'S', text: 'T' });
-    const [url, init] = fetchIt.mock.calls[0]!;
-    expect(url).toBe('https://api.brevo.com/v3/smtp/email');
-    expect(new Headers(init.headers).get('api-key')).toBe('secret-key');
-    expect(JSON.parse(String(init.body))).toEqual({
-      sender: { name: 'Lahza', email: 'team@example.com' }, to: [{ email: 'anna@example.com' }], subject: 'S', textContent: 'T' });
-
-    fetchIt.mockResolvedValueOnce(new Response('secret-key anna@example.com', { status: 401 }));
-    await expect(mail({ to: 'anna@example.com', subject: 'S', text: 'T' })).rejects.toThrow(/^MAIL_REFUSED_401$/);
   });
 });

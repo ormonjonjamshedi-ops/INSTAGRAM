@@ -3,26 +3,52 @@ import { Router } from 'express';
 import { endSession, meFields, requireUser, startSession, toMe, type Me } from '../../core/auth.js';
 import { check } from '../../core/check.js';
 import { AppError } from '../../core/errors.js';
+import type { SendMail } from '../../core/mail.js';
 import { hashPassword, isPasswordRight, pretendToCheck } from '../../core/password.js';
 import { refuseTaken } from '../../core/user-rules.js';
 import type { PrismaClient } from '../../generated/prisma/client.js';
 import { closeLines } from '../live/live.hub.js';
-import { changePasswordRules, cleanEmail, loginRules, registerRules } from './auth.rules.js';
+import { changePasswordRules, checkCodeRules, cleanEmail, loginRules, registerRules, sendCodeRules } from './auth.rules.js';
+import { checkCode, sendCode, spendCode } from './email-code.service.js';
 
 const MAX_TRIES = 5;
 const LOCK_TIME = 15 * 60 * 1000; // 15 minutes
 
-export function authRoutes(db: PrismaClient, appOrigin: string): Router {
+export function authRoutes(db: PrismaClient, appOrigin: string, sendMail?: SendMail): Router {
   const router = Router();
 
+  // The site asks this first: does the registration need a code from the email?
+  router.get('/options', (_req, res) => {
+    res.json({ emailCode: sendMail !== undefined });
+  });
+
+  if (sendMail) {
+    router.post('/email-code', async (req, res) => {
+      const { email, language } = check(sendCodeRules, req.body);
+      await refuseTaken(db, { email });
+      res.json({ waitSec: await sendCode(db, sendMail, email, language) });
+    });
+
+    router.post('/email-code/check', async (req, res) => {
+      const { email, code } = check(checkCodeRules, req.body);
+      await checkCode(db, email, code);
+      res.status(204).end();
+    });
+  }
+
   router.post('/register', async (req, res) => {
-    const { password, ...person } = check(registerRules, req.body);
+    const { password, code, ...person } = check(registerRules, req.body);
+    if (sendMail && !code) throw new AppError(400, 'VALIDATION_ERROR', { code: 'REQUIRED' });
     await refuseTaken(db, person);
+    const codeHash = sendMail && code ? await checkCode(db, person.email, code) : undefined;
     const passwordHash = await hashPassword(password);
 
     let user: Me;
     try {
-      user = toMe(await db.user.create({ data: { ...person, passwordHash }, select: meFields }));
+      user = await db.$transaction(async (tx) => {
+        if (codeHash) await spendCode(tx, person.email, codeHash);
+        return toMe(await tx.user.create({ data: { ...person, passwordHash }, select: meFields }));
+      });
     } catch (error) {
       // Someone could take the same name a moment ago. Then this check stops the request.
       await refuseTaken(db, person);

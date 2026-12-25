@@ -21,6 +21,7 @@ beforeEach(() => {
   };
   answers = {
     '/api/health': () => Response.json({ status: 'ok', database: 'ok' }),
+    '/api/auth/options': () => Response.json({ emailCode: false }),
     '/api/me': () => (isLoggedIn ? Response.json({ user }) : error(401, 'UNAUTHENTICATED')),
     '/api/auth/reset': () => Response.json({ enabled: true }),
     '/api/auth/login': enter(200),

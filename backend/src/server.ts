@@ -1,7 +1,7 @@
 // The program starts here: read the settings, then start the server.
 import { createApp } from './app.js';
 import { loadConfig, loadEnvFile } from './core/config.js';
-import { createMailer } from './core/mail.js';
+import { brevoMail } from './core/mail.js';
 import { prisma } from './core/prisma.js';
 import { startDemo } from './demo/start-demo.js';
 import { startLive } from './modules/live/live.server.js';
@@ -10,7 +10,7 @@ import { startCleaner } from './modules/media/media.cleaner.js';
 try {
   loadEnvFile();
   const config = loadConfig(process.env);
-  const app = createApp(prisma(), config.appOrigin, createMailer(process.env));
+  const app = createApp(prisma(), config.appOrigin, config.mail && brevoMail(config.mail));
 
   const server = app.listen(config.port, (error) => {
     // Express also calls this function when the server could not start.
