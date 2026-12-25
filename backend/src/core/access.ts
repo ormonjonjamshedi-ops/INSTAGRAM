@@ -12,13 +12,16 @@ export async function canViewContent(db: PrismaClient, viewerId: string, ownerId
   return owner !== null;
 }
 
+/** Someone whose content I see has reposted the post. A repost is always older than the closing of the account (R-024). */
+const repostedFor = (viewerId: string): Prisma.PostWhereInput => ({ reposts: { some: { user: openTo(viewerId) } } });
+
 /** The posts I may see, as a condition for the database. A list uses it to get full pages. */
 export const visiblePosts = (viewerId: string): Prisma.PostWhereInput => ({
   OR: [
     { author: openTo(viewerId) },
     // I saved it before the account became private (R-024).
     { saves: { some: { userId: viewerId, keepVisible: true } } },
-    // Feature 011 adds the reposts here.
+    repostedFor(viewerId),
   ],
 });
 
@@ -30,9 +33,12 @@ export async function canViewPost(db: PrismaClient, viewerId: string, postId: st
 
 /**
  * May I like this post and comment on it? This is not the same as canViewPost:
- * a post that I see only because I saved it stays read-only (R-024). Feature 011 adds the reposts here too.
+ * a post that I see only because I saved it stays read-only (R-024). A repost gives the full right.
  */
 export async function canReactToPost(db: PrismaClient, viewerId: string, postId: string): Promise<boolean> {
-  const post = await db.post.findFirst({ where: { id: postId, author: openTo(viewerId) }, select: { id: true } });
+  const post = await db.post.findFirst({
+    where: { id: postId, OR: [{ author: openTo(viewerId) }, repostedFor(viewerId)] },
+    select: { id: true },
+  });
   return post !== null;
 }

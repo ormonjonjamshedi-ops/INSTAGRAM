@@ -54,7 +54,7 @@ describe('shell', () => {
 
   it('[001-AC6] empty home message', async () => {
     await open();
-    expect(within(screen.getByRole('main')).getByText('Ҳоло пост нест')).toBeDefined();
+    expect(await within(screen.getByRole('main')).findByText('Ҳоло пост нест')).toBeDefined();
   });
 
   it('[001-AC7] [025-AC4] unknown address shows unavailable page with home link', async () => {

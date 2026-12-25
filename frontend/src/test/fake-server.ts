@@ -46,6 +46,8 @@ export function startFakeServer(me: Me | null = anna) {
     if (/^GET \/posts\/[^/]+\/comments$/.test(path)) return Response.json({ items: [], nextCursor: null, canReact: true });
     if (path === 'GET /me/privacy') return Response.json({ isPrivate: false });
     if (/^GET \/search\//.test(path)) return Response.json({ items: [], nextCursor: null });
+    if (path === 'GET /feed') return Response.json({ items: [], nextCursor: null });
+    if (/^GET \/users\/[^/]+\/reposts$/.test(path)) return Response.json({ items: [], nextCursor: null });
     if (path === 'GET /me/saved') return Response.json({ items: [], nextCursor: null });
     if (what === 'PATCH /me') Object.assign((state.me = { ...state.me }), body);
     if (what.startsWith('POST /media')) return Response.json({ media: { id: 'photo', url: '/api/media/photo' } }, { status: 201 });

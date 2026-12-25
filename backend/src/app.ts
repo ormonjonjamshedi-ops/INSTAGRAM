@@ -6,10 +6,13 @@ import { prisma } from './core/prisma.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
 import { commentRoutes, postCommentRoutes } from './modules/comments/comments.routes.js';
 import { followRequestRoutes, followRoutes, myFollowerRoutes, privacyRoutes } from './modules/follows/follows.routes.js';
+import { feedRoutes } from './modules/feed/feed.routes.js';
 import { healthRoutes } from './modules/health/health.routes.js';
+import { likeRoutes } from './modules/likes/likes.routes.js';
 import { mediaRoutes } from './modules/media/media.routes.js';
 import { postRoutes, userPostRoutes } from './modules/posts/posts.routes.js';
 import { meRoutes } from './modules/users/me.routes.js';
+import { repostRoutes, userRepostRoutes } from './modules/reposts/reposts.routes.js';
 import { mySavedRoutes, saveRoutes } from './modules/saves/saves.routes.js';
 import { searchRoutes } from './modules/search/search.routes.js';
 import { usersRoutes } from './modules/users/users.routes.js';
@@ -23,6 +26,7 @@ export function createApp(db = prisma(), appOrigin = 'http://localhost:5173'): E
   // Every new feature adds its own line here.
   app.use('/api/health', healthRoutes(db));
   app.use('/api/auth', authRoutes(db, appOrigin));
+  app.use('/api/feed', feedRoutes(db));
   app.use('/api/me', meRoutes(db, appOrigin));
   app.use('/api/me/follow-requests', followRequestRoutes(db));
   app.use('/api/me/followers', myFollowerRoutes(db));
@@ -31,12 +35,15 @@ export function createApp(db = prisma(), appOrigin = 'http://localhost:5173'): E
   app.use('/api/users', followRoutes(db)); // стоит раньше usersRoutes: suggestions здесь не имя человека
   app.use('/api/users', usersRoutes(db));
   app.use('/api/media', mediaRoutes(db));
+  app.use('/api/posts', likeRoutes(db));
+  app.use('/api/posts', repostRoutes(db));
   app.use('/api/posts', saveRoutes(db));
   app.use('/api/posts', postCommentRoutes(db));
   app.use('/api/posts', postRoutes(db));
   app.use('/api/comments', commentRoutes(db));
   app.use('/api/users', userPostRoutes(db));
   app.use('/api/search', searchRoutes(db));
+  app.use('/api/users', userRepostRoutes(db));
 
   // These two stay last: they run when nothing above has answered.
   app.use(notFound);

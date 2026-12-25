@@ -80,8 +80,9 @@ function showState(client: QueryClient, id: string, followState: FollowState) {
   });
   client.setQueriesData<Profile>({ queryKey: ['user'] }, (profile) =>
     profile?.id === id ? { ...profile, followState } : profile);
-  // Числа и права в профиле тоже изменились: спрашиваем сервер.
+  // Числа и права в профиле и состав ленты тоже изменились: спрашиваем сервер.
   void client.invalidateQueries({ queryKey: ['user'] });
+  void client.invalidateQueries({ queryKey: ['feed'] });
 }
 
 /** Ответ на запрос ко мне. После него список и число в меню обновляются. */

@@ -1,0 +1,7 @@
+{
+  "loading": "The feed is loading",
+  "failed": "The feed did not load",
+  "retry": "Try again",
+  "repostedBy": "{{name}} reposted",
+  "suggested": "Suggested for you"
+}
