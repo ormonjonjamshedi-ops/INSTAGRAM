@@ -88,23 +88,23 @@ POST   /api/auth/login                    … · 403 ACCOUNT_BANNED
 ## Tasks
 
 ### Қадами 1: блок
-- [ ] T1 — Ҷадвалҳои `Block` ва `Report`; маълумоти мавҷуда мемонад · AC: 017-AC12, 017-AC15 · files: backend/prisma/schema.prisma, backend/prisma/migrations/, backend/tests/database.test.ts
-- [ ] T2 — Блок кардан, бекор кардан, рӯйхат, профил, follow · AC: 017-AC1, 017-AC2, 017-AC3, 017-AC8, 017-AC9, 017-AC10, 017-AC11, 017-AC12 · files: backend/src/modules/blocks/, backend/src/core/access.ts, backend/src/modules/users/users.service.ts, backend/src/modules/follows/follows.service.ts, backend/src/app.ts, backend/tests/blocks.test.ts
-- [ ] T3 — Пинҳон кардани постҳо, reels, story, файлҳо ва одамон · AC: 017-AC2, 017-AC4, 017-AC5, 017-AC8, 017-AC10 · files: backend/src/core/access.ts, backend/src/modules/, backend/tests/blocks.test.ts
-- [ ] T4 — Комментҳо, шумораҳо ва сӯҳбат · AC: 017-AC6, 017-AC7, 017-AC8, 017-AC9, 017-AC10 · files: backend/src/modules/comments/, backend/src/modules/posts/posts.service.ts, backend/src/modules/conversations/, backend/tests/blocks.test.ts
-- [ ] T5 — Экран: менюи профил, профили блокшуда, «Блокшудагон» · AC: 017-AC1, 017-AC3, 017-AC10, 017-AC11, 017-AC27 · files: frontend/src/features/blocks/, frontend/src/features/profile/, frontend/src/shell/more-menu.tsx, frontend/src/app/(site)/settings/blocked/page.tsx, frontend/src/locales/
+- [x] T1 — Ҷадвалҳои `Block` ва `Report`; маълумоти мавҷуда мемонад · AC: 017-AC12, 017-AC15 · files: backend/prisma/schema.prisma, backend/prisma/migrations/, backend/tests/database.test.ts
+- [x] T2 — Блок кардан, бекор кардан, рӯйхат, профил, follow · AC: 017-AC1, 017-AC2, 017-AC3, 017-AC8, 017-AC9, 017-AC10, 017-AC11, 017-AC12 · files: backend/src/modules/blocks/, backend/src/core/access.ts, backend/src/modules/users/users.service.ts, backend/src/modules/follows/follows.service.ts, backend/src/app.ts, backend/tests/blocks.test.ts
+- [x] T3 — Пинҳон кардани постҳо, reels, story, файлҳо ва одамон · AC: 017-AC2, 017-AC4, 017-AC5, 017-AC8, 017-AC10 · files: backend/src/core/access.ts, backend/src/modules/, backend/tests/blocks.test.ts
+- [x] T4 — Комментҳо, шумораҳо ва сӯҳбат · AC: 017-AC6, 017-AC7, 017-AC8, 017-AC9, 017-AC10 · files: backend/src/modules/comments/, backend/src/modules/posts/posts.service.ts, backend/src/modules/conversations/, backend/tests/blocks.test.ts
+- [x] T5 — Экран: менюи профил, профили блокшуда, «Блокшудагон» · AC: 017-AC1, 017-AC3, 017-AC10, 017-AC11, 017-AC27 · files: frontend/src/features/blocks/, frontend/src/features/profile/, frontend/src/shell/more-menu.tsx, frontend/src/app/(site)/settings/blocked/page.tsx, frontend/src/locales/
 
 ### Қадами 2: шикоят
-- [ ] T6 — Шикоят дар сервер · AC: 017-AC13, 017-AC14, 017-AC15, 017-AC16 · files: backend/src/modules/reports/, backend/src/app.ts, backend/tests/reports.test.ts
-- [ ] T7 — Экран: «Шикоят» дар пост, reel, коммент ва профил · AC: 017-AC13, 017-AC15 · files: frontend/src/features/reports/, frontend/src/features/post/post-card.tsx, frontend/src/features/reels/reel-menu.tsx, frontend/src/features/comments/, frontend/src/features/profile/
+- [x] T6 — Шикоят дар сервер · AC: 017-AC13, 017-AC14, 017-AC15, 017-AC16 · files: backend/src/modules/reports/, backend/src/app.ts, backend/tests/reports.test.ts
+- [x] T7 — Экран: «Шикоят» дар пост, reel, коммент ва профил · AC: 017-AC13, 017-AC15 · files: frontend/src/features/reports/, frontend/src/features/post/post-card.tsx, frontend/src/features/reels/reel-menu.tsx, frontend/src/features/comments/, frontend/src/features/profile/
 
 ### Қадами 3: админ
-- [ ] T8 — Ҳуқуқи админ, рӯйхати шикоятҳо, нест кардан, рад кардан, файлҳо · AC: 017-AC17, 017-AC18, 017-AC19, 017-AC20, 017-AC24, 017-AC25, 017-AC26 · files: backend/src/core/auth.ts, backend/src/modules/admin/, backend/src/modules/media/media.service.ts, backend/src/app.ts, backend/tests/admin.test.ts
-- [ ] T9 — Манъ, бекор кардани манъ, даромадан ва пайвасти фаврӣ · AC: 017-AC21, 017-AC22, 017-AC23, 017-AC25 · files: backend/src/core/auth.ts, backend/src/modules/admin/, backend/src/modules/auth/auth.routes.ts, backend/src/modules/live/live.server.ts, backend/tests/admin.test.ts
-- [ ] T10 — Экран: «Шикоятҳо», «Манъшудагон», хатои даромадан · AC: 017-AC17, 017-AC19, 017-AC20, 017-AC21, 017-AC22, 017-AC23, 017-AC24, 017-AC26, 017-AC27 · files: frontend/src/features/admin/, frontend/src/app/(site)/admin/, frontend/src/shell/more-menu.tsx, frontend/src/features/auth/use-me.ts, frontend/src/locales/
+- [x] T8 — Ҳуқуқи админ, рӯйхати шикоятҳо, нест кардан, рад кардан, файлҳо · AC: 017-AC17, 017-AC18, 017-AC19, 017-AC20, 017-AC24, 017-AC25, 017-AC26 · files: backend/src/core/auth.ts, backend/src/modules/admin/, backend/src/modules/media/media.service.ts, backend/src/app.ts, backend/tests/admin.test.ts
+- [x] T9 — Манъ, бекор кардани манъ, даромадан ва пайвасти фаврӣ · AC: 017-AC21, 017-AC22, 017-AC23, 017-AC25 · files: backend/src/core/auth.ts, backend/src/modules/admin/, backend/src/modules/auth/auth.routes.ts, backend/src/modules/live/live.server.ts, backend/tests/admin.test.ts
+- [x] T10 — Экран: «Шикоятҳо», «Манъшудагон», хатои даромадан · AC: 017-AC17, 017-AC19, 017-AC20, 017-AC21, 017-AC22, 017-AC23, 017-AC24, 017-AC26, 017-AC27 · files: frontend/src/features/admin/, frontend/src/app/(site)/admin/, frontend/src/shell/more-menu.tsx, frontend/src/features/auth/use-me.ts, frontend/src/locales/
 
 ### Охир
-- [ ] T11 — Се забон, равшан ва торик, 360 px, роҳ дар браузер бо се корбар; README ва evidence · AC: 017-AC1, 017-AC13, 017-AC21, 017-AC27, 017-AC28 · files: README.md, changes/017-block-admin/evidence.md, frontend/src/locales/
+- [x] T11 — Се забон, равшан ва торик, 360 px, роҳ дар браузер бо се корбар; README ва evidence · AC: 017-AC1, 017-AC13, 017-AC21, 017-AC27, 017-AC28 · files: README.md, changes/017-block-admin/evidence.md, frontend/src/locales/
 
 ## Coverage matrix
 
@@ -152,3 +152,4 @@ Must NOT: тести калидҳои `ReportView` (бе email, телефон, 
 ## Log
 - 2026-12-25 — сохта шуд. Тасдиқ нашудааст.
 - 2026-12-25 — Ормон тасдиқ кард («approve»), бо ҳамаи пешниҳодҳои `[ASSUMPTION]`.
+- 2026-12-25 — T1–T11 тайёр. Фарқ аз D9: қарори админ сатри соҳиби чизро (`User`) қулф мекунад, на сатрҳои шикоятро. Натиҷа ҳамон аст: аз ду қарори ҳамзамон танҳо якумаш мегузарад.
