@@ -54,6 +54,7 @@
 - **Форма:** `Form` ва `Field` аз `frontend/src/shared/ui/form.tsx`, номи майдонҳо ва хатоҳо дар `locales/*/form.json`. Дар сервер `check(қоидаҳо, req.body)` аз `core/check.ts`.
 - **Профил:** саҳифаи ҳар кас `/u/<username>`, линк: `profilePath(username)`. Сурати корбар: `<Avatar url={...} />`. Кӣ постҳоро мебинад: `canViewContent()` аз `backend/src/core/access.ts`.
 - **Ҳуқуқи пост:** дидан `canViewPost()`, like ва коммент `canReactToPost()`, рӯйхатҳо `visiblePosts()`, ҳама аз `backend/src/core/access.ts`. Барои like ва коммент `canViewPost()`-ро нагиред: касе, ки постро танҳо аз рӯи захира мебинад, like ва коммент монда наметавонад.
+- **Коммент:** сервер `backend/src/modules/comments/`, сайт `features/comments/`. Дар саҳифаи пост `<Comments post={post} />`. Like ба коммент ҳам дар ҳамин ҷост: `PUT, DELETE /api/comments/:id/like`. Шумораи комментҳо бо ҷавобҳо: `post.counts.comments`.
 - **Рӯйхат ва захира:** дар сервер `readPage()` ва `makeCursor()` аз `core/page.ts`, дар сайт `PostList` аз `features/post/post-grid.tsx`. Тугмаи захира: `<SaveButton postId isSaved />` аз `features/saves`.
 - **Сурат:** пеш аз фиристодан `makeSmall(file)` аз `frontend/src/features/media/make-small.ts`, баъд `POST /api/media`.
 - **Файлҳои пост:** `useUploadList()` аз `frontend/src/features/media/use-upload-list.ts`: сурат ва видеоро хурд мекунад ва мефиристад. Файлҳои тайёр `state === "ready"` доранд, `item.media.id`-ро ба пост диҳед. Файли бе пост баъди 24 соат нест мешавад.

@@ -1,0 +1,39 @@
+{
+  "title": "Comments ({{number}})",
+  "loading": "The comments are loading",
+  "failed": "The comments did not load",
+  "retry": "Try again",
+  "more": "Show more",
+  "empty": "No comments yet",
+  "reply": "Reply",
+  "cancel": "Cancel",
+  "actionFailed": "It did not work. Try again.",
+  "replies": {
+    "show": "View replies ({{number}})",
+    "hide": "Hide replies"
+  },
+  "likes": {
+    "number": "Likes: {{number}}",
+    "add": "Like ({{number}})",
+    "remove": "Remove the like ({{number}})"
+  },
+  "deleting": {
+    "open": "Delete",
+    "question": "Delete the comment? This cannot be undone.",
+    "questionWithReplies": "Delete the comment? All replies to it will be deleted too. This cannot be undone.",
+    "yes": "Yes, delete"
+  },
+  "form": {
+    "label": "Your comment",
+    "replyTo": "Reply to {{name}}",
+    "counter": "{{number}} of {{max}}",
+    "tooLong": "The text is too long",
+    "send": "Send",
+    "sending": "Sending",
+    "errors": {
+      "noAnswer": "The server did not answer. Maybe the comment is already written: check the list before you send it again.",
+      "gone": "This comment or post does not exist any more.",
+      "failed": "It did not work. The text is kept, try again."
+    }
+  }
+}
