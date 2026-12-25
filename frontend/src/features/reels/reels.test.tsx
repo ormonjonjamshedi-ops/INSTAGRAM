@@ -338,6 +338,112 @@ describe('the other actions', () => {
   });
 });
 
+describe('the menu "more"', () => {
+  const openMenu = async () => {
+    await userEvent.click(within(await shown()).getByRole('button', { name: 'Бештар' }));
+    return within(await screen.findByRole('dialog', { name: 'Амалҳо' }));
+  };
+  const down = () => fireEvent.keyDown(document.body, { key: 'ArrowDown' });
+
+  it('[015-AC26] the original sound shows the author and his reels', async () => {
+    serve([reelOf('1')]);
+    server.answers['GET /users/bobur/reels'] = () => Response.json({ items: [reelOf('5').post], nextCursor: null });
+    openSite('/reels');
+    await userEvent.click((await openMenu()).getByRole('button', { name: /Овози аслӣ • bobur/ }));
+    const panel = within(screen.getByRole('dialog', { name: 'Овози аслӣ' }));
+    expect((await panel.findByRole('link', { name: /^Пост,/ })).getAttribute('href')).toBe('/reels/5');
+    await userEvent.click(panel.getByRole('button', { name: 'Бозгашт' }));
+    expect(screen.getByRole('dialog', { name: 'Амалҳо' })).toBeDefined();
+  });
+
+  it('[015-AC27] the speed stays for the next reel, and with auto scroll the end opens it', async () => {
+    serve([reelOf('1'), reelOf('2')]);
+    openSite('/reels');
+    await userEvent.click((await openMenu()).getByRole('button', { name: 'Намоиш' }));
+    const panel = within(screen.getByRole('dialog', { name: 'Намоиш' }));
+    await userEvent.click(panel.getByRole('radio', { name: '1.5x' }));
+    await userEvent.click(panel.getByRole('switch', { name: /Гузариши худкор/ }));
+    const player = [...playing][0]!;
+    expect(player.playbackRate).toBe(1.5);
+    expect(player.loop).toBe(true); // the window is open: the reel stays
+    await userEvent.click(panel.getByRole('button', { name: 'Пӯшидан' }));
+    expect(player.loop).toBe(false);
+    fireEvent.ended(player);
+    await waitFor(async () => expect(await source()).toBe('/api/media/v2'));
+    await waitFor(() => expect([...playing][0]!.playbackRate).toBe(1.5));
+  });
+
+  it('[015-AC28] says why I see the reel', async () => {
+    serve([reelOf('1', { followState: 'following', likedBy: [card('dilnoza')] }), reelOf('2', { author: 'farrukh' })]);
+    openSite('/reels');
+    const reasons = async () => {
+      await userEvent.click((await openMenu()).getByRole('button', { name: 'Чаро ин постро мебинед' }));
+      const dialog = within(screen.getByRole('dialog'));
+      const texts = dialog.getAllByRole('listitem').map((item) => item.textContent);
+      await userEvent.click(dialog.getByRole('button', { name: 'Пӯшидан' }));
+      return texts;
+    };
+    expect(await reasons()).toEqual(['Шумо ба bobur обуна ҳастед.', 'Онро обунаҳои шумо like карданд: dilnoza.']);
+    down();
+    await waitFor(async () => expect(await source()).toBe('/api/media/v2'));
+    expect(await reasons()).toEqual([expect.stringContaining('Аккаунт кушода аст')]);
+  });
+
+  it('[015-AC29] "interested" brings similar reels forward, a second press takes it back', async () => {
+    serve([reelOf('1', { hashtags: ['кӯҳ'] }), reelOf('2', { author: 'farrukh' }), reelOf('3', { author: 'dilnoza', hashtags: ['кӯҳ'] })]);
+    openSite('/reels');
+    await userEvent.click((await openMenu()).getByRole('button', { name: 'Ҷолиб аст' }));
+    expect(await source()).toBe('/api/media/v1');
+    expect((await openMenu()).getByRole('button', { name: 'Ҷолиб аст' }).getAttribute('aria-pressed')).toBe('true');
+    await userEvent.click(screen.getByRole('button', { name: 'Пӯшидан' }));
+    down();
+    await waitFor(async () => expect(await source()).toBe('/api/media/v3'));
+    fireEvent.keyDown(document.body, { key: 'ArrowUp' });
+    await waitFor(async () => expect(await source()).toBe('/api/media/v1'));
+    await userEvent.click((await openMenu()).getByRole('button', { name: 'Ҷолиб аст' }));
+    down();
+    await waitFor(async () => expect(await source()).toBe('/api/media/v2'));
+  });
+
+  it('[015-AC30] "not interested" hides the reel, also at the next visit, moves similar ones back, and can be undone', async () => {
+    serve([reelOf('1'), reelOf('2', { author: 'farrukh' }), reelOf('3', { author: 'farrukh' }), reelOf('4', { author: 'dilnoza' })]);
+    openSite('/reels');
+    await shown();
+    down();
+    await waitFor(async () => expect(await source()).toBe('/api/media/v2'));
+    const hide = async () => userEvent.click((await openMenu()).getByRole('button', { name: 'Ҷолиб нест' }));
+    await hide();
+    await waitFor(async () => expect(await source()).toBe('/api/media/v4'));
+    await userEvent.click(screen.getByRole('button', { name: 'Бекор кардан' }));
+    await waitFor(async () => expect(await source()).toBe('/api/media/v2'));
+    await hide();
+    cleanup();
+    openSite('/reels');
+    const ids = [await source()];
+    for (const id of ['4', '3']) {
+      down();
+      await waitFor(async () => expect(await source()).toBe(`/api/media/v${id}`));
+      ids.push(await source());
+    }
+    expect(ids).toEqual(['/api/media/v1', '/api/media/v4', '/api/media/v3']);
+    cleanup();
+    server.answers['GET /reels/2'] = () => Response.json({ reel: reelOf('2', { author: 'farrukh' }) });
+    openSite('/reels/2'); // the link still opens it
+    expect(await source()).toBe('/api/media/v2');
+  });
+
+  it('[015-AC30] when everything is hidden, the page is empty; my own reel has no such buttons', async () => {
+    serve([reelOf('1')]);
+    openSite('/reels');
+    await userEvent.click((await openMenu()).getByRole('button', { name: 'Ҷолиб нест' }));
+    expect(await screen.findByText('Ҳоло reels нест')).toBeDefined();
+    cleanup();
+    serve([reelOf('7', { viewer: { isOwner: true } })]);
+    openSite('/reels');
+    expect((await openMenu()).queryByRole('button', { name: 'Ҷолиб нест' })).toBeNull();
+  });
+});
+
 describe('the link and the profile', () => {
   it('[015-AC20] the reel of the link is first, then the others without it', async () => {
     serve([reelOf('1'), reelOf('2'), reelOf('3')]);

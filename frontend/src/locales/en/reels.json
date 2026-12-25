@@ -41,5 +41,36 @@
     "title": "Actions",
     "post": "Open the page of the post"
   },
-  "close": "Close"
+  "close": "Close",
+  "back": "Back",
+  "audio": {
+    "name": "Original audio • {{name}}",
+    "audio": "Audio",
+    "original": "Original audio",
+    "about": "The sound of this video itself",
+    "reels": "Reels by {{name}}"
+  },
+  "playback": {
+    "title": "Playback",
+    "speed": "Speed",
+    "times": "{{speed}}x",
+    "goesOn": "Auto scroll",
+    "goesOnAbout": "When a video ends, the next reel opens"
+  },
+  "why": {
+    "title": "Why you're seeing this post",
+    "link": "You opened it by its link.",
+    "mine": "This is your own reel.",
+    "following": "You follow {{name}}.",
+    "liked": "People you follow liked it: {{names}}.",
+    "interested": "You pressed \"Interested\" on a similar reel.",
+    "open": "The account is open, or you have access to this post. New reels come first."
+  },
+  "interest": {
+    "yes": "Interested",
+    "no": "Not interested",
+    "more": "Similar reels will come earlier",
+    "hidden": "The reel is hidden, similar ones will come later",
+    "undo": "Undo"
+  }
 }

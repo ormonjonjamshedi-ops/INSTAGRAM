@@ -4,7 +4,10 @@ import { ChevronDown, ChevronUp, CircleCheck, LoaderCircle } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { quietButton } from '../../shared/ui/button-style';
+import type { PostView } from '../post/api';
 import type { ReelTab, ReelView } from './api';
+import { interestIn, type Marks } from './interests';
+import type { Playback } from './playback';
 import { Reel } from './reel';
 
 const LOAD_BEFORE = 3; // so many reels before the end we ask for the next part
@@ -17,13 +20,18 @@ type ReelListProps = {
   loadedAt: number;
   isMuted: boolean;
   onMute: (isMuted: boolean) => void;
+  playback: Playback;
+  onPlayback: (playback: Playback) => void;
+  linkId: string | undefined; // the reel of the address
+  marks: Marks;
+  onMark: (post: PostView, isGood: boolean | null, seen: string[]) => void; // null takes the mark back
   hasMore: boolean;
   isLoadingMore: boolean;
   hasFailed: boolean;
   onMore: () => void;
 };
 
-export function ReelList({ reels, place, loadedAt, isMuted, onMute, hasMore, isLoadingMore, hasFailed, onMore }: ReelListProps) {
+export function ReelList({ reels, place, loadedAt, isMuted, onMute, playback, onPlayback, linkId, marks, onMark, hasMore, isLoadingMore, hasFailed, onMore }: ReelListProps) {
   const { t } = useTranslation('reels');
   const column = useRef<HTMLDivElement>(null);
   // Where the person stopped in this tab, for coming back from a profile. It lives as long as the list itself.
@@ -48,6 +56,11 @@ export function ReelList({ reels, place, loadedAt, isMuted, onMute, hasMore, isL
     window.addEventListener('resize', stay);
     return () => window.removeEventListener('resize', stay);
   }, []);
+
+  // A hidden reel has left the list, or has come back: the browser must not follow its neighbour.
+  useLayoutEffect(() => {
+    column.current!.scrollTop = now.current * column.current!.clientHeight;
+  }, [marks]);
 
   const currentId = reels[current]?.post.id;
   useEffect(() => {
@@ -109,6 +122,7 @@ export function ReelList({ reels, place, loadedAt, isMuted, onMute, hasMore, isL
     return () => element.removeEventListener('wheel', onWheel);
   }, [go]);
 
+  const idsUpTo = (index: number) => reels.slice(0, index + 1).map((reel) => reel.post.id);
   const arrow = 'cursor-pointer rounded-full bg-surface p-3 hover:opacity-70 disabled:cursor-default disabled:opacity-30';
   return (
     <>
@@ -117,7 +131,15 @@ export function ReelList({ reels, place, loadedAt, isMuted, onMute, hasMore, isL
           <div key={reel.post.id} className="h-full snap-start snap-always">
             {/* Only the neighbours are on the page: a hundred videos at once would stop the browser. */}
             {Math.abs(index - current) <= 1 && (
-              <Reel reel={reel} loadedAt={loadedAt} isCurrent={index === current} isMuted={isMuted} onMute={onMute} />
+              <Reel reel={reel} loadedAt={loadedAt} isCurrent={index === current} isMuted={isMuted} onMute={onMute}
+                playback={playback} onPlayback={onPlayback} onEnd={() => go(1)}
+                interest={{
+                  isMarked: marks[reel.post.id]?.isGood === true,
+                  isWanted: interestIn(marks, reel.post) > 0,
+                  isFromLink: reel.post.id === linkId,
+                  onInterested: () => onMark(reel.post, marks[reel.post.id]?.isGood ? null : true, idsUpTo(index)),
+                  onNotInterested: () => onMark(reel.post, false, idsUpTo(index)),
+                }} />
             )}
           </div>
         ))}

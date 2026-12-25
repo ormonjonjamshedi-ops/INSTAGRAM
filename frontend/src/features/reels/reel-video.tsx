@@ -17,10 +17,13 @@ type ReelVideoProps = {
   isCurrent: boolean;
   isMuted: boolean;
   onMute: (isMuted: boolean) => void;
+  speed: number;
+  isLoop: boolean;
+  onEnd: () => void;
   onLike: () => void; // two presses. It never takes a like away
 };
 
-export function ReelVideo({ file, label, isCurrent, isMuted, onMute, onLike }: ReelVideoProps) {
+export function ReelVideo({ file, label, isCurrent, isMuted, onMute, speed, isLoop, onEnd, onLike }: ReelVideoProps) {
   const { t } = useTranslation('reels');
   const video = useRef<HTMLVideoElement>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
@@ -54,8 +57,9 @@ export function ReelVideo({ file, label, isCurrent, isMuted, onMute, onLike }: R
   }, [isCurrent, isPaused, attempt]);
 
   useEffect(() => {
-    if (video.current) video.current.playbackRate = isFast ? 2 : 1;
-  }, [isFast]);
+    const player = video.current;
+    if (player) player.defaultPlaybackRate = player.playbackRate = isFast ? 2 : speed; // the browser takes the default one when a file loads
+  }, [isFast, speed, attempt]);
 
   useEffect(() => {
     if (!isCurrent) return;
@@ -133,10 +137,10 @@ export function ReelVideo({ file, label, isCurrent, isMuted, onMute, onLike }: R
   return (
     <>
       {state !== 'failed' && (
-        <video key={attempt} ref={video} src={file.url} aria-label={label} muted={isMuted} loop playsInline preload="auto"
+        <video key={attempt} ref={video} src={file.url} aria-label={label} muted={isMuted} loop={isLoop} playsInline preload="auto"
           className={`absolute inset-0 size-full ${fit}`}
           onCanPlay={() => setState('ready')} onWaiting={() => setState('loading')} onPlaying={() => setState('ready')}
-          onError={() => setState('failed')}
+          onError={() => setState('failed')} onEnded={onEnd}
           onTimeUpdate={({ currentTarget: { currentTime, duration } }) => setTime({ now: currentTime, all: duration || 0 })} />
       )}
       <button type="button" aria-label={isPaused ? t('play') : t('pause')} onClick={onPress}

@@ -13,7 +13,8 @@ import { useFreshPost, type ReelView } from './api';
 import { LikersWindow } from './likers-window';
 import { ReelActions } from './reel-actions';
 import { ReelCaption } from './reel-caption';
-import { ReelMenu } from './reel-menu';
+import type { Playback } from './playback';
+import { ReelMenu, type ReelInterest } from './reel-menu';
 import { ReelVideo } from './reel-video';
 
 export type ReelWindow = 'comments' | 'likers' | 'menu';
@@ -24,9 +25,13 @@ type ReelProps = {
   isCurrent: boolean;
   isMuted: boolean;
   onMute: (isMuted: boolean) => void;
+  playback: Playback;
+  onPlayback: (playback: Playback) => void;
+  interest: ReelInterest;
+  onEnd: () => void; // the video is over and does not begin again
 };
 
-export function Reel({ reel, loadedAt, isCurrent, isMuted, onMute }: ReelProps) {
+export function Reel({ reel, loadedAt, isCurrent, isMuted, onMute, playback, onPlayback, interest, onEnd }: ReelProps) {
   const { t } = useTranslation(['reels', 'likes']);
   const post = useFreshPost(reel.post, loadedAt);
   const like = useLike(post);
@@ -41,7 +46,8 @@ export function Reel({ reel, loadedAt, isCurrent, isMuted, onMute }: ReelProps) 
       className="relative flex h-full justify-center md:items-end md:gap-4 md:py-4 md:pl-17">
       <div className="always-dark relative h-full w-full overflow-hidden bg-bg text-text md:aspect-[9/16] md:w-auto md:max-w-[calc(100%-5rem)] md:rounded-xl">
         <ReelVideo file={file} label={t('reels:video', { name: author.username })} isCurrent={isCurrent}
-          isMuted={isMuted} onMute={onMute}
+          isMuted={isMuted} onMute={onMute} speed={playback.speed}
+          isLoop={!playback.goesOn || open !== null} onEnd={onEnd} // an open window keeps its reel
           onLike={() => { if (!post.viewer.liked) like.press(); }} />
 
         <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-linear-to-t from-bg/70 to-transparent px-3 pt-16 pr-16 pb-5 text-sm md:pr-3">
@@ -70,7 +76,7 @@ export function Reel({ reel, loadedAt, isCurrent, isMuted, onMute }: ReelProps) 
 
       {open === 'comments' && <CommentsWindow post={post} onClose={close} isOverReel />}
       {open === 'likers' && <LikersWindow postId={post.id} onClose={close} />}
-      {open === 'menu' && <ReelMenu post={post} onClose={close} />}
+      {open === 'menu' && <ReelMenu reel={reel} post={post} interest={interest} playback={playback} onPlayback={onPlayback} onClose={close} />}
     </article>
   );
 }
