@@ -86,7 +86,7 @@ describe('pages', () => {
   it('[024-AC5] search page', async () => {
     await open('/search');
     expect(main().getByRole('searchbox', { name: 'Ҷустуҷӯ' })).toBeDefined();
-    expect(main().getByText('Ҳоло ҷустуҷӯ нест')).toBeDefined();
+    expect(await main().findByText('Ҳоло пост нест')).toBeDefined();
   });
 
   it('[024-AC6] reels', async () => {
