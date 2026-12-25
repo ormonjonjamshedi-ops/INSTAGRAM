@@ -58,8 +58,8 @@ CallView = { id, conversationId, kind, title, photoUrl, isRinging, isIn, started
 ## Tasks
 
 - [ ] T1 — Танзимҳо, хона ва токен, саҳифаи оддии занг байни ду нафар · AC: 032-AC1, 032-AC2, 032-AC12, 032-AC15 · files: backend/src/core/config.ts, backend/src/modules/calls/, frontend/src/features/calls/
-- [ ] T2 — Сервер: сар кардан, занг омадан, қабул, рад, 10 нафар, банд, 30 сония, сатрҳо · AC: 032-AC3, 032-AC4, 032-AC5, 032-AC6, 032-AC7, 032-AC8, 032-AC9, 032-AC10 · files: backend/src/modules/calls/, backend/prisma/, backend/tests/calls.test.ts
-- [ ] T3 — Даври 10-сония: гумшуда, блок, манъ, хориҷ, хонаҳои кӯҳна · AC: 032-AC11, 032-AC14 · files: backend/src/modules/calls/, backend/tests/calls.test.ts
+- [x] T2 — Сервер: сар кардан, занг омадан, қабул, рад, 10 нафар, банд, 30 сония, сатрҳо · AC: 032-AC3, 032-AC4, 032-AC5, 032-AC6, 032-AC7, 032-AC8, 032-AC9, 032-AC10 · files: backend/src/modules/calls/, backend/prisma/, backend/tests/calls.test.ts
+- [x] T3 — Даври 10-сония: гумшуда, блок, манъ, хориҷ, хонаҳои кӯҳна · AC: 032-AC11, 032-AC14 · files: backend/src/modules/calls/, backend/tests/calls.test.ts
 - [ ] T4 — Сайт: занги омада, садо, тугмаҳо, «Даромадан», сатрҳо · AC: 032-AC3, 032-AC4, 032-AC5, 032-AC6, 032-AC8, 032-AC9, 032-AC10, 032-AC15 · files: frontend/src/features/calls/, frontend/src/features/messages/
 - [ ] T5 — Равзанаи занг: 1 то 10 нафар, микрофон, камера, хатоҳо · AC: 032-AC2, 032-AC7, 032-AC13, 032-AC14, 032-AC16 · files: frontend/src/features/calls/
 - [ ] T6 — Роҳ дар браузер бо LiveKit-и ҳақиқӣ, README, ADR, evidence · AC: 032-AC1, 032-AC2, 032-AC4, 032-AC13, 032-AC16 · files: README.md, docs/adr/0007-calls.md, changes/032-calls/evidence.md

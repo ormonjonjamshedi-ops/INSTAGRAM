@@ -18,6 +18,7 @@ export type MessageView = {
   sender: Person | null; // null: the account is deleted
   event: GroupEvent | null; // only for EVENT: the sender did it, `target` is the person he added or removed
   target: Person | null;
+  durationSec: number | null; // how long a call was
   createdAt: string;
   kind: MessageKind;
   text: string | null;
@@ -54,7 +55,7 @@ export async function toMessageViews(db: PrismaClient, viewerId: string, ids: st
     select: {
       id: true, number: true, senderId: true, createdAt: true, kind: true, text: true, postId: true, storyId: true,
       file: { select: { id: true, kind: true, width: true, height: true, durationSec: true } },
-      event: true,
+      event: true, durationSec: true,
       sender: { select: personFields },
       target: { select: personFields },
       reactions: {

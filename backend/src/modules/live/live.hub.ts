@@ -34,8 +34,13 @@ export const addLine = (line: Line, owner: Owner) => void lines.set(line, owner)
 export const removeLine = (line: Line) => void lines.delete(line);
 
 /** Tells these people that something has changed in the conversation. The site then asks the server what it is. */
-export function tellChanged(conversationId: string, userIds: string[]): void {
-  const signal = JSON.stringify({ type: 'changed', conversationId }); // never put the text of a message here
+export const tellChanged = (conversationId: string, userIds: string[]) => tell('changed', conversationId, userIds);
+
+/** Tells them that a call in this conversation has begun, changed or ended. */
+export const tellCall = (conversationId: string, userIds: string[]) => tell('call', conversationId, userIds);
+
+function tell(type: 'changed' | 'call', conversationId: string, userIds: string[]): void {
+  const signal = JSON.stringify({ type, conversationId }); // never put the text of a message here
   for (const [line, { userId }] of lines) {
     if (userIds.includes(userId)) line.send(signal);
   }

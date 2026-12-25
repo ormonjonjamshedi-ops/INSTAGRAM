@@ -46,6 +46,8 @@ enum GroupEvent {
   LEFT
   NAMED
   PHOTO
+  CALL // a call that was answered, also between two people
+  MISSED // nobody has answered
 }
 
 enum ReportKind {
@@ -307,6 +309,7 @@ model Message {
   storyId        String? // empty also when the story is deleted
   event          GroupEvent? // only for EVENT; the sender is who did it
   targetId       String? // whom he added or removed
+  durationSec    Int? // only for CALL
   createdAt      DateTime          @default(now())
   conversation   Conversation      @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   sender         User?             @relation("Sender", fields: [senderId], references: [id], onDelete: SetNull)
