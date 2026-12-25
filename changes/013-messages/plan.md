@@ -102,7 +102,7 @@ WS     /api/live   браузер: иҷозатнома · сервер: { type:
 - [x] T6 — Экран: навиштан, «Аз нав», нест кардан, «Паём навиштан» дар профил ва ҷустуҷӯи одам, шумора дар меню · AC: 013-AC1, 013-AC5, 013-AC6, 013-AC7, 013-AC8, 013-AC19, 013-AC26, 013-AC27, 013-AC28 · files: frontend/src/features/messages/, frontend/src/features/profile/profile-page.tsx, frontend/src/shell/side-menu.tsx, frontend/src/shared/ui/dialog.tsx
 
 ### Қадами 2: фаврӣ
-- [ ] T7 — Пайваст дар сервер: иҷозатнома, хабар, қатъ баъди баромадан · AC: 013-AC22, 013-AC24, 013-AC37 · files: backend/src/modules/live/, backend/src/server.ts, backend/src/app.ts, backend/src/modules/auth/auth.routes.ts, backend/src/modules/users/me.routes.ts, backend/tests/live.test.ts
+- [x] T7 — Пайваст дар сервер: иҷозатнома, хабар, қатъ баъди баромадан · AC: 013-AC22, 013-AC24, 013-AC37 · files: backend/src/modules/live/, backend/src/server.ts, backend/src/app.ts, backend/src/modules/auth/auth.routes.ts, backend/src/modules/users/me.routes.ts, backend/tests/live.test.ts
 - [ ] T8 — Пайваст дар сайт: барқароркунӣ, хондан дар экрани намоён, «Дида шуд» · AC: 013-AC22, 013-AC23, 013-AC25 · files: frontend/src/features/messages/, frontend/next.config.ts, frontend/server-address.ts, frontend/src/app/(site)/layout.tsx
 
 ### Қадами 3: пост

@@ -161,6 +161,14 @@ it('[013-AC22] what came while it was declined stays silent after the owner chan
   await vi.waitFor(() => expect(b.changed()).toEqual([other, talk]));
 });
 
+it('[013-AC22] following the sender opens his request in all my windows', async () => {
+  const talk = await open(anna, bobur);
+  await write(anna, talk);
+  const [a, b] = [await listen(anna), await listen(bobur)];
+  await follow(bobur, anna);
+  await vi.waitFor(() => expect([a.changed(), b.changed()]).toEqual([[talk], [talk]]));
+});
+
 it('[013-AC37] logout closes only the connections of this session', async () => {
   const phone = await secondSession(anna);
   const [here, there] = [await listen(anna), await listen(phone)];

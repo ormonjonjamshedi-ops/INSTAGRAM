@@ -1,8 +1,9 @@
 // Messages: writing, showing and deleting them.
 import { AppError } from '../../core/errors.js';
 import type { MessageKind, Prisma, PrismaClient } from '../../generated/prisma/client.js';
+import { tellChanged } from '../live/live.hub.js';
 import type { NewMessage } from './conversations.schema.js';
-import { lockMembers, moveToMain, visibleTo, writingOf } from './members.js';
+import { lockMembers, moveToMain, visibleTo, whoHears, writingOf } from './members.js';
 
 const PAGE_SIZE = 20;
 
@@ -51,9 +52,9 @@ export async function listMessages(db: PrismaClient, myId: string, conversationI
 }
 
 export async function sendMessage(db: PrismaClient, myId: string, conversationId: string, message: NewMessage): Promise<MessageView> {
-  await db.$transaction(async (tx) => {
+  const readers = await db.$transaction(async (tx) => {
     const { me, other } = await lockMembers(tx, myId, conversationId);
-    if (await isWritten(tx, myId, conversationId, message.id)) return; // the site sends it again: its first answer was lost
+    if (await isWritten(tx, myId, conversationId, message.id)) return []; // the site sends it again: its first answer was lost
     if (!other) throw new AppError(403, 'PERSON_GONE');
 
     const user = await tx.user.findUniqueOrThrow({
@@ -68,14 +69,16 @@ export async function sendMessage(db: PrismaClient, myId: string, conversationId
     if (other.state === 'REQUEST' && user.following.length > 0) await moveToMain(tx, other);
 
     const { id, text } = message;
-    await tx.message.create({ data: { id, conversationId, senderId: myId, kind: 'TEXT', text } });
+    const { number } = await tx.message.create({ data: { id, conversationId, senderId: myId, kind: 'TEXT', text } });
     if (!other.wasWritten) {
       await tx.conversationMember.update({
         where: { conversationId_userId: { conversationId, userId: other.userId } },
         data: { wasWritten: true },
       });
     }
+    return whoHears(number, myId, other);
   });
+  tellChanged(conversationId, readers);
 
   const [view] = await toMessageViews(db, myId, [message.id]);
   if (!view) throw new AppError(404, 'NOT_FOUND'); // I have deleted it in another window
@@ -94,14 +97,16 @@ async function isWritten(tx: Prisma.TransactionClient, myId: string, conversatio
 
 /** Deletes my message for both people. The database removes its file itself (onDelete: Cascade). */
 export async function deleteMessage(db: PrismaClient, myId: string, id: string): Promise<void> {
-  const message = await db.message.findUnique({ where: { id }, select: { senderId: true, conversationId: true } });
+  const message = await db.message.findUnique({ where: { id }, select: { senderId: true, conversationId: true, number: true } });
   if (!message) throw new AppError(404, 'NOT_FOUND');
 
-  await db.$transaction(async (tx) => {
-    const { me } = await lockMembers(tx, myId, message.conversationId); // a stranger gets 404
+  const readers = await db.$transaction(async (tx) => {
+    const { me, other } = await lockMembers(tx, myId, message.conversationId); // a stranger gets 404
     const canSee = await tx.message.count({ where: { AND: [{ id }, visibleTo(me)] } });
     if (canSee === 0) throw new AppError(404, 'NOT_FOUND');
     if (message.senderId !== myId) throw new AppError(403, 'FORBIDDEN');
     await tx.message.deleteMany({ where: { id } });
+    return whoHears(message.number, myId, other);
   });
+  tellChanged(message.conversationId, readers);
 }

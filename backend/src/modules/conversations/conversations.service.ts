@@ -2,6 +2,7 @@
 import { AppError } from '../../core/errors.js';
 import { mediaUrl } from '../../core/media-url.js';
 import { Prisma, type PrismaClient } from '../../generated/prisma/client.js';
+import { tellChanged } from '../live/live.hub.js';
 import type { Box } from './conversations.schema.js';
 import { HIDE_ALL, lockMembers, moveToMain, visibleTo, writingOf, type Writing } from './members.js';
 import { toMessageViews, type MessageView } from './messages.service.js';
@@ -71,11 +72,13 @@ export async function countConversations(db: PrismaClient, myId: string): Promis
 }
 
 export async function acceptConversation(db: PrismaClient, myId: string, id: string): Promise<void> {
-  await db.$transaction(async (tx) => {
-    const { me } = await lockMembers(tx, myId, id);
+  const people = await db.$transaction(async (tx) => {
+    const { me, other } = await lockMembers(tx, myId, id);
     if (me.state === 'DECLINED') throw new AppError(404, 'NOT_FOUND');
     await moveToMain(tx, me);
+    return [myId, ...(other ? [other.userId] : [])]; // the sender may write again
   });
+  tellChanged(id, people);
 }
 
 /** Hides the request with all its messages, the future ones too. The sender is not told. */
@@ -88,24 +91,28 @@ export async function declineConversation(db: PrismaClient, myId: string, id: st
       data: { state: 'DECLINED', hiddenUpTo: HIDE_ALL },
     });
   });
+  tellChanged(id, [myId]); // only my other windows
 }
 
 /** I have read the messages up to this number. */
 export async function readConversation(db: PrismaClient, myId: string, id: string, number: number): Promise<void> {
-  await db.$transaction(async (tx) => {
-    const { me } = await lockMembers(tx, myId, id);
+  const people = await db.$transaction(async (tx) => {
+    const { me, other } = await lockMembers(tx, myId, id);
     // Only a real message of the other person that I can see. A deleted account has no id, so NULL counts too.
     const newest = await tx.message.findFirst({
       where: { AND: [visibleTo(me), { number: { lte: number } }, { OR: [{ senderId: null }, { senderId: { not: myId } }] }] },
       orderBy: { number: 'desc' },
       select: { number: true },
     });
-    if (!newest || newest.number <= me.readUpTo) return;
+    if (!newest || newest.number <= me.readUpTo) return [];
     await tx.conversationMember.update({
       where: { conversationId_userId: { conversationId: id, userId: myId } },
       data: { readUpTo: newest.number },
     });
+    // While it is a request, the sender does not learn that I have read it.
+    return me.state === 'MAIN' && other ? [myId, other.userId] : [myId];
   });
+  tellChanged(id, people);
 }
 
 /** I follow this person now, so his conversation is not a request any more. Call it after the follow is saved. */
@@ -113,7 +120,12 @@ export async function openForFollower(db: PrismaClient, myId: string, userId: st
   const pairKey = [myId, userId].sort().join(':');
   const conversation = await db.conversation.findUnique({ where: { pairKey }, select: { id: true } });
   if (!conversation) return;
-  await db.$transaction(async (tx) => moveToMain(tx, (await lockMembers(tx, myId, conversation.id)).me));
+  const isOpened = await db.$transaction(async (tx) => {
+    const { me } = await lockMembers(tx, myId, conversation.id);
+    await moveToMain(tx, me);
+    return me.state !== 'MAIN';
+  });
+  if (isOpened) tellChanged(conversation.id, [myId, userId]);
 }
 
 type Row = { id: string; state: string; lastId: string | null; lastNumber: number | null; isUnread: boolean; seenId: string | null };

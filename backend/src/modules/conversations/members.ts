@@ -27,6 +27,10 @@ export async function lockMembers(tx: Tx, myId: string, conversationId: string) 
 export const visibleTo = ({ conversationId, hiddenUpTo }: ConversationMember): Prisma.MessageWhereInput =>
   ({ conversationId, number: { gt: hiddenUpTo } });
 
+/** Who must hear about my message? I myself (my other windows) and the other person, if he has not declined the request. */
+export const whoHears = (number: number, myId: string, other?: ConversationMember): string[] =>
+  (other && number > other.hiddenUpTo ? [myId, other.userId] : [myId]);
+
 /** Makes it a usual conversation for this person. What came while it was declined stays hidden forever. */
 export async function moveToMain(tx: Tx, member: ConversationMember): Promise<void> {
   if (member.state === 'MAIN') return;

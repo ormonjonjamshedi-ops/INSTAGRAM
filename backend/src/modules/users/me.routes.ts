@@ -3,6 +3,7 @@ import { Router } from 'express';
 import { endSession, requireUser, type Me } from '../../core/auth.js';
 import { check } from '../../core/check.js';
 import type { PrismaClient } from '../../generated/prisma/client.js';
+import { closeLines } from '../live/live.hub.js';
 import { avatarRules, deleteRules, editRules } from './users.rules.js';
 import { deleteMe, editMe, setAvatar } from './users.service.js';
 
@@ -22,6 +23,7 @@ export function meRoutes(db: PrismaClient, appOrigin: string): Router {
   router.delete('/', async (req, res) => {
     const { id } = res.locals.user as Me;
     await deleteMe(db, id, check(deleteRules, req.body).password);
+    closeLines((owner) => owner.userId === id);
     await endSession(db, req, res, appOrigin);
     res.status(204).end();
   });

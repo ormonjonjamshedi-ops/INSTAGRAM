@@ -10,6 +10,7 @@ import { followRequestRoutes, followRoutes, myFollowerRoutes, privacyRoutes } fr
 import { feedRoutes } from './modules/feed/feed.routes.js';
 import { healthRoutes } from './modules/health/health.routes.js';
 import { likeRoutes } from './modules/likes/likes.routes.js';
+import { liveRoutes } from './modules/live/live.routes.js';
 import { mediaRoutes } from './modules/media/media.routes.js';
 import { postRoutes, userPostRoutes } from './modules/posts/posts.routes.js';
 import { meRoutes } from './modules/users/me.routes.js';
@@ -47,6 +48,7 @@ export function createApp(db = prisma(), appOrigin = 'http://localhost:5173'): E
   app.use('/api/users', userRepostRoutes(db));
   app.use('/api/conversations', conversationRoutes(db));
   app.use('/api/messages', messageRoutes(db));
+  app.use('/api/live', liveRoutes(db));
 
   // These two stay last: they run when nothing above has answered.
   app.use(notFound);
