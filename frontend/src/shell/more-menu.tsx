@@ -1,5 +1,5 @@
-// The "More" button. It opens a small window with the language, the theme, the password and logout.
-import { Check, KeyRound, LogOut, Moon, Sun } from 'lucide-react';
+// The "More" button. It opens a small window with the language, the theme, the account settings and logout.
+import { Check, LogOut, Moon, Settings, Sun } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import Link from 'next/link';
@@ -63,8 +63,8 @@ export function MoreMenu() {
             <hr className="my-2 border-border" />
 
             <Link href="/settings/account" className={lineStyle} onClick={() => setIsOpen(false)}>
-              <KeyRound aria-hidden className="size-4.5" />
-              {t('auth:password.title')}
+              <Settings aria-hidden className="size-4.5" />
+              {t('auth:settings')}
             </Link>
             <button type="button" className={lineStyle} disabled={logout.isPending} onClick={() => logout.mutate()}>
               <LogOut aria-hidden className="size-4.5" />
