@@ -1,7 +1,8 @@
-// Who has seen my story. It lies over the story.
+// Who has seen my story and who likes it. It lies over the story.
 import { X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { PeopleList } from '../follow/people-list';
+import { LikedMark } from '../likes/heart-button';
 import { useViewers } from './api';
 
 type ViewersListProps = { storyId: string; onClose: () => void; onLeave: () => void };
@@ -19,7 +20,7 @@ export function ViewersList({ storyId, onClose, onLeave }: ViewersListProps) {
           <X aria-hidden className="size-5" />
         </button>
       </header>
-      <PeopleList list={list} empty={<p className="py-8 text-center text-muted">{t('viewers.empty')}</p>} action={() => null} />
+      <PeopleList list={list} empty={<p className="py-8 text-center text-muted">{t('viewers.empty')}</p>} action={(person) => person.hasLiked && <LikedMark name={t('viewers.liked')} />} />
     </section>
   );
 }

@@ -168,3 +168,4 @@ Must NOT:
 - 2026-12-25 — рақами CR иваз шуд: CR-010 → CR-012 (CR-010 рақами паёмҳо аст). Ормон онро тасдиқ кард, 2026-12-25.
 - 2026-12-25 — бо хоҳиши Муҳаммадалӣ доираи story-и нав ранга шуд, бо рангҳои логотип (AC7, AC8), story-и фаъоли худам ҳам. [CR-017](../../tz/changes/CR-017.md) тасдиқи Ормонро интизор аст.
 - 2026-12-25 — AC30: `story-reply.tsx`, аз роҳи мавҷудаи паёмҳо (`openConversation`, `sendMessage`). Сервер ва база тағйир намеёбанд.
+- 2026-12-25 — AC31–AC33 (CR-023): миграцияи `20261225220000_story_reactions` (`MessageKind.STORY`, `Message.storyId`, `StoryView.likedAt`); `PUT/DELETE /stories/:id/like`; `findStories` дар `stories.service` барои паёмҳо; дар сайт `story-footer.tsx`, `story-look.tsx`, равзанаи мубодилаи Reels барои story ҳам.

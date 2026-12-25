@@ -1,4 +1,4 @@
-// What is inside a message: a text, a photo, a video, a voice or a post.
+// What is inside a message: a text, a photo, a video, a voice, a post or a story.
 import { Clapperboard, Play } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
@@ -7,13 +7,15 @@ import { postPath } from '../post/api';
 import { reelPath } from '../reels/api';
 import type { Content, Message, PostLook as Look } from './api';
 import { textStyle } from './bubble-style';
+import { StoryLook } from './story-look';
 import { VoicePlayer } from './voice-player';
 
 type MessageContentProps = { content: Content; isMine: boolean };
 
-export function MessageContent({ content: { kind, text, file, post }, isMine }: MessageContentProps) {
+export function MessageContent({ content: { kind, text, file, post, story }, isMine }: MessageContentProps) {
   const { t } = useTranslation('messages');
   if (kind === 'POST') return post ? (post.isReel ? <ReelLook post={post} /> : <PostLook post={post} />) : <p className={`italic ${textStyle(isMine)}`}>{t('postGone')}</p>;
+  if (kind === 'STORY') return <StoryLook story={story} text={text} isMine={isMine} />;
   if (file) return <FileLook file={file} isMine={isMine} />;
   return <p className={textStyle(isMine)}>{text}</p>;
 }

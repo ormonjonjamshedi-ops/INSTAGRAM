@@ -2,23 +2,25 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData, type QueryClient } from '@tanstack/react-query';
 import { api, ApiError } from '../../shared/api/client';
 import type { Card } from '../follow/api';
+import type { LoneStory } from '../stories/api';
 
 export type Message = {
   id: string;
   number: number; // a newer message has a bigger number
   isMine: boolean;
   createdAt: string;
-  kind: 'TEXT' | 'FILE' | 'POST';
+  kind: 'TEXT' | 'FILE' | 'POST' | 'STORY';
   text: string | null;
   file: { id: string; kind: 'IMAGE' | 'VIDEO' | 'AUDIO'; url: string; width: number; height: number; durationSec: number | null } | null;
   post: PostLook | null; // null = I may not see it
+  story: LoneStory | null; // null = I may not see it, or it is older than 24 hours
 };
 
 /** The short look of a post. `isReel`: its only file is a video. */
 export type PostLook = { id: string; author: Card; caption: string; cover: { kind: 'IMAGE' | 'VIDEO'; url: string } | null; isReel: boolean };
 
 /** What is inside a message, without who has sent it. */
-export type Content = Pick<Message, 'kind' | 'text' | 'file' | 'post'>;
+export type Content = Pick<Message, 'kind' | 'text' | 'file' | 'post' | 'story'>;
 
 export type Conversation = {
   id: string;

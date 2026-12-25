@@ -5,7 +5,7 @@ import { api, ApiError } from '../../shared/api/client';
 import { changeMessages, refreshConversation, type Content, type Message } from './api';
 
 /** What the server needs to write a message. */
-type Draft = { text: string | null } | { mediaId: string } | { postId: string };
+type Draft = { text: string | null } | { mediaId: string } | { postId: string } | { storyId: string; text?: string };
 const draftOf = ({ text, file }: Content): Draft => (file ? { mediaId: file.id } : { text });
 
 export type Outgoing = {

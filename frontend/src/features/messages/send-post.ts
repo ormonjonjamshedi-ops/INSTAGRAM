@@ -1,18 +1,20 @@
-// Sends a post to several people, and a text after it if there is one.
+// Sends a post or a story to several people, and a text after it if there is one.
 import { useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import type { Card } from '../follow/api';
 import { openConversation, refreshConversation } from './api';
 import { reasonOf, sendMessage, type Outgoing } from './outbox';
 
+export type Shared = { postId: string } | { storyId: string };
+
 export type Lost = {
   person: Card;
   reason: Outgoing['reason'];
-  hasPost: boolean; // the post has come, only the text has not
+  hasPost: boolean; // the post or the story has come, only the text has not
 };
 
 /** Sends to people one after another. `lost` are those who did not get everything. */
-export function useSendPost(postId: string) {
+export function useSendPost(what: Shared) {
   const client = useQueryClient();
   const [state, setState] = useState<'choosing' | 'sending' | 'done'>('choosing');
   const [lost, setLost] = useState<Lost[]>([]);
@@ -33,7 +35,7 @@ export function useSendPost(postId: string) {
       let hasPost = false;
       try {
         const conversation = await openConversation(person.id);
-        await sendMessage(conversation.id, idOf(`post ${person.id}`), { postId });
+        await sendMessage(conversation.id, idOf(`post ${person.id}`), what);
         hasPost = true;
         refreshConversation(client, conversation.id);
         if (text) {

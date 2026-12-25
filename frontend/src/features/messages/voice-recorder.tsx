@@ -50,7 +50,7 @@ function Ready({ voice, onReady }: { voice: Voice; onReady: (content: Content) =
     setStep('sending');
     try {
       const { media } = await api<{ media: { id: string; url: string } }>('/media/voice', { method: 'POST', body: voice.file });
-      onReady({ kind: 'FILE', text: null, post: null, file: { ...media, kind: 'AUDIO', width: 0, height: 0, durationSec: voice.seconds } });
+      onReady({ kind: 'FILE', text: null, post: null, story: null, file: { ...media, kind: 'AUDIO', width: 0, height: 0, durationSec: voice.seconds } });
     } catch (error) {
       // The voice itself is not good, so sending it again does not help.
       const isBad = error instanceof ApiError && [400, 413, 415].includes(error.status);

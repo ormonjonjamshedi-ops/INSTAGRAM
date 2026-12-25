@@ -35,6 +35,7 @@ enum MessageKind {
   TEXT
   FILE
   POST
+  STORY // about a story; its text may be empty
 }
 
 enum ReportKind {
@@ -282,15 +283,18 @@ model Message {
   kind           MessageKind
   text           String?
   postId         String?
+  storyId        String? // empty also when the story is deleted
   createdAt      DateTime     @default(now())
   conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   sender         User?        @relation(fields: [senderId], references: [id], onDelete: SetNull)
   post           Post?        @relation(fields: [postId], references: [id], onDelete: SetNull)
+  story          Story?       @relation(fields: [storyId], references: [id], onDelete: SetNull)
   file           Media?
 
   @@index([conversationId, number])
   @@index([senderId])
   @@index([postId])
+  @@index([storyId])
 }
 
 model Story {
@@ -301,7 +305,8 @@ model Story {
   author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
   media     Media    @relation(fields: [mediaId], references: [id], onDelete: Cascade)
 
-  views StoryView[]
+  views    StoryView[]
+  messages Message[]
 
   @@index([authorId, createdAt])
 }
@@ -310,6 +315,7 @@ model StoryView {
   storyId   String
   userId    String
   createdAt DateTime @default(now())
+  likedAt   DateTime? // empty: no like
   story     Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
