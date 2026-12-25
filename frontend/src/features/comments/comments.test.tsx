@@ -3,7 +3,7 @@ import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { noNetwork, refuse, startFakeServer } from '../../test/fake-server';
 import { openSite } from '../../test/open-site';
-import type { PostView } from '../post/api';
+import { postDate, type PostView } from '../post/api';
 import type { CommentView } from './api';
 
 let server: ReturnType<typeof startFakeServer>;
@@ -13,6 +13,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
   localStorage.clear();
 });
 
@@ -47,17 +48,34 @@ const texts = () => section().queryAllByText(/^text /).map((text) => text.textCo
 const button = (name: string | RegExp) => section().queryByRole('button', { name });
 const press = async (name: string | RegExp) => userEvent.click(await section().findByRole('button', { name }));
 /** The row of one comment, without its replies. */
-const row = (id: string) => within(section().getByText(`text ${id}`).parentElement!);
+const row = (id: string) => within(section().getByText(`text ${id}`).closest('article')!);
+/** "Delete" stands inside the "…" button of a comment. */
+async function pressDelete(id: string) {
+  await userEvent.click(row(id).getByRole('button', { name: 'Амалҳо' }));
+  await userEvent.click(row(id).getByRole('button', { name: 'Нест кардан' }));
+}
 const field = (name = 'Комменти шумо') => section().getByLabelText<HTMLTextAreaElement>(name);
 
 describe('the list of comments', () => {
-  it('[009-AC5] shows the writer, the text with its lines, the date and the likes, in the order of the server', async () => {
-    await openPost([commentOf('1', { likes: 4, createdAt: new Date(2026, 11, 24, 22, 50).toISOString() }), commentOf('2')]);
+  it('[009-AC5] shows the writer and the text in one line, the short time and the likes, in the order of the server', async () => {
+    const twoHoursAgo = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
+    await openPost([commentOf('1', { likes: 4, createdAt: twoHoursAgo }), commentOf('2')]);
     expect(texts()).toEqual(['text 1', 'text 2']);
-    expect(row('1').getByRole('link', { name: 'karim' }).getAttribute('href')).toBe('/u/karim');
-    expect(row('1').getByText('24.12.2026, 22:50')).toBeDefined();
-    expect(row('1').getByRole('button', { name: 'Like мондан (4)' })).toBeDefined();
+    const name = row('1').getByRole('link', { name: 'karim' });
+    expect(name.getAttribute('href')).toBe('/u/karim');
+    expect(row('1').getByText('text 1').parentElement).toBe(name.parentElement);
     expect(row('1').getByText('text 1').className).toContain('whitespace-pre-line');
+    const time = row('1').getByText('2 соат');
+    expect(time.getAttribute('datetime')).toBe(twoHoursAgo);
+    expect(time.title).toBe(postDate(twoHoursAgo)); // the full date
+    expect(row('1').getByText('4 like')).toBeDefined();
+    expect(row('1').getByRole('button', { name: 'Like мондан (4)' })).toBeDefined();
+  });
+
+  it('[009-AC5] a comment without likes has a heart and no "0"', async () => {
+    await openPost([commentOf('1')]);
+    expect(row('1').getByRole('button', { name: 'Like мондан (0)' }).textContent).toBe('');
+    expect(row('1').queryByText(/0/)).toBeNull();
   });
 
   it('[009-AC5] [009-AC7] ten at a time, and a comment that moved is shown once', async () => {
@@ -106,16 +124,16 @@ describe('the list of comments', () => {
   it('[009-AC15] a person who sees the post only because of the save reads and cannot write', async () => {
     await openPost([commentOf('1', { likes: 2 })], { canReact: false });
     expect(section().queryByRole('textbox')).toBeNull();
-    expect(button('Ҷавоб')).toBeNull();
+    expect(button('Ҷавоб додан')).toBeNull();
     expect(button(/^Like/)).toBeNull();
-    expect(section().getByText('Like: 2')).toBeDefined();
+    expect(section().getByText('2 like')).toBeDefined();
   });
 
   it('[009-AC16] my own like can be taken back even then', async () => {
     server.answers['DELETE /comments/1/like'] = noContent;
     await openPost([commentOf('1', { likes: 2, liked: true })], { canReact: false });
     await press('Like-ро гирифтан (2)');
-    expect(await section().findByText('Like: 1')).toBeDefined();
+    expect(await section().findByText('1 like')).toBeDefined();
   });
 });
 
@@ -135,7 +153,7 @@ describe('replies', () => {
     await press('Боз нишон деҳ');
     await screen.findByText('text b');
     expect(texts()).toEqual(['text 1', 'text a', 'text b', 'text 2']);
-    await press('Пинҳон кардани ҷавобҳо');
+    await press('Пинҳон кардан');
     expect(texts()).toEqual(['text 1', 'text 2']);
   });
 
@@ -156,10 +174,10 @@ describe('replies', () => {
     await openPost([commentOf('1', { replies: 2 })], { count: 3 });
     await press('Дидани ҷавобҳо (2)');
     await screen.findByText('text a');
-    await userEvent.click(row('a').getByRole('button', { name: 'Ҷавоб' }));
+    await userEvent.click(row('a').getByRole('button', { name: 'Ҷавоб додан' }));
     expect(document.activeElement).toBe(field('Ҷавоб ба karim'));
     await userEvent.type(field('Ҷавоб ба karim'), 'thanks');
-    await userEvent.click(section().getAllByRole('button', { name: 'Фиристодан' }).at(-1)!);
+    await userEvent.click(section().getAllByRole('button', { name: 'Нашр' }).at(-1)!);
     await screen.findByText('text mine');
     expect(server.sent).toEqual([{ what: 'POST /posts/7/comments', body: { text: 'thanks', parentId: '1' } }]);
     expect(section().queryByLabelText('Ҷавоб ба karim')).toBeNull();
@@ -174,19 +192,19 @@ describe('replies', () => {
     await openPost([commentOf('1')]);
     server.answers['POST /posts/7/comments'] = () => Response.json({ comment: replyOf('mine') }, { status: 201 });
     server.answers[REPLIES] = part([replyOf('mine')]);
-    await press('Ҷавоб');
+    await press('Ҷавоб додан');
     await userEvent.type(field('Ҷавоб ба karim'), 'first');
-    await userEvent.click(section().getAllByRole('button', { name: 'Фиристодан' }).at(-1)!);
+    await userEvent.click(section().getAllByRole('button', { name: 'Нашр' }).at(-1)!);
     await screen.findByText('text mine');
-    expect(button('Пинҳон кардани ҷавобҳо')).toBeDefined();
+    expect(button('Пинҳон кардан')).toBeDefined();
   });
 
   it('[009-AC4] the comment was deleted a moment ago: the text stays and the reason is shown', async () => {
     await openPost([commentOf('1')]);
     server.answers['POST /posts/7/comments'] = () => refuse(404, 'NOT_FOUND');
-    await press('Ҷавоб');
+    await press('Ҷавоб додан');
     await userEvent.type(field('Ҷавоб ба karim'), 'late');
-    await userEvent.click(section().getAllByRole('button', { name: 'Фиристодан' }).at(-1)!);
+    await userEvent.click(section().getAllByRole('button', { name: 'Нашр' }).at(-1)!);
     expect((await section().findByRole('alert')).textContent).toBe('Ин коммент ё пост дигар нест.');
     expect(field('Ҷавоб ба karim').value).toBe('late');
     await press('Бекор кардан');
@@ -195,7 +213,29 @@ describe('replies', () => {
 });
 
 describe('the form', () => {
-  const sendButton = () => section().getByRole<HTMLButtonElement>('button', { name: 'Фиристодан' });
+  const sendButton = () => section().getByRole<HTMLButtonElement>('button', { name: 'Нашр' });
+
+  it('[009-AC19] the counter appears when 50 letters or less are left', async () => {
+    await openPost([]);
+    expect(field().placeholder).toBe('Коммент илова кунед…');
+    await userEvent.click(field());
+    await userEvent.paste('a'.repeat(449));
+    expect(section().queryByText(/ аз 500$/)).toBeNull();
+    await userEvent.type(field(), 'b');
+    expect(section().getByText('450 аз 500')).toBeDefined();
+  });
+
+  it('[009-AC19] the field grows with the text and is small again after sending', async () => {
+    // jsdom does not draw the page. One letter is one pixel here.
+    vi.spyOn(HTMLTextAreaElement.prototype, 'scrollHeight', 'get').mockImplementation(function height(this: HTMLTextAreaElement) { return this.value.length; });
+    server.answers['POST /posts/7/comments'] = () => Response.json({ comment: commentOf('mine') }, { status: 201 });
+    await openPost([]);
+    await userEvent.type(field(), 'hello');
+    expect(field().style.height).toBe('5px');
+    await userEvent.click(sendButton());
+    await screen.findByText('text mine');
+    expect(field().style.height).toBe('0px');
+  });
 
   it('[009-AC19] the counter, empty and too long texts are not sent', async () => {
     await openPost([]);
@@ -299,11 +339,11 @@ describe('likes and deleting', () => {
       return noContent();
     };
     await openPost([commentOf('1', { canDelete: true, replies: 1 }), commentOf('2')], { count: 3 });
-    await press('Нест кардан');
+    await pressDelete('1');
     expect(section().getByText(/Ҳамаи ҷавобҳояш ҳам нест мешаванд/)).toBeDefined();
     await press('Бекор кардан');
     expect(sent()).toEqual([]);
-    await press('Нест кардан');
+    await pressDelete('1');
     await press('Ҳа, нест кардан');
     await waitFor(() => expect(texts()).toEqual(['text 2']));
     expect(await section().findByRole('heading', { name: 'Комментҳо (1)' })).toBeDefined();
@@ -316,17 +356,17 @@ describe('likes and deleting', () => {
     await openPost([commentOf('1', { replies: 2 })]);
     await press('Дидани ҷавобҳо (2)');
     await screen.findByText('text a');
-    await press('Нест кардан');
+    await pressDelete('a');
     await press('Ҳа, нест кардан');
     await waitFor(() => expect(texts()).toEqual(['text 1', 'text b']));
-    await press('Пинҳон кардани ҷавобҳо');
+    await press('Пинҳон кардан');
     expect(button('Дидани ҷавобҳо (1)')).not.toBeNull();
   });
 
   it('[009-AC21] deleting with an error keeps the comment', async () => {
     server.answers['DELETE /comments/1'] = noNetwork;
     await openPost([commentOf('1', { canDelete: true })]);
-    await press('Нест кардан');
+    await pressDelete('1');
     await press('Ҳа, нест кардан');
     await section().findByRole('alert');
     expect(texts()).toEqual(['text 1']);
@@ -334,7 +374,21 @@ describe('likes and deleting', () => {
 
   it('[009-AC13] others have no delete button', async () => {
     await openPost([commentOf('1')]);
+    expect(button('Амалҳо')).toBeNull();
     expect(button('Нест кардан')).toBeNull();
+  });
+
+  it('[009-AC11] "delete" is hidden inside the "…" button, a click beside it or Escape closes it', async () => {
+    await openPost([commentOf('1', { canDelete: true })]);
+    expect(button('Нест кардан')).toBeNull();
+    await press('Амалҳо');
+    expect(button('Нест кардан')).not.toBeNull();
+    await userEvent.keyboard('{Escape}');
+    expect(button('Нест кардан')).toBeNull();
+    await press('Амалҳо');
+    await userEvent.click(screen.getByTestId('comment-menu-backdrop'));
+    expect(button('Нест кардан')).toBeNull();
+    expect(sent()).toEqual([]);
   });
 });
 
@@ -373,9 +427,9 @@ describe('a list that is still loading', () => {
       return Response.json({ comment: commentOf('mine', { parentId: '1' }) }, { status: 201 });
     };
     await openSlowReplies();
-    await userEvent.click(row('1').getByRole('button', { name: 'Ҷавоб' }));
+    await userEvent.click(row('1').getByRole('button', { name: 'Ҷавоб додан' }));
     await userEvent.type(field('Ҷавоб ба karim'), 'thanks');
-    await userEvent.click(section().getAllByRole('button', { name: 'Фиристодан' }).at(-1)!);
+    await userEvent.click(section().getAllByRole('button', { name: 'Нашр' }).at(-1)!);
     await expectReplies();
     expect(texts()).toEqual(['text 1', 'text a', 'text mine', 'text 2']);
   });
@@ -383,7 +437,7 @@ describe('a list that is still loading', () => {
   it('[009-AC9] [009-AC11] deleting another comment does not stop it', async () => {
     server.answers['DELETE /comments/2'] = noContent;
     await openSlowReplies();
-    await userEvent.click(row('2').getByRole('button', { name: 'Нест кардан' }));
+    await pressDelete('2');
     await press('Ҳа, нест кардан');
     await waitFor(() => expect(section().queryByText('text 2')).toBeNull());
     await expectReplies();
@@ -394,16 +448,17 @@ describe('a list that is still loading', () => {
 const foreign = { ru: /[ӣӯҳҷқғ]/i, en: /[а-яёӣӯҳҷқғ]/i };
 
 it.each([
-  ['ru', 'Комментарии (1)', 'Ответить', 'Удалить'],
-  ['en', 'Comments (1)', 'Reply', 'Delete'],
-] as const)('[009-AC22] the comments and their errors in %s', async (language, title, reply, remove) => {
+  ['ru', 'Комментарии (1)', 'Ответить', 'Действия', 'Удалить'],
+  ['en', 'Comments (1)', 'Reply', 'Actions', 'Delete'],
+] as const)('[009-AC22] the comments and their errors in %s', async (language, title, reply, actions, remove) => {
   localStorage.setItem('lahza.lang', language);
   for (const what of ['POST /posts/7/comments', 'PUT /comments/1/like', 'DELETE /comments/1']) server.answers[what] = noNetwork;
   await openPost([commentOf('1', { canDelete: true, replies: 1 })]);
   const part = within(await screen.findByRole('region', { name: title }));
   await userEvent.type(part.getByRole('textbox'), 'hello');
-  await userEvent.click(part.getByRole('button', { name: language === 'ru' ? 'Отправить' : 'Send' }));
+  await userEvent.click(part.getByRole('button', { name: language === 'ru' ? 'Опубликовать' : 'Post' }));
   await userEvent.click(part.getByRole('button', { name: /лайк|Like/ }));
+  await userEvent.click(part.getByRole('button', { name: actions }));
   await userEvent.click(part.getByRole('button', { name: remove }));
   await userEvent.click(part.getByRole('button', { name: /^(Да|Yes)/ }));
   await userEvent.click(part.getByRole('button', { name: reply }));

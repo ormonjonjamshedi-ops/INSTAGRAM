@@ -79,6 +79,20 @@ describe('the like button', () => {
     await waitFor(() => expect(state.asked).toBe(3));
   });
 
+  it('[008-AC10] a pressed heart is full and red, the number is not, and it moves only after a press', async () => {
+    rememberLikes();
+    openSite('/p/7');
+    const heart = (button: HTMLElement) => button.querySelector('svg')!.getAttribute('class')!.split(' ');
+    const before = await like(2);
+    expect(heart(before)).not.toContain('text-like');
+    expect(heart(before)).not.toContain('fill-current');
+    expect(heart(before)).not.toContain('motion-safe:animate-like'); // not when the page opens
+    await userEvent.click(before);
+    const after = await unlike(3);
+    expect(heart(after)).toEqual(expect.arrayContaining(['text-like', 'fill-current', 'motion-safe:animate-like']));
+    expect(after.className).not.toContain('text-like');
+  });
+
   it('[008-AC11] an error keeps the old state, and a second try works', async () => {
     rememberLikes();
     const works = server.answers['PUT /posts/7/like']!;
@@ -101,19 +115,38 @@ describe('the like button', () => {
     await like(2);
   });
 
-  it('[008-AC11] a second press before the answer sends nothing', async () => {
+  it('[008-AC10] the heart changes before the answer, and the last press wins', async () => {
     const state = rememberLikes();
-    let answer: (response: Response) => void = () => {};
-    server.answers['PUT /posts/7/like'] = () => new Promise((resolve) => { answer = resolve; });
+    const answers: (() => void)[] = [];
+    for (const what of ['PUT /posts/7/like', 'DELETE /posts/7/like']) {
+      const works = server.answers[what]!;
+      server.answers[what] = () => new Promise((resolve) => { answers.push(() => resolve(works() as Response)); });
+    }
     openSite('/p/7');
-    const button = await like(2);
-    button.click();
-    button.click();
-    await waitFor(() => expect(sent()).toHaveLength(1));
-    await userEvent.click(button);
+    await userEvent.click(await like(2));
+    await userEvent.click(await unlike(3)); // ответа ещё нет
+    await like(2);
+    expect(sent()).toEqual(['PUT /posts/7/like']); // запросы идут по одному
+    answers[0]!();
+    await waitFor(() => expect(sent()).toEqual(['PUT /posts/7/like', 'DELETE /posts/7/like']));
+    answers[1]!();
+    await waitFor(() => expect(state.asked).toBe(2));
+    expect(state.liked).toBe(false);
+    await like(2);
+  });
+
+  it('[008-AC10] three fast presses leave the like and send one request', async () => {
+    const state = rememberLikes();
+    const works = server.answers['PUT /posts/7/like']!;
+    let answer: () => void = () => {};
+    server.answers['PUT /posts/7/like'] = () => new Promise((resolve) => { answer = () => resolve(works() as Response); });
+    openSite('/p/7');
+    await userEvent.click(await like(2));
+    await userEvent.click(await unlike(3));
+    await userEvent.click(await like(2));
+    answer();
+    await waitFor(() => expect(state.asked).toBe(2));
     expect(sent()).toEqual(['PUT /posts/7/like']);
-    state.liked = true;
-    answer(noContent());
     await unlike(3);
   });
 });

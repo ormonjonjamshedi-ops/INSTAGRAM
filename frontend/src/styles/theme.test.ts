@@ -5,14 +5,23 @@ import { describe, expect, it } from 'vitest';
 const css = readFileSync(new URL('./theme.css', `file://${import.meta.dirname.replaceAll('\\', '/')}/`), 'utf8');
 
 describe('colours', () => {
-  it('[001-AC21] tokens are neutral except one blue accent', () => {
+  it('[001-AC21] tokens are neutral except one blue accent and the red of a like', () => {
     const colors = [...css.matchAll(/#[0-9a-f]{6}\b/gi)].map((m) => m[0].toLowerCase());
     const coloured = colors.filter((c) => !(c.slice(1, 3) === c.slice(3, 5) && c.slice(3, 5) === c.slice(5, 7)));
-    expect(new Set(coloured).size).toBe(1);
-    const [r, g, b] = [1, 3, 5].map((i) => parseInt(coloured[0]!.slice(i, i + 2), 16));
+    expect(coloured.filter((c) => c === '#ff3040')).toHaveLength(1); // the same in light and dark
+    const blue = [...new Set(coloured)].filter((c) => c !== '#ff3040');
+    expect(blue).toHaveLength(1);
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(blue[0]!.slice(i, i + 2), 16));
     expect(b).toBeGreaterThan(Math.max(r!, g!));
     expect(css).toContain('--color-*: initial');
     expect(css).not.toMatch(/rgb\(|hsl\(|oklch\(/);
+  });
+
+  it('[008-AC9] only the heart is red', () => {
+    const src = join(import.meta.dirname, '..');
+    const files = readdirSync(src, { recursive: true, encoding: 'utf8' }).filter((f) => /(?<!\.test)\.tsx?$/.test(f));
+    const red = files.filter((f) => /-like\b(?!-)|--like/.test(readFileSync(join(src, f), 'utf8').replaceAll('animate-like', '')));
+    expect(red.map((f) => f.replaceAll('\\', '/'))).toEqual(['features/likes/heart-button.tsx']);
   });
 
   it('[001-AC21] components use only the tokens, never their own colours', () => {

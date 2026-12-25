@@ -58,7 +58,7 @@ describe('database', () => {
 
   it('[013-AC38] a message keeps its file, and takes it away when it is deleted', async () => {
     const people = await Promise.all(['c', 'd'].map((name, i) => db.user.create({
-      data: { fullName: name, username: name, email: `${name}@x.tj`, phone: `+99200000001${i}`, passwordHash: 'h' },
+      data: { fullName: name, username: name, email: `${name}@x.tj`, phone: `+99200000009${i}`, passwordHash: 'h' },
     })));
     const [first, second] = people.map((user) => user.id) as [string, string];
     const talk = await db.conversation.create({
@@ -84,6 +84,58 @@ describe('database', () => {
   it('[013-AC1] two people cannot have two conversations', async () => {
     await db.conversation.create({ data: { pairKey: 'x:y' } });
     await expect(db.conversation.create({ data: { pairKey: 'x:y' } })).rejects.toMatchObject({ code: 'P2002' });
+  });
+
+  describe('stories', () => {
+    const newUser = (username: string, phone: string) => db.user.create({
+      data: { fullName: username, username, email: `${username}@x.tj`, phone, passwordHash: 'h' },
+    });
+    const newFile = (ownerId: string) => db.media.create({
+      data: {
+        ownerId, kind: 'IMAGE', mimeType: 'image/webp', sizeBytes: 1, width: 1, height: 1,
+        blob: { create: { data: new Uint8Array([7]) } },
+      },
+    });
+
+    it('[012-AC4] one file cannot become two stories', async () => {
+      const author = await newUser('story_one', '+992000000011');
+      const file = await newFile(author.id);
+      await db.story.create({ data: { authorId: author.id, mediaId: file.id } });
+      await expect(db.story.create({ data: { authorId: author.id, mediaId: file.id } })).rejects.toMatchObject({ code: 'P2002' });
+    });
+
+    it('[012-AC18] with the file go its story and the views, the people stay', async () => {
+      const author = await newUser('story_two', '+992000000012');
+      const viewer = await newUser('story_two_viewer', '+992000000013');
+      const file = await newFile(author.id);
+      const other = await newFile(author.id);
+      const story = await db.story.create({ data: { authorId: author.id, mediaId: file.id } });
+      const kept = await db.story.create({ data: { authorId: author.id, mediaId: other.id } });
+      await db.storyView.create({ data: { storyId: story.id, userId: viewer.id } });
+
+      await db.media.delete({ where: { id: file.id } });
+
+      expect(await db.mediaBlob.count({ where: { mediaId: file.id } })).toBe(0);
+      expect(await db.storyView.count({ where: { storyId: story.id } })).toBe(0);
+      expect(await db.story.findMany({ where: { authorId: author.id }, select: { id: true } })).toEqual([{ id: kept.id }]);
+      expect(await db.user.count({ where: { id: { in: [author.id, viewer.id] } } })).toBe(2);
+    });
+
+    it('[012-AC20] with the account go its stories, files and views', async () => {
+      const author = await newUser('story_three', '+992000000014');
+      const viewer = await newUser('story_three_viewer', '+992000000015');
+      const [mine, theirs] = [await newFile(author.id), await newFile(viewer.id)];
+      const myStory = await db.story.create({ data: { authorId: author.id, mediaId: mine.id } });
+      const theirStory = await db.story.create({ data: { authorId: viewer.id, mediaId: theirs.id } });
+      await db.storyView.create({ data: { storyId: myStory.id, userId: viewer.id } });
+      await db.storyView.create({ data: { storyId: theirStory.id, userId: author.id } });
+
+      await db.user.delete({ where: { id: author.id } });
+
+      expect(await db.media.count({ where: { id: mine.id } })).toBe(0);
+      expect(await db.story.count({ where: { id: { in: [myStory.id, theirStory.id] } } })).toBe(1);
+      expect(await db.storyView.count({ where: { storyId: { in: [myStory.id, theirStory.id] } } })).toBe(0);
+    });
   });
 
   it('[001-AC36] preparing a database with data keeps the rows', async () => {

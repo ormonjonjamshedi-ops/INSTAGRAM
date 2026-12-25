@@ -50,6 +50,9 @@ export function startFakeServer(me: Me | null = anna) {
     if (path === 'POST /live/ticket') return new Promise(() => {}); // no live connection in the usual tests
     if (path === 'GET /conversations/counts') return Response.json({ unread: 0, requests: 0 });
     if (path === 'GET /conversations') return Response.json({ items: [], nextCursor: null });
+    if (path === 'GET /stories' || path === 'GET /me/stories/archive') return Response.json({ items: [], nextCursor: null });
+    if (/^GET \/users\/[^/]+\/stories$/.test(path)) return Response.json({ group: null });
+    if (path === 'GET /reels' || path === 'GET /me/liked-reels' || /^GET \/(users|posts)\/[^/]+\/(reels|likes)$/.test(path)) return Response.json({ items: [], nextCursor: null });
     if (path === 'GET /feed') return Response.json({ items: [], nextCursor: null });
     if (/^GET \/users\/[^/]+\/reposts$/.test(path)) return Response.json({ items: [], nextCursor: null });
     if (path === 'GET /me/saved') return Response.json({ items: [], nextCursor: null });

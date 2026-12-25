@@ -4,6 +4,7 @@ import {
 } from '@tanstack/react-query';
 import { api } from '../../shared/api/client';
 import type { Profile } from '../profile/use-profile';
+import { showFollowInReels } from '../reels/api';
 
 /** none = можно подписаться, requested = запрос ждёт ответа, following = я подписан. */
 export type FollowState = 'none' | 'requested' | 'following';
@@ -21,7 +22,7 @@ export type List<T> = {
 };
 
 /** Список людей, который приходит частями: сначала 10, потом «показать ещё». */
-function useList<T>(key: string, path: string, limit: number): List<T> {
+export function useList<T>(key: string, path: string, limit: number): List<T> {
   const start = `${path}${path.includes('?') ? '&' : '?'}limit=${limit}`; // у поиска в адресе уже есть ?q=
   const query = useInfiniteQuery({
     queryKey: [key, path, limit],
@@ -80,9 +81,12 @@ function showState(client: QueryClient, id: string, followState: FollowState) {
   });
   client.setQueriesData<Profile>({ queryKey: ['user'] }, (profile) =>
     profile?.id === id ? { ...profile, followState } : profile);
+  showFollowInReels(client, id, followState);
   // Числа и права в профиле и состав ленты тоже изменились: спрашиваем сервер.
   void client.invalidateQueries({ queryKey: ['user'] });
   void client.invalidateQueries({ queryKey: ['feed'] });
+  void client.invalidateQueries({ queryKey: ['stories'] });
+  void client.invalidateQueries({ queryKey: ['reels'], refetchType: 'none' }); // при следующем открытии
 }
 
 /** Ответ на запрос ко мне. После него список и число в меню обновляются. */

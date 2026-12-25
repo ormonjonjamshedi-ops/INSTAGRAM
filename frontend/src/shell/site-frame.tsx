@@ -9,8 +9,23 @@ import { SideMenu } from './side-menu';
 import { Suggestions } from './suggestions';
 
 export function SiteFrame({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  // Reels take the whole place beside the menu (015-AC23).
+  const isReels = /^\/reels(\/|$)/.test(pathname.toLowerCase());
+  if (isReels) {
+    return (
+      <div className="min-h-dvh md:flex">
+        <SideMenu />
+        <main className="min-w-0 flex-1">
+          <div className="relative z-30 px-4 empty:hidden md:absolute md:inset-x-18 md:top-4"><ServerStatusBanner /></div>
+          {children}
+        </main>
+      </div>
+    );
+  }
+
   // Messages need the whole width: a list and a chat side by side.
-  const isWide = usePathname().startsWith('/messages');
+  const isWide = pathname.startsWith('/messages');
   return (
     <div className="min-h-dvh md:flex">
       <SideMenu />

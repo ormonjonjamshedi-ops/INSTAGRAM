@@ -113,7 +113,16 @@ export async function setPrivacy(db: PrismaClient, myId: string, isPrivate: bool
   });
 }
 
-type Person = UserCard & { followState: FollowState };
+/** Поля человека для списка с кнопкой подписки: что вернуть из базы и как это показать. */
+export const personFieldsFor = (myId: string) => ({
+  ...cardFields,
+  isPrivate: true,
+  followers: { where: { followerId: myId }, select: { status: true } }, // моя подписка на этого человека
+} as const);
+type PersonRow = Parameters<typeof toCard>[0] & Parameters<typeof followStateOf>[0];
+export const toPerson = (user: PersonRow): Person => ({ ...toCard(user), followState: followStateOf(user) });
+
+export type Person = UserCard & { followState: FollowState };
 type Side = 'followers' | 'following';
 
 /** Подписчики или подписки человека: только принятые, новые сверху. */
@@ -125,11 +134,7 @@ export async function listPeople(db: PrismaClient, myId: string, username: strin
   // Подписчики: те, кто подписан на владельца. Подписки: те, на кого подписан он сам.
   const isFollowers = side === 'followers';
   const idField = isFollowers ? 'followerId' : 'targetId';
-  const personFields = {
-    ...cardFields,
-    isPrivate: true,
-    followers: { where: { followerId: myId }, select: { status: true } }, // моя подписка на этого человека
-  } as const;
+  const personFields = personFieldsFor(myId);
 
   const rows = await db.follow.findMany({
     where: {
@@ -146,7 +151,7 @@ export async function listPeople(db: PrismaClient, myId: string, username: strin
 
   const people = rows.slice(0, limit).map((row) => ({ date: row.createdAt, user: isFollowers ? row.follower : row.target }));
   const last = people.at(-1);
-  const items: Person[] = people.map(({ user }) => ({ ...toCard(user), followState: followStateOf(user) }));
+  const items: Person[] = people.map(({ user }) => toPerson(user));
   return { items, nextCursor: rows.length > limit && last ? makeCursor({ date: last.date, id: last.user.id }) : null };
 }
 

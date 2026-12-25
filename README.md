@@ -22,7 +22,7 @@
 
 ## Додаҳои намоишӣ
 
-`npm run demo` базаро бо 12 корбари намоишӣ, 36 пост, like, коммент ва обунаҳо пур мекунад. Пеш аз он `DEMO_PASSWORD`-ро ба `backend/.env` нависед. Агар ин танзим бошад, сервер ҳангоми оғоз худаш ҳамин корро мекунад.
+`npm run demo` базаро бо 12 корбари намоишӣ, 46 пост (10-тоаш reel бо видео), like, коммент ва обунаҳо пур мекунад. Пеш аз он `DEMO_PASSWORD`-ро ба `backend/.env` нависед. Агар ин танзим бошад, сервер ҳангоми оғоз худаш ҳамин корро мекунад.
 
 - Такрор чизеро дучанд намекунад, корбарони воқеӣ бетағйир мемонанд.
 - Даромадан: `<username>@lahza.example` ва `DEMO_PASSWORD`, масалан `zarina.safar@lahza.example`. Аккаунти пӯшида бо ду дархости интизор: `parvina.subh`.
@@ -63,7 +63,9 @@
 - **Форма:** `Form` ва `Field` аз `frontend/src/shared/ui/form.tsx`, номи майдонҳо ва хатоҳо дар `locales/*/form.json`. Дар сервер `check(қоидаҳо, req.body)` аз `core/check.ts`.
 - **Профил:** саҳифаи ҳар кас `/u/<username>`, линк: `profilePath(username)`. Сурати корбар: `<Avatar url={...} />`. Кӣ постҳоро мебинад: `canViewContent()` аз `backend/src/core/access.ts`.
 - **Ҳуқуқи пост:** дидан `canViewPost()`, like ва коммент `canReactToPost()`, рӯйхатҳо `visiblePosts()`, ҳама аз `backend/src/core/access.ts`. Барои like ва коммент `canViewPost()`-ро нагиред: касе, ки постро танҳо аз рӯи захира мебинад, like ва коммент монда наметавонад.
-- **Коммент:** сервер `backend/src/modules/comments/`, сайт `features/comments/`. Дар саҳифаи пост `<Comments post={post} />`. Like ба коммент ҳам дар ҳамин ҷост: `PUT, DELETE /api/comments/:id/like`. Шумораи комментҳо бо ҷавобҳо: `post.counts.comments`.
+- **Story:** сервер `backend/src/modules/stories/`, сайт `features/stories/`: қатор `<StoryRow />`, тамошогар `<StoryViewer groups start onClose />`, доира дар профил `<ProfilePhoto />`, архив `/stories/archive`. Ҳуқуқ: `canViewStory()` ва `visibleStories()` аз `core/access.ts`, 24 соат ҳам дар ҳамон ҷост. Story бо файлаш якҷоя нест мешавад: сатри `Media`-ро нест кунед.
+- **Reels:** сервер `backend/src/modules/reels/`, `GET /api/reels?tab=all|friends`, `GET /api/reels/:id`; сайт `features/reels/`. Reel посте аст, ки танҳо як видео дорад, ҷадвали алоҳида надорад. Линк: `reelPath(id)`. Кӣ like монд: `GET /api/posts/:id/likes`.
+- **Коммент:** сервер `backend/src/modules/comments/`, сайт `features/comments/`. Дар саҳифаи пост `<Comments post={post} />`, дар лента `<CommentsWindow post onClose />`: онро тугмаи коммент дар `PostActions` мекушояд. Like ба коммент ҳам дар ҳамин ҷост: `PUT, DELETE /api/comments/:id/like`. Шумораи комментҳо бо ҷавобҳо: `post.counts.comments`.
 - **Рӯйхат ва захира:** дар сервер `readPage()` ва `makeCursor()` аз `core/page.ts`, дар сайт `PostList` аз `features/post/post-grid.tsx`. Тугмаи захира: `<SaveButton postId isSaved />` аз `features/saves`.
 - **Ҷустуҷӯ:** модули `backend/src/modules/search`, саҳифаҳо дар `features/search`. Дар натиҷаҳои ҷустуҷӯ постро бо `openTo()` филтр кунед, на бо `visiblePosts()`: захира ва репост он ҷо истисно намедиҳанд.
 - **Тугмаҳои зери пост:** `<PostActions post={post} />` аз `features/post/post-actions.tsx`: like, коммент, репост, мубодила ва захира дар як қатор, барои саҳифаи пост ва лента. Like дар сервер: `backend/src/modules/likes/`, `PUT, DELETE /api/posts/:id/like`.
@@ -75,8 +77,9 @@
 - **Файлҳои пост:** `useUploadList()` аз `frontend/src/features/media/use-upload-list.ts`: сурат ва видеоро хурд мекунад ва мефиристад. Файлҳои тайёр `state === "ready"` доранд, `item.media.id`-ро ба пост диҳед. Файли бе пост баъди 24 соат нест мешавад.
 - **Маълумоти пост:** дар сервер `toPostViews(db, viewerId, postIds)` аз `backend/src/modules/posts/posts.service.ts`: постҳоро бо ҳамон тартиб ва як намуд медиҳад. Он ҳуқуқро **намесанҷад**, пеш аз он `canViewPost` ё `canViewContent`-ро даъват кунед. Дар сайт намуди `PostView`, `postPath(id)` ва `usePost(id)` дар `frontend/src/features/post/api.ts`, файлҳои пост: `<Carousel files={post.media} />`, расмҳои хурд: `post-grid.tsx`. «Пости нав» ва таҳрир як формаро истифода мебаранд: `post-form.tsx`, файлҳо ва тартибашон: `use-post-files.ts`.
 - **Тугмаи тайёр:** `disabled`-ро аз тугма ё майдон гиред, вақте функсияаш кор мекунад.
+- **Равзана:** `<FullDialog label onClose />` аз `frontend/src/shared/ui/full-dialog.tsx`, андоза бо `className`.
 - **Саҳифаи холӣ:** `EmptyState` аз `frontend/src/shared/ui/empty-state.tsx`.
-- **Ранг:** танҳо `bg`, `surface`, `border`, `text`, `muted`, `accent`, `on-accent` (матн дар рӯи кабуд).
+- **Ранг:** танҳо `bg`, `surface`, `border`, `text`, `muted`, `accent`, `on-accent` (матн дар рӯи кабуд). `like` (сурх) танҳо барои дили like аст: `<HeartButton />` аз `features/likes/heart-button.tsx`, барои пост ва коммент.
 
 ## Нашр
 

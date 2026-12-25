@@ -1,0 +1,76 @@
+{
+  "title": "Reels",
+  "one": "Reel: {{name}}",
+  "video": "Video by {{name}}",
+  "tabs": {
+    "name": "Which reels",
+    "all": "For you",
+    "friends": "Friends"
+  },
+  "loading": "Reels are loading",
+  "failed": "Reels did not load",
+  "retry": "Try again",
+  "create": "Add a video",
+  "end": "You're all caught up",
+  "empty": {
+    "all": "No reels yet",
+    "friends": "Your friends have not liked any reels yet"
+  },
+  "previous": "Previous reel",
+  "next": "Next reel",
+  "play": "Play",
+  "pause": "Pause",
+  "soundOn": "Turn the sound on",
+  "soundOff": "Turn the sound off",
+  "fast": "2x",
+  "time": "Video time",
+  "seconds": "{{now}} of {{all}} seconds",
+  "fileFailed": "The video did not open. Perhaps it is no longer available",
+  "likedBy": "Liked by {{names}}",
+  "likers": {
+    "open": "Who liked it ({{number}})",
+    "title": "Likes",
+    "empty": "No likes yet"
+  },
+  "caption": {
+    "more": "more",
+    "less": "less"
+  },
+  "menu": {
+    "open": "More",
+    "title": "Actions",
+    "post": "Open the page of the post"
+  },
+  "close": "Close",
+  "back": "Back",
+  "audio": {
+    "name": "Original audio • {{name}}",
+    "audio": "Audio",
+    "original": "Original audio",
+    "about": "The sound of this video itself",
+    "reels": "Reels by {{name}}"
+  },
+  "playback": {
+    "title": "Playback",
+    "speed": "Speed",
+    "times": "{{speed}}x",
+    "goesOn": "Auto scroll",
+    "goesOnAbout": "When a video ends, the next reel opens"
+  },
+  "why": {
+    "title": "Why you're seeing this post",
+    "link": "You opened it by its link.",
+    "mine": "This is your own reel.",
+    "following": "You follow {{name}}.",
+    "liked": "People you follow liked it: {{names}}.",
+    "interested": "You pressed \"Interested\" on a similar reel.",
+    "open": "The account is open, or you have access to this post. New reels come first."
+  },
+  "interest": {
+    "yes": "Interested",
+    "no": "Not interested",
+    "more": "Similar reels will come earlier",
+    "hidden": "The reel is hidden, similar ones will come later",
+    "undo": "Undo"
+  }
+}

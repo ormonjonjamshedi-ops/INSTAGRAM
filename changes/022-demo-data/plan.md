@@ -22,11 +22,13 @@ created: 2026-12-25
 - D7 — Сервер аввал кор сар мекунад, баъд додаҳоро дар паҳлӯ месозад. Хато танҳо ба лог бо `redact` навишта мешавад ва серверро намебандад.
 - D8 — Суратҳо аз Unsplash тавассути picsum.photos: WebP, то 1080 px, барои профил 320 px. Онҳо як бор дар вақти сохтан гирифта ва дар репозиторий нигоҳ дошта мешаванд; сайт аз интернет чизе намегирад. Ҳар сурат бо чашм санҷида мешавад: чеҳраи шинохташаванда, бренд ё навиштаҷоти бегона нест.
 
+- D9 — 10 reel аз суратҳои ҳамин рӯйхат сохта шудаанд: ҳаракати камера, барф, борон, буғ ва мусиқии худсохт. Ҳамин тавр ҳуқуқи бегона нест ва сайт аз интернет чизе намегирад. Постҳои нав дар охири рӯйхат меистанд, то like-и постҳои кӯҳна иваз нашавад.
+
 ## Contracts
 
 ```text
 npm run demo -w backend      DEMO_PASSWORD, DATABASE_URL аз танзим
-  0: «Demo data is ready: 12 people, 36 posts»
+  0: «Demo data is ready: 12 people, 46 posts»
   1: «Missing setting: DEMO_PASSWORD» | «This username belongs to a real person: …»
 ```
 
@@ -48,13 +50,14 @@ fillDemo(db: PrismaClient, password: string, now?: Date): Promise<void>
 - [x] T2 — Мӯҳтаво ва пур кардани база: одамон, постҳо, робитаҳо, такрор, ҳимояи додаҳои воқеӣ · AC: 022-AC1, 022-AC2, 022-AC3, 022-AC4, 022-AC5, 022-AC6, 022-AC7, 022-AC8, 022-AC10 · files: backend/src/demo/demo-content.ts, backend/src/demo/fill-demo.ts, backend/tests/demo.test.ts
 - [x] T3 — Фармон, танзими парол ва оғози сервер · AC: 022-AC9, 022-AC11 · files: backend/src/demo/run-demo.ts, backend/src/server.ts, backend/src/core/config.ts, backend/src/modules/auth/auth.rules.ts, backend/package.json, package.json, render.yaml, backend/tests/demo.test.ts, backend/tests/config.test.ts
 - [x] T4 — Санҷиш дар браузер, README, далелҳо · AC: 022-AC14 · files: README.md, changes/022-demo-data/evidence.md
+- [x] T5 — Reels-и намоишӣ · AC: 022-AC2, 022-AC13, 022-AC15 · files: backend/demo/, backend/src/demo/demo-content.ts, backend/src/demo/fill-demo.ts, backend/tests/demo.test.ts
 
 ## Coverage matrix
 
 | AC | Task | Proven by |
 |---|---|---|
 | 022-AC1 | T2 | test `[022-AC1] twelve people with a photo and a bio, one is private` |
-| 022-AC2 | T2 | test `[022-AC2] 36 posts of the last 30 days` |
+| 022-AC2 | T2 | test `[022-AC2] 46 posts of the last 30 days` |
 | 022-AC3 | T2 | test `[022-AC3] follows, a request, likes, comments, saves and reposts` |
 | 022-AC4 | T2 | test `[022-AC4] the data keeps the rules of the site` |
 | 022-AC5 | T2 | test `[022-AC5] a second run and two runs at once double nothing`, `[022-AC5] a deleted post comes back` |
@@ -67,6 +70,7 @@ fillDemo(db: PrismaClient, password: string, now?: Date): Promise<void>
 | 022-AC12 | T1 | test `[022-AC12] every photo has its source`; дидани ҳар сурат бо чашм |
 | 022-AC13 | T1 | test `[022-AC13] the photos are small` |
 | 022-AC14 | T4 | браузер: компютер ва 360 px, равшан ва торик |
+| 022-AC15 | T5 | се тести `[022-AC15]`; браузер, 360 px |
 
 Must NOT: база бетағйир (`git diff main -- backend/prisma` холӣ), `package-lock.json` бетағйир; парол дар `[022-AC9]`; нақши корбарон `USER` ва email дар `.example` дар `[022-AC1]`.
 
@@ -80,3 +84,4 @@ Must NOT: база бетағйир (`git diff main -- backend/prisma` холӣ)
 ## Log
 - 2026-12-25 — сохта шуд.
 - 2026-12-25 — T1–T4 тайёр. Файли иловагӣ: `backend/src/demo/start-demo.ts`.
+- 2026-12-25 — T5: 10 reel бо дархости Муҳаммадалӣ.

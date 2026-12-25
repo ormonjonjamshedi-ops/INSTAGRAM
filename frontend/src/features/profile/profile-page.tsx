@@ -1,20 +1,21 @@
 'use client';
 
 // /u/<username>: the profile of any person. My own one also has "Edit profile" and the saved posts.
-import { Bookmark, CircleAlert, Grid3x3, LoaderCircle, Repeat2 } from 'lucide-react';
+import { Bookmark, CircleAlert, Clapperboard, Grid3x3, Heart, LoaderCircle, Repeat2 } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '../../shared/api/client';
-import { Avatar } from '../../shared/ui/avatar';
-import { mainButton } from '../../shared/ui/button-style';
+import { mainButton, quietButton } from '../../shared/ui/button-style';
 import { EmptyState } from '../../shared/ui/empty-state';
 import { FollowButton } from '../follow/follow-button';
 import { PrivateAccount } from '../follow/private-account';
-import { PostGrid } from '../post/post-grid';
+import { PostGrid, ReelGrid } from '../post/post-grid';
+import { LikedReels } from '../reels/liked-reels';
 import { RepostedPosts } from '../reposts/reposted-posts';
 import { MessageButton } from '../messages/message-button';
+import { ProfilePhoto } from '../stories/profile-photo';
 import { SavedPosts } from '../saves/saved-posts';
 import { NotFoundPage } from '../../shell/not-found-page';
 import { profilePath, useProfile, type Profile } from './use-profile';
@@ -47,7 +48,7 @@ function ProfileView({ profile }: { profile: Profile }) {
   return (
     <>
       <header className="flex items-center gap-5 pb-8 md:gap-10">
-        <Avatar url={profile.avatarUrl} className="size-20 md:size-36" />
+        <ProfilePhoto profile={profile} />
         <div className="flex min-w-0 flex-col items-start gap-3">
           <h1 className="max-w-full text-xl break-words">{profile.username}</h1>
           <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
@@ -64,7 +65,12 @@ function ProfileView({ profile }: { profile: Profile }) {
             {profile.bio && <p className="break-words whitespace-pre-line">{profile.bio}</p>}
             {profile.phone && <a href={`tel:${profile.phone}`} className="text-accent hover:opacity-70">{profile.phone}</a>}
           </div>
-          {profile.isMe && <Link href="/settings/profile" className={mainButton}>{t('edit')}</Link>}
+          {profile.isMe && (
+            <div className="flex flex-wrap gap-2">
+              <Link href="/settings/profile" className={mainButton}>{t('edit')}</Link>
+              <Link href="/stories/archive" className={quietButton}>{t('stories:archive.link')}</Link>
+            </div>
+          )}
           {!profile.isMe && (
             <div className="flex flex-wrap gap-2">
               <FollowButton person={profile} />
@@ -80,13 +86,15 @@ function ProfileView({ profile }: { profile: Profile }) {
 
 const allTabs = [
   { key: 'posts', icon: Grid3x3 },
+  { key: 'reels', icon: Clapperboard },
   { key: 'reposts', icon: Repeat2 },
   { key: 'saved', icon: Bookmark },
+  { key: 'liked', icon: Heart },
 ] as const;
 
 function ProfileTabs({ username, isMe }: { username: string; isMe: boolean }) {
   const { t } = useTranslation('profile');
-  const tabs = allTabs.filter((tab) => tab.key !== 'saved' || isMe); // only I see what I have saved
+  const tabs = allTabs.filter((tab) => (tab.key !== 'saved' && tab.key !== 'liked') || isMe); // only I see what I have saved and liked
   const [openTab, setOpenTab] = useState<(typeof allTabs)[number]>(allTabs[0]);
 
   return (
@@ -99,16 +107,19 @@ function ProfileTabs({ username, isMe }: { username: string; isMe: boolean }) {
             <button key={tab.key} type="button" role="tab" aria-selected={isOpen} aria-controls="profile-panel"
               onClick={() => setOpenTab(tab)}
               className={`-mt-px flex flex-1 cursor-pointer items-center justify-center gap-2 border-t py-3 text-xs font-semibold ${isOpen ? 'border-text' : 'border-transparent text-muted'}`}>
-              <Icon aria-hidden className="size-4" />
-              {t(`tabs.${tab.key}`)}
+              <Icon aria-hidden className="size-5 md:size-4" />
+              {/* Five names have no place on a phone. */}
+              <span className="sr-only md:not-sr-only">{t(`tabs.${tab.key}`)}</span>
             </button>
           );
         })}
       </div>
       <div id="profile-panel" role="tabpanel" aria-label={t(`tabs.${openTab.key}`)}>
         {openTab.key === 'posts' && <PostGrid username={username} />}
+        {openTab.key === 'reels' && <ReelGrid username={username} />}
         {openTab.key === 'reposts' && <RepostedPosts username={username} />}
         {openTab.key === 'saved' && <SavedPosts />}
+        {openTab.key === 'liked' && <LikedReels />}
       </div>
     </>
   );

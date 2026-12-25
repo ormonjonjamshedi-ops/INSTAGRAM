@@ -42,19 +42,19 @@ describe('profile', () => {
     expect(await screen.findByText('Саҳифа дастрас нест')).toBeDefined();
   });
 
-  it('[003-AC4] my profile has three tabs and the edit link', async () => {
+  it('[003-AC4] my profile has all tabs and the edit link', async () => {
     openSite('/');
     await userEvent.click(await screen.findByRole('link', { name: 'Профил' }));
     expect(address()).toBe('/u/anna');
     expect(menu().getByRole('link', { name: 'Профил' }).getAttribute('aria-current')).toBe('page');
-    expect((await main().findAllByRole('tab')).map((tab) => tab.textContent)).toEqual(['Постҳо', 'Репостҳо', 'Захирашуда']);
+    expect((await main().findAllByRole('tab')).map((tab) => tab.textContent)).toEqual(['Постҳо', 'Reels', 'Репостҳо', 'Захирашуда', 'Писандида']);
     expect(main().getByRole('link', { name: 'Таҳрири профил' }).getAttribute('href')).toBe('/settings/profile');
   });
 
-  it('[003-AC4] a profile of another person has no saved posts and no edit link', async () => {
+  it('[003-AC4] a profile of another person has no saved or liked posts and no edit link', async () => {
     openSite('/u/bobur');
     await screen.findByRole('heading', { name: 'bobur' });
-    expect((await main().findAllByRole('tab')).map((tab) => tab.textContent)).toEqual(['Постҳо', 'Репостҳо']);
+    expect((await main().findAllByRole('tab')).map((tab) => tab.textContent)).toEqual(['Постҳо', 'Reels', 'Репостҳо']);
     expect(main().queryByRole('link', { name: 'Таҳрири профил' })).toBeNull();
     expect(menu().getByRole('link', { name: 'Профил' }).getAttribute('aria-current')).toBeNull();
     await userEvent.click(main().getByRole('tab', { name: 'Репостҳо' }));

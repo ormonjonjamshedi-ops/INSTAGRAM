@@ -65,6 +65,8 @@ model User {
   commentLikes  CommentLike[]
   savedPosts    SavedPost[]
   reposts       Repost[]
+  stories       Story[]
+  storyViews    StoryView[]
   following     Follow[]             @relation("Follower")
   followers     Follow[]             @relation("Target")
   conversations ConversationMember[]
@@ -130,6 +132,7 @@ model Media {
   post        Post?      @relation(fields: [postId], references: [id], onDelete: Cascade)
   message     Message?   @relation(fields: [messageId], references: [id], onDelete: Cascade)
   avatarOf    User?      @relation("Avatar")
+  story       Story?
   blob        MediaBlob?
 
   @@index([postId, position])
@@ -262,4 +265,29 @@ model Message {
   @@index([conversationId, number])
   @@index([senderId])
   @@index([postId])
+}
+
+model Story {
+  id        String   @id @default(uuid())
+  authorId  String
+  mediaId   String   @unique
+  createdAt DateTime @default(now())
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  media     Media    @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+
+  views StoryView[]
+
+  @@index([authorId, createdAt])
+}
+
+model StoryView {
+  storyId   String
+  userId    String
+  createdAt DateTime @default(now())
+  story     Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([storyId, userId])
+  @@index([storyId, createdAt])
+  @@index([userId])
 }

@@ -1,9 +1,10 @@
 // Posts as small pictures in three columns: the tabs of a profile.
-import { Copy, Grid3x3, LoaderCircle, Play, type LucideIcon } from 'lucide-react';
+import { Clapperboard, Copy, Grid3x3, LoaderCircle, Play, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { quietButton } from '../../shared/ui/button-style';
 import { EmptyState } from '../../shared/ui/empty-state';
+import { reelPath, useUserReels } from '../reels/api';
 import { PrivateAccount } from '../follow/private-account';
 import { isStatus, postDate, postPath, useUserPosts, type PostView, type usePostList } from './api';
 
@@ -14,14 +15,22 @@ export function PostGrid({ username }: { username: string }) {
   return <PostList list={list} icon={Grid3x3} empty={t('empty.posts')} />;
 }
 
+export function ReelGrid({ username }: { username: string }) {
+  const { t } = useTranslation('profile');
+  const list = useUserReels(username);
+  if (isStatus(list.error, 403)) return <PrivateAccount />;
+  return <PostList list={list} icon={Clapperboard} empty={t('empty.reels')} isReels />;
+}
+
 type PostListProps = {
   list: ReturnType<typeof usePostList>;
   icon: LucideIcon; // these two are shown when there are no posts
   empty: string;
   showAuthor?: boolean; // the posts of different people: a repost shows whose post it is
+  isReels?: boolean; // tall pictures that open the screen of reels
 };
 
-export function PostList({ list, icon, empty, showAuthor = false }: PostListProps) {
+export function PostList({ list, icon, empty, showAuthor = false, isReels = false }: PostListProps) {
   const { t } = useTranslation('post');
   const { data, error, isFetching, hasNextPage, isFetchingNextPage, fetchNextPage, refetch } = list;
   const posts = data?.pages.flatMap((page) => page.items);
@@ -47,7 +56,7 @@ export function PostList({ list, icon, empty, showAuthor = false }: PostListProp
   return (
     <>
       <ul className="grid grid-cols-3 gap-1">
-        {posts.map((post) => <li key={post.id}><Tile post={post} showAuthor={showAuthor} /></li>)}
+        {posts.map((post) => <li key={post.id}><Tile post={post} showAuthor={showAuthor} isReel={isReels} /></li>)}
       </ul>
       {error && !isFetching && <p role="alert" className="pt-3 text-center text-sm text-muted">{t('list.failed')}</p>}
       {hasNextPage && (
@@ -59,12 +68,12 @@ export function PostList({ list, icon, empty, showAuthor = false }: PostListProp
   );
 }
 
-function Tile({ post, showAuthor }: { post: PostView; showAuthor: boolean }) {
+function Tile({ post, showAuthor, isReel }: { post: PostView; showAuthor: boolean; isReel: boolean }) {
   const { t } = useTranslation('post');
   const first = post.media[0];
   const picture = 'size-full object-cover';
   return (
-    <Link href={postPath(post.id)} className="relative block aspect-square overflow-hidden bg-surface hover:opacity-85">
+    <Link href={isReel ? reelPath(post.id) : postPath(post.id)} className={`relative block ${isReel ? 'aspect-[9/16]' : 'aspect-square'} overflow-hidden bg-surface hover:opacity-85`}>
       <span className="sr-only">{t('list.open', { date: postDate(post.createdAt) })}</span>
       {first?.kind === 'IMAGE' && <img src={first.url} alt="" loading="lazy" className={picture} />}
       {first?.kind === 'VIDEO' && <video src={first.url} aria-hidden muted playsInline preload="metadata" tabIndex={-1} className={picture} />}

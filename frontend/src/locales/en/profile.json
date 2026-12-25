@@ -6,13 +6,17 @@
   "sections": "Profile sections",
   "tabs": {
     "posts": "Posts",
+    "reels": "Reels",
     "reposts": "Reposts",
-    "saved": "Saved"
+    "saved": "Saved",
+    "liked": "Liked"
   },
   "empty": {
     "posts": "No posts yet",
+    "reels": "No reels yet",
     "reposts": "No reposts yet",
-    "saved": "Nothing saved yet"
+    "saved": "Nothing saved yet",
+    "liked": "You have not liked any reels yet"
   },
   "loading": "The profile is loading",
   "failed": "The profile did not load",

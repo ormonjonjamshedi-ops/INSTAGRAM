@@ -125,6 +125,15 @@ describe('a photo or a video in a message', () => {
     await anna.post('/api/posts', { caption: '', mediaIds: [mediaId] }).expect(400);
   });
 
+  it('[013-AC9] [012-AC4] a file is either in a message or in a story', async () => {
+    const talk = await open(anna, bobur);
+    const { mediaId } = await sendPhoto(anna, talk);
+    await anna.post('/api/stories', { mediaId }).expect(400);
+    const inStory = await photo(anna);
+    await anna.post('/api/stories', { mediaId: inStory }).expect(201);
+    await send(anna, talk, { mediaId: inStory }).expect(400);
+  });
+
   it('[013-AC15] only the people who see the message get the file', async () => {
     const talk = await open(anna, bobur);
     const { mediaId } = await sendPhoto(anna, talk);

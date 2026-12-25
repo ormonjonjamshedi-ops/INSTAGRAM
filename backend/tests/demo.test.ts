@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { people, posts } from '../src/demo/demo-content.js';
-import { demoId, fillDemo, webpSize } from '../src/demo/fill-demo.js';
+import { demoId, fillDemo, mp4Size, webpSize } from '../src/demo/fill-demo.js';
 import { startDemo } from '../src/demo/start-demo.js';
 import type { PrismaClient } from '../src/generated/prisma/client.js';
 import { app, db, newUser, ORIGIN } from './support/people.js';
@@ -15,6 +15,7 @@ const DEMO = 'demo-secret-22';
 const DAY = 24 * 60 * 60 * 1000;
 const folder = fileURLToPath(new URL('../demo/', import.meta.url));
 const photos = readdirSync(folder).filter((name) => name.endsWith('.webp'));
+const videos = readdirSync(folder).filter((name) => name.endsWith('.mp4'));
 
 const login = (username: string, password: string) =>
   request(app).post('/api/auth/login').set('Origin', ORIGIN).send({ email: `${username}@lahza.example`, password });
@@ -49,7 +50,17 @@ describe('the photos', () => {
     expect(used.map((name) => `${name}.webp`).sort()).toEqual([...photos].sort());
   });
 
-  it('[022-AC13] the photos are small', () => {
+  it('[022-AC15] every video has its source, and every video is used', () => {
+    const list = readFileSync(`${folder}SOURCES.md`, 'utf8');
+    for (const name of videos) {
+      const from = new RegExp(`\\| ${name.replace('.', '\\.')} \\| ([^|]+) \\|`).exec(list)?.[1]?.trim().split(', ') ?? [];
+      expect(from.length).toBeGreaterThan(0);
+      for (const photo of from) expect(photos).toContain(photo);
+    }
+    expect(posts.flatMap((post) => (post.video ? [`${post.video}.mp4`] : [])).sort()).toEqual([...videos].sort());
+  });
+
+  it('[022-AC13] [022-AC15] the files are small', () => {
     let total = 0;
     for (const name of photos) {
       const { size } = statSync(folder + name);
@@ -57,6 +68,13 @@ describe('the photos', () => {
       expect(Math.max(width, height)).toBeLessThanOrEqual(1440);
       expect(size).toBeLessThanOrEqual(3 * 1024 * 1024);
       total += size;
+    }
+    for (const name of videos) {
+      const { width, height, durationSec } = mp4Size(readFileSync(folder + name));
+      expect([width, height]).toEqual([720, 1280]);
+      expect(durationSec).toBeGreaterThan(5);
+      expect(durationSec).toBeLessThan(10);
+      total += statSync(folder + name).size;
     }
     expect(total).toBeLessThanOrEqual(10 * 1024 * 1024);
   });
@@ -78,11 +96,11 @@ describe('what the command makes', () => {
     }
   });
 
-  it('[022-AC2] 36 posts of the last 30 days', async () => {
+  it('[022-AC2] 46 posts of the last 30 days', async () => {
     const now = new Date();
     await fillDemo(db, DEMO, now);
     const all = await db.post.findMany({ include: { media: { include: { blob: true } }, hashtags: true } });
-    expect(all).toHaveLength(36);
+    expect(all).toHaveLength(46);
     for (const post of all) {
       expect(post.caption).not.toBe('');
       expect(post.hashtags.length).toBeGreaterThan(0);
@@ -152,6 +170,17 @@ describe('what the command makes', () => {
     for (const person of people) expect(person.bio.length).toBeLessThanOrEqual(150);
   });
 
+  it('[022-AC15] ten videos are reels, and a new person can see and play them', async () => {
+    await fillDemo(db, DEMO);
+    const { cookie } = await newUser('guest');
+    const { body } = await request(app).get('/api/reels?limit=10').set('Cookie', cookie).expect(200);
+    expect(body.items).toHaveLength(10);
+    expect(new Set(body.items.map(({ post }: { post: { author: { username: string } } }) => post.author.username)).size).toBe(10);
+    const [file] = body.items[0].post.media;
+    const part = await request(app).get(`/api/media/${file.id}`).set('Cookie', cookie).set('Range', 'bytes=0-99').expect(206);
+    expect(part.headers['content-type']).toContain('video/mp4');
+  });
+
   it('[022-AC10] a demo person can log in', async () => {
     await fillDemo(db, DEMO);
     await login('zarina.safar', DEMO).expect(200);
@@ -167,7 +196,7 @@ describe('a second run and other people', () => {
   it('[022-AC5] a second run and two runs at once double nothing', async () => {
     await Promise.all([fillDemo(db, DEMO), fillDemo(db, DEMO)]);
     const before = await everything();
-    expect(before.posts).toHaveLength(36);
+    expect(before.posts).toHaveLength(46);
     await fillDemo(db, DEMO, new Date(Date.now() + DAY));
     expect(await everything()).toEqual(before);
   });
@@ -193,7 +222,7 @@ describe('a second run and other people', () => {
     await db.user.update({ where: { id }, data: { isPrivate: true } });
     await db.post.deleteMany({ where: { authorId: id } });
     await fillDemo(db, DEMO);
-    expect(await db.post.count({ where: { authorId: id } })).toBe(3);
+    expect(await db.post.count({ where: { authorId: id } })).toBe(4);
     expect(await db.repost.count({ where: { post: { authorId: id } } })).toBe(0);
     const followers = await db.follow.findMany({ where: { targetId: id, status: 'ACCEPTED' } });
     for (const like of await db.postLike.findMany({ where: { post: { authorId: id } } })) {
@@ -287,7 +316,7 @@ describe('the password and the start of the server', () => {
   it('[022-AC1] the command fills the database and ends', async () => {
     const command = await run('src/demo/run-demo.ts', DEMO, 'ready');
     expect((await command.closed)[0]).toBe(0);
-    expect(command.output().trim()).toBe('Demo data is ready: 12 people, 36 posts');
+    expect(command.output().trim()).toBe('Demo data is ready: 12 people, 46 posts');
     expect(await db.user.count()).toBe(12);
   });
 
@@ -295,7 +324,7 @@ describe('the password and the start of the server', () => {
     const server = await run('src/server.ts', DEMO, 'Demo data is ready');
     try {
       expect((await fetch('http://127.0.0.1:3922/api/health')).status).toBe(200);
-      expect(await db.post.count()).toBe(36);
+      expect(await db.post.count()).toBe(46);
       expect(server.output()).not.toContain(DEMO);
     } finally {
       server.stop();

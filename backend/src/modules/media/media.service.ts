@@ -1,5 +1,5 @@
 // The files of the site live in the database: photos, videos and voice messages.
-import { canViewMessage, canViewPost } from '../../core/access.js';
+import { canViewMessage, canViewPost, canViewStory } from '../../core/access.js';
 import { AppError } from '../../core/errors.js';
 import type { MediaKind, PrismaClient } from '../../generated/prisma/client.js';
 import type { Range } from './range.js';
@@ -19,18 +19,22 @@ export async function saveFile(
 
 /**
  * Finds a file that the viewer may see, without its bytes.
- * An avatar is for everyone, the file of a post or a message is for those who see the post or the message,
+ * An avatar is for everyone, the file of a post, a message or a story is for those who see it,
  * any other file is only for its owner.
  */
 export async function findFile(db: PrismaClient, viewerId: string, id: string) {
   const file = await db.media.findUnique({
     where: { id },
-    select: { id: true, ownerId: true, postId: true, messageId: true, mimeType: true, sizeBytes: true, avatarOf: { select: { id: true } } },
+    select: {
+      id: true, ownerId: true, postId: true, messageId: true, mimeType: true, sizeBytes: true,
+      avatarOf: { select: { id: true } }, story: { select: { id: true } },
+    },
   });
   const maySee = file && (
     file.ownerId === viewerId || file.avatarOf
     || (file.postId && await canViewPost(db, viewerId, file.postId))
     || (file.messageId && await canViewMessage(db, viewerId, file.messageId))
+    || (file.story && await canViewStory(db, viewerId, file.story.id))
   );
   if (!maySee) throw new AppError(404, 'NOT_FOUND');
   return file;

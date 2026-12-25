@@ -3,12 +3,18 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Avatar } from '../../shared/ui/avatar';
 import { profilePath } from '../profile/use-profile';
-import { postDate, type PostView } from './api';
+import { postDate, postPath, type PostView } from './api';
 import { Carousel } from './carousel';
 import { PostActions } from './post-actions';
 
-/** `children` стоят над автором, `footer` под текстом. */
-export function PostCard({ post, children, footer }: { post: PostView; children?: ReactNode; footer?: ReactNode }) {
+type PostCardProps = {
+  post: PostView;
+  children?: ReactNode; // стоят над автором
+  footer?: ReactNode; // стоит под текстом
+  hasComments?: boolean; // комментарии уже есть под постом, окно не нужно
+};
+
+export function PostCard({ post, children, footer, hasComments = false }: PostCardProps) {
   const { author } = post;
   return (
     <article className="mx-auto w-full max-w-[470px]">
@@ -18,10 +24,12 @@ export function PostCard({ post, children, footer }: { post: PostView; children?
           <Avatar url={author.avatarUrl} className="size-9" />
           <span className="truncate">{author.username}</span>
         </Link>
-        <time dateTime={post.createdAt} className="ml-auto shrink-0 text-xs text-muted">{postDate(post.createdAt)}</time>
+        <Link href={postPath(post.id)} className="ml-auto shrink-0 text-xs text-muted hover:opacity-70">
+          <time dateTime={post.createdAt}>{postDate(post.createdAt)}</time>
+        </Link>
       </header>
       <Carousel files={post.media} />
-      <PostActions post={post} />
+      <PostActions post={post} hasComments={hasComments} />
       {post.caption && <p className="text-sm wrap-anywhere whitespace-pre-line">{post.caption}</p>}
       {footer}
     </article>

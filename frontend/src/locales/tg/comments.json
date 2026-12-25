@@ -5,15 +5,24 @@
   "retry": "Аз нав",
   "more": "Боз нишон деҳ",
   "empty": "Ҳоло коммент нест",
-  "reply": "Ҷавоб",
+  "reply": "Ҷавоб додан",
+  "close": "Пӯшидан",
+  "menu": "Амалҳо",
+  "time": {
+    "now": "ҳозир",
+    "minutes": "{{number}} дақиқа",
+    "hours": "{{number}} соат",
+    "days": "{{number}} рӯз",
+    "weeks": "{{number}} ҳафта"
+  },
   "cancel": "Бекор кардан",
   "actionFailed": "Нашуд. Аз нав кӯшиш кунед.",
   "replies": {
     "show": "Дидани ҷавобҳо ({{number}})",
-    "hide": "Пинҳон кардани ҷавобҳо"
+    "hide": "Пинҳон кардан"
   },
   "likes": {
-    "number": "Like: {{number}}",
+    "number": "{{number}} like",
     "add": "Like мондан ({{number}})",
     "remove": "Like-ро гирифтан ({{number}})"
   },
@@ -25,10 +34,11 @@
   },
   "form": {
     "label": "Комменти шумо",
+    "placeholder": "Коммент илова кунед…",
     "replyTo": "Ҷавоб ба {{name}}",
     "counter": "{{number}} аз {{max}}",
     "tooLong": "Матн хеле дароз аст",
-    "send": "Фиристодан",
+    "send": "Нашр",
     "sending": "Фиристода мешавад",
     "errors": {
       "noAnswer": "Сервер ҷавоб надод. Шояд коммент аллакай навишта шудааст: пеш аз такрор рӯйхатро санҷед.",
