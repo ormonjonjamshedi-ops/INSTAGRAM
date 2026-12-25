@@ -102,7 +102,7 @@ GET    /api/me/stories/archive         200 { items: StoryView[], nextCursor }
 ## Tasks
 
 **PR 1, шохаи `work/2026-12-25-012-stories-db`**
-- [ ] T1 — Ҷадвалҳо, migration ва тести он · AC: 012-AC18, 012-AC20 (қисми база) · files: backend/prisma/, backend/tests/database.test.ts
+- [x] T1 — Ҷадвалҳо, migration ва тести он · AC: 012-AC18, 012-AC20 (қисми база) · files: backend/prisma/, backend/tests/database.test.ts
 
 **PR 2, шохаи `work/2026-12-25-012-stories`**
 - [ ] T2 — Ҳуқуқ ва файл: `core/access.ts`, модули `media`, тозакунӣ, D6 · AC: 012-AC4, 012-AC14, 012-AC17, 012-AC24, 012-AC26, 012-AC27 · files: backend/src/core/access.ts, backend/src/modules/media/, backend/src/modules/posts/posts.service.ts, backend/src/modules/users/users.service.ts
@@ -163,3 +163,4 @@ Must NOT:
 ## Log
 - 2026-12-25 — сохта шуд, аз рӯи `main` 053d376. Тасдиқ нашудааст.
 - 2026-12-25 — тасдиқи Муҳаммадалӣ («Утверждаю»), spec ва план якҷоя.
+- 2026-12-25 — T1 иҷро шуд: `Story`, `StoryView`, migration ва се тест.
