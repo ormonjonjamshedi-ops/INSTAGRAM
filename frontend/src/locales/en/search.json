@@ -1,0 +1,12 @@
+{
+  "placeholder": "Name, username or #hashtag",
+  "people": "People",
+  "noPeople": "No people found",
+  "tags": "Hashtags",
+  "noTags": "No hashtags found",
+  "posts": "Posts: {{number}}",
+  "noPosts": "No posts with this hashtag",
+  "loading": "Loading",
+  "failed": "The list did not load",
+  "retry": "Try again"
+}

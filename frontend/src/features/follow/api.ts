@@ -22,9 +22,10 @@ export type List<T> = {
 
 /** Список людей, который приходит частями: сначала 10, потом «показать ещё». */
 function useList<T>(key: string, path: string, limit: number): List<T> {
+  const start = `${path}${path.includes('?') ? '&' : '?'}limit=${limit}`; // у поиска в адресе уже есть ?q=
   const query = useInfiniteQuery({
     queryKey: [key, path, limit],
-    queryFn: ({ pageParam }) => api<Page<T>>(`${path}?limit=${limit}${pageParam && `&cursor=${pageParam}`}`),
+    queryFn: ({ pageParam }) => api<Page<T>>(`${start}${pageParam && `&cursor=${pageParam}`}`),
     initialPageParam: '',
     getNextPageParam: (page) => page.nextCursor,
     retry: false, // на странице есть своя кнопка «Ещё раз»

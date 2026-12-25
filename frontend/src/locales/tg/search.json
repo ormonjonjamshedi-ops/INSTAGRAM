@@ -1,0 +1,12 @@
+{
+  "placeholder": "Ном, username ё #hashtag",
+  "people": "Одамон",
+  "noPeople": "Одам ёфт нашуд",
+  "tags": "Hashtag",
+  "noTags": "Hashtag ёфт нашуд",
+  "posts": "Постҳо: {{number}}",
+  "noPosts": "Бо ин hashtag пост нест",
+  "loading": "Бор мешавад",
+  "failed": "Рӯйхат бор нашуд",
+  "retry": "Аз нав"
+}

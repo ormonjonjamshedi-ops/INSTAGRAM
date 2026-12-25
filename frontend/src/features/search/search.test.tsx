@@ -44,7 +44,7 @@ describe('the page of search', () => {
     await userEvent.type(await field(), 'b');
     const people = within(await part('Одамон'));
     expect((await people.findByRole('link', { name: /bobur/ })).getAttribute('href')).toBe('/u/bobur');
-    expect(people.getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual(['Дархост рафт: bobur']);
+    expect(people.getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual(['Дархост фиристода шуд: bobur']);
   });
 
   it('[014-AC3] a follow changes the button in the results', async () => {
@@ -80,6 +80,7 @@ describe('the page of search', () => {
 
   it('[014-AC6] # alone is not a search yet', async () => {
     openSite(`/search?q=${encodeURIComponent('#')}`);
+    await field();
     expect(await main().findByText('Ҳоло пост нест')).toBeDefined();
   });
 
@@ -154,6 +155,13 @@ describe('the page of search', () => {
     expect(await tags.findByRole('link', { name: /#baby/ })).toBeDefined();
   });
 
+  it('[014-AC16] speaks the language of the person', async () => {
+    localStorage.setItem('lahza.lang', 'ru');
+    openSite('/search?q=b');
+    expect(await screen.findByRole('region', { name: 'Люди' })).toBeDefined();
+    expect(await screen.findByText('Хештеги не найдены')).toBeDefined();
+  });
+
   it('[014-AC15] the field takes at most 100 characters', async () => {
     openSite('/search');
     expect((await field()).maxLength).toBe(100);
@@ -173,7 +181,7 @@ describe('the page of a hashtag', () => {
   it('[014-AC13] empty, error with a retry', async () => {
     server.answers[path] = noNetwork;
     openSite('/tags/кӯҳ');
-    await main().findByRole('alert');
+    await screen.findByRole('alert');
     server.answers[path] = list([]);
     await userEvent.click(main().getByRole('button', { name: 'Аз нав' }));
     expect(await main().findByText('Бо ин hashtag пост нест')).toBeDefined();
