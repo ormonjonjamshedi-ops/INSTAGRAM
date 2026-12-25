@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "prisma generate && tsx src/prepare-db.ts && tsx watch src/server.ts",
+    "demo": "prisma generate && tsx src/prepare-db.ts && tsx src/demo/run-demo.ts",
     "build": "prisma generate && tsc -p tsconfig.build.json",
     "start": "node dist/prepare-db.js && node dist/server.js",
     "typecheck": "prisma generate && tsc --noEmit -p tsconfig.json",

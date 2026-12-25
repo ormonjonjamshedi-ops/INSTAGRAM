@@ -12,3 +12,5 @@ services:
         value: "24"
       - key: DATABASE_URL
         sync: false
+      - key: DEMO_PASSWORD
+        sync: false

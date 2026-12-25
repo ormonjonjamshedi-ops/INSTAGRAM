@@ -5,7 +5,7 @@ import { fullNameRule, phoneRule, usernameRule } from '../../core/user-rules.js'
 const MIN_PASSWORD = 8;
 
 const email = z.string().trim().toLowerCase().pipe(z.email());
-const newPassword = z.string().min(MIN_PASSWORD);
+export const newPassword = z.string().min(MIN_PASSWORD);
 
 // strictObject refuses fields we do not know, for example role: "ADMIN".
 export const registerRules = z.strictObject({

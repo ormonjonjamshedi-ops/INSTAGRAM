@@ -2,6 +2,7 @@
 import { createApp } from './app.js';
 import { loadConfig, loadEnvFile } from './core/config.js';
 import { prisma } from './core/prisma.js';
+import { startDemo } from './demo/start-demo.js';
 import { startCleaner } from './modules/media/media.cleaner.js';
 
 try {
@@ -23,6 +24,7 @@ try {
 
     console.log(`API listening on port ${config.port}`);
     startCleaner(prisma());
+    if (config.demoPassword) void startDemo(prisma(), config.demoPassword); // the server works while the data is being added
   });
 } catch (error) {
   console.error((error as Error).message);
