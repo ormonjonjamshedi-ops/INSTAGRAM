@@ -1,7 +1,9 @@
 // Like посту. Количество считает toPostViews, здесь только поставить и забрать.
 import { canReactToPost, canViewPost } from '../../core/access.js';
 import { AppError } from '../../core/errors.js';
+import { makeCursor, type Page } from '../../core/page.js';
 import { Prisma, type PrismaClient } from '../../generated/prisma/client.js';
+import { personFieldsFor, toPerson } from '../follows/follows.service.js';
 
 const notFound = () => new AppError(404, 'NOT_FOUND');
 
@@ -23,4 +25,24 @@ export async function likePost(db: PrismaClient, myId: string, postId: string): 
 /** Права не проверяем: свой like можно забрать всегда. */
 export async function unlikePost(db: PrismaClient, myId: string, postId: string): Promise<void> {
   await db.postLike.deleteMany({ where: { userId: myId, postId } });
+}
+
+/** Кто поставил like: новые сверху. Кто не видит пост, не видит и этот список. */
+export async function listLikers(db: PrismaClient, myId: string, postId: string, { limit, after }: Page) {
+  if (!(await canViewPost(db, myId, postId))) throw notFound();
+  const rows = await db.postLike.findMany({
+    where: {
+      postId,
+      ...(after && { OR: [{ createdAt: { lt: after.date } }, { createdAt: after.date, userId: { lt: after.id } }] }),
+    },
+    orderBy: [{ createdAt: 'desc' }, { userId: 'desc' }],
+    take: limit + 1, // одна лишняя строка показывает, что есть ещё страница
+    select: { createdAt: true, user: { select: personFieldsFor(myId) } },
+  });
+  const shown = rows.slice(0, limit);
+  const last = shown.at(-1);
+  return {
+    items: shown.map((row) => toPerson(row.user)),
+    nextCursor: rows.length > limit && last ? makeCursor({ date: last.createdAt, id: last.user.id }) : null,
+  };
 }

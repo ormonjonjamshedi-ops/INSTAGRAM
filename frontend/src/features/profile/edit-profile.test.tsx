@@ -104,11 +104,11 @@ describe('edit profile', () => {
     server.answers['PATCH /me'] = () => new Promise((resolve) => { finish = resolve; });
     await open();
     await save();
-    await userEvent.click(within(screen.getByRole('navigation')).getByRole('link', { name: 'Reels' }));
+    await userEvent.click(within(screen.getByRole('navigation')).getByRole('link', { name: 'Ҷустуҷӯ' }));
     finish(Response.json({ user: { ...server.me, username: 'late' } }));
     await within(screen.getByRole('complementary')).findByText('late');
     await new Promise((done) => setTimeout(done, 50));
-    expect(address()).toBe('/reels');
+    expect(address()).toBe('/search');
   });
 
   it('[003-AC28] no connection: an error, the text stays, nothing looks saved', async () => {

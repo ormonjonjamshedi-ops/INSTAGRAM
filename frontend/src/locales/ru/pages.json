@@ -2,9 +2,6 @@
   "home": {
     "story": "Ваша история"
   },
-  "reels": {
-    "empty": "Пока нет reels"
-  },
   "messages": {
     "list": "Список чатов",
     "chat": "Чат",

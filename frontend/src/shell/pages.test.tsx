@@ -91,7 +91,7 @@ describe('pages', () => {
 
   it('[024-AC6] reels', async () => {
     await open('/reels');
-    expect(main().getByText('Ҳоло reels нест')).toBeDefined();
+    expect(await main().findByText('Ҳоло reels нест')).toBeDefined();
   });
 
   it('[024-AC7] messages has a list and a chat', async () => {
@@ -127,7 +127,7 @@ describe('pages', () => {
     expect(main().getByText('Anna Karimova')).toBeDefined();
     expect(main().getAllByRole('listitem').map((li) => li.textContent)).toEqual(['0 пост', '0 обуначӣ', '0 обуна']);
 
-    const texts = { Постҳо: 'Ҳоло пост нест', Репостҳо: 'Ҳоло репост нест', Захирашуда: 'Ҳоло захира нест' };
+    const texts = { Постҳо: 'Ҳоло пост нест', Reels: 'Ҳоло reels нест', Репостҳо: 'Ҳоло репост нест', Захирашуда: 'Ҳоло захира нест', Писандида: 'Ҳоло ба ягон reel like намондаед' };
     expect(main().getAllByRole('tab').map((tab) => tab.textContent)).toEqual(Object.keys(texts));
     for (const [name, text] of Object.entries(texts)) {
       await userEvent.click(main().getByRole('tab', { name }));
