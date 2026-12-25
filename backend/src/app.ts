@@ -13,6 +13,8 @@ import { feedRoutes } from './modules/feed/feed.routes.js';
 import { healthRoutes } from './modules/health/health.routes.js';
 import { likeRoutes } from './modules/likes/likes.routes.js';
 import { liveRoutes } from './modules/live/live.routes.js';
+import { livesRoutes } from './modules/lives/lives.routes.js';
+import type { VideoRooms } from './modules/lives/video-rooms.js';
 import { mediaRoutes } from './modules/media/media.routes.js';
 import { notificationRoutes } from './modules/notifications/notifications.routes.js';
 import { postRoutes, userPostRoutes } from './modules/posts/posts.routes.js';
@@ -25,7 +27,7 @@ import { myStoryRoutes, storyRoutes, userStoryRoutes } from './modules/stories/s
 import { searchRoutes } from './modules/search/search.routes.js';
 import { usersRoutes } from './modules/users/users.routes.js';
 
-export function createApp(db = prisma(), appOrigin = 'http://localhost:5173'): Express {
+export function createApp(db = prisma(), appOrigin = 'http://localhost:5173', videoRooms?: VideoRooms): Express {
   const app = express();
   app.disable('x-powered-by'); // do not tell visitors which framework we use
   app.use('/api', checkOrigin(appOrigin));
@@ -59,6 +61,7 @@ export function createApp(db = prisma(), appOrigin = 'http://localhost:5173'): E
   app.use('/api/conversations', conversationRoutes(db));
   app.use('/api/messages', messageRoutes(db));
   app.use('/api/live', liveRoutes(db));
+  app.use('/api/lives', livesRoutes(db, appOrigin, videoRooms));
   app.use('/api/reels', reelRoutes(db));
   app.use('/api/users', userReelRoutes(db));
   app.use('/api/stories', storyRoutes(db));
