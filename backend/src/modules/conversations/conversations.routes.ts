@@ -9,7 +9,8 @@ import {
   groupEditRules, groupRules, membersRules, messageRules, openRules, reactionRules, readBox, readPart, readRules,
 } from './conversations.schema.js';
 import {
-  acceptConversation, countConversations, declineConversation, getConversation, listConversations, openConversation, readConversation, startTyping,
+  acceptConversation, clearConversation, countConversations, declineConversation, getConversation, listConversations, muteConversation,
+  openConversation, readConversation, startTyping,
 } from './conversations.service.js';
 import { addMembers, createGroup, editGroup, listMembers, removeMember } from './groups.service.js';
 import { deleteMessage, listMessages, sendMessage } from './messages.service.js';
@@ -90,6 +91,24 @@ export function conversationRoutes(db: PrismaClient): Router {
   router.put('/:id/read', async (req, res) => {
     const me = res.locals.user as Me;
     await readConversation(db, me.id, readId(req.params.id), check(readRules, req.body).number);
+    res.status(204).end();
+  });
+
+  router.put('/:id/mute', async (req, res) => {
+    const me = res.locals.user as Me;
+    await muteConversation(db, me.id, readId(req.params.id), true);
+    res.status(204).end();
+  });
+
+  router.delete('/:id/mute', async (req, res) => {
+    const me = res.locals.user as Me;
+    await muteConversation(db, me.id, readId(req.params.id), false);
+    res.status(204).end();
+  });
+
+  router.delete('/:id', async (req, res) => {
+    const me = res.locals.user as Me;
+    await clearConversation(db, me.id, readId(req.params.id));
     res.status(204).end();
   });
 

@@ -60,7 +60,7 @@ WebSocket        + { type: 'typing', conversationId, userId }
 ## Tasks
 
 - [x] T1 — «Менависад…» ва @ном дар паём · AC: 033-AC1, 033-AC2, 033-AC3 · files: backend/src/modules/conversations/, backend/src/modules/live/live.hub.ts, backend/tests/messages-more.test.ts, frontend/src/features/messages/, frontend/src/features/post/linked-text.tsx, frontend/src/locales/
-- [ ] T2 — Хомӯш ва нест кардани сӯҳбат · AC: 033-AC4, 033-AC5, 033-AC6, 033-AC7, 033-AC16 · files: backend/prisma/, backend/src/core/access.ts, backend/src/modules/conversations/, backend/src/modules/media/media.service.ts, backend/tests/messages-more.test.ts, frontend/src/features/messages/, frontend/src/locales/
+- [x] T2 — Хомӯш ва нест кардани сӯҳбат · AC: 033-AC4, 033-AC5, 033-AC6, 033-AC7, 033-AC16 · files: backend/prisma/, backend/src/core/access.ts, backend/src/modules/conversations/, backend/src/modules/media/media.service.ts, backend/tests/messages-more.test.ts, frontend/src/features/messages/, frontend/src/locales/
 - [ ] T3 — Фиристодан ба дигарӣ · AC: 033-AC8, 033-AC9, 033-AC10, 033-AC16 · files: backend/prisma/, backend/src/modules/conversations/, backend/tests/messages-more.test.ts, frontend/src/features/messages/, frontend/src/locales/
 - [ ] T4 — «1 бор», сервер: фиристодан, кушодан, нест кардани файл · AC: 033-AC9, 033-AC12, 033-AC13, 033-AC14, 033-AC15 · files: backend/prisma/, backend/src/modules/conversations/, backend/src/modules/media/, backend/tests/once.test.ts
 - [ ] T5 — «1 бор», сайт: интихоб, «Дидан», «Дида шуд» · AC: 033-AC11, 033-AC12, 033-AC13, 033-AC15, 033-AC16 · files: frontend/src/features/messages/, frontend/src/locales/

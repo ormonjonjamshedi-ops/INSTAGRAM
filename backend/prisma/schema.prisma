@@ -288,6 +288,8 @@ model ConversationMember {
   wasWritten     Boolean      @default(false) // has the other person written to me?
   hiddenUpTo     Int          @default(0) // I do not see messages up to this number
   readUpTo       Int          @default(0) // I have read messages up to this number
+  clearedUpTo    Int          @default(0) // I have deleted the conversation from my list, with the messages up to this number
+  isMuted        Boolean      @default(false)
   seat           Int          @default(autoincrement()) // who came earlier has a smaller one; the smallest is the admin of the group
   conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -307,6 +309,7 @@ model Message {
   storyId        String? // empty also when the story is deleted
   event          GroupEvent? // only for EVENT; the sender is who did it
   targetId       String? // whom he added or removed
+  isForwarded    Boolean           @default(false) // copied from another conversation
   createdAt      DateTime          @default(now())
   conversation   Conversation      @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   sender         User?             @relation("Sender", fields: [senderId], references: [id], onDelete: SetNull)

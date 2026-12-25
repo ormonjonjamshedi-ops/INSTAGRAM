@@ -77,14 +77,20 @@ export const unblockedMessages = (viewerId: string): Prisma.MessageWhereInput =>
   ],
 });
 
-/** May I see this message? Only a member, and not what was hidden after "decline" or was written before he came to the group. */
+/**
+ * A member does not see the messages up to this number. `hiddenUpTo`: what was hidden after "decline" or was written
+ * before he came to the group. `clearedUpTo`: what he has deleted from his list himself.
+ */
+export const hiddenFor = (member: { hiddenUpTo: number; clearedUpTo: number }): number => Math.max(member.hiddenUpTo, member.clearedUpTo);
+
+/** May I see this message? Only a member, and only what is not hidden for him. */
 export async function canViewMessage(db: PrismaClient, viewerId: string, messageId: string): Promise<boolean> {
   const message = await db.message.findFirst({
     where: { AND: [{ id: messageId, conversation: openTalks(viewerId) }, unblockedMessages(viewerId)] },
-    select: { number: true, conversation: { select: { members: { where: { userId: viewerId }, select: { hiddenUpTo: true } } } } },
+    select: { number: true, conversation: { select: { members: { where: { userId: viewerId }, select: { hiddenUpTo: true, clearedUpTo: true } } } } },
   });
   const me = message?.conversation.members[0];
-  return me !== undefined && message!.number > me.hiddenUpTo;
+  return me !== undefined && message!.number > hiddenFor(me);
 }
 
 /**

@@ -38,6 +38,7 @@ export type Conversation = {
   isRequest: boolean;
   writing: 'OPEN' | 'WAIT' | 'GONE'; // WAIT = a private account has not accepted my first message yet
   isUnread: boolean;
+  isMuted?: boolean; // an older server does not send it
   last: Message | null;
   seenId: string | null; // my last message that the other person has read
 };
@@ -122,6 +123,31 @@ export function useAnswerChat(id: string, onAnswered: (answer: 'accept' | 'decli
     mutationFn: (answer: 'accept' | 'decline') => api(`/conversations/${id}/${answer}`, { method: 'POST' }),
     onSuccess: (_nothing, answer) => {
       onAnswered(answer);
+      refreshConversation(client, id);
+    },
+  });
+}
+
+/** Muted: messages come as before, but the menu does not count them. */
+export function useMute(id: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (isMuted: boolean) => api(`/conversations/${id}/mute`, { method: isMuted ? 'PUT' : 'DELETE' }),
+    onSuccess: async (_nothing, isMuted) => {
+      client.setQueryData<Conversation>(['conversation', id], (old) => old && { ...old, isMuted });
+      await client.invalidateQueries({ queryKey: ['conversations'] });
+    },
+  });
+}
+
+/** Deletes the conversation from my list, the other person keeps it. */
+export function useClearChat(id: string, onCleared: () => void) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => api(`/conversations/${id}`, { method: 'DELETE' }),
+    onSuccess: () => {
+      onCleared();
+      client.removeQueries({ queryKey: ['messages', id] }); // the old messages must not appear for a moment later
       refreshConversation(client, id);
     },
   });

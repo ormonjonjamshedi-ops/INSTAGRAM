@@ -20,7 +20,7 @@ export async function saveFile(
 /**
  * Finds a file that the viewer may see, without its bytes.
  * An avatar is for everyone whom its owner has not blocked, the file of a post, a comment, a message, a story or a group is for those who see it,
- * any other file is only for its owner.
+ * any other file is only for its owner. The owner of a file in a message follows the rule of the message too.
  */
 export async function findFile(db: PrismaClient, viewerId: string, id: string) {
   const file = await db.media.findUnique({
@@ -33,7 +33,7 @@ export async function findFile(db: PrismaClient, viewerId: string, id: string) {
     },
   });
   const maySee = file && (
-    file.ownerId === viewerId || file.avatarOf?.blocked.length === 0
+    (file.ownerId === viewerId && !file.messageId) || file.avatarOf?.blocked.length === 0
     || (file.postId && await canViewPost(db, viewerId, file.postId))
     || (file.messageId && await canViewMessage(db, viewerId, file.messageId))
     || (file.commentId && await canViewComment(db, viewerId, file.commentId))

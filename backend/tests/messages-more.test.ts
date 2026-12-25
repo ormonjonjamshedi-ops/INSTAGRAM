@@ -2,7 +2,7 @@
 import { randomUUID } from 'node:crypto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { db, newUser, png, upload, type TestUser } from './support/people.js';
-import { box, counts, follow, messages, open, see, send, write } from './support/talk.js';
+import { box, counts, messages, open, see, send, write } from './support/talk.js';
 
 let anna: TestUser;
 let bobur: TestUser;

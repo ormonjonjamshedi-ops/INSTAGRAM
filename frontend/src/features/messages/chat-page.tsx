@@ -11,6 +11,7 @@ import { mainButton, quietButton } from '../../shared/ui/button-style';
 import { isStatus } from '../post/api';
 import { profilePath } from '../profile/use-profile';
 import { useAnswerChat, useConversation, type Conversation } from './api';
+import { ChatMenu } from './chat-menu';
 import { Composer } from './composer';
 import { useFileSending, type FileSending } from './use-file-sending';
 import { GroupAvatar } from './group-avatar';
@@ -75,7 +76,8 @@ const Middle = ({ children }: { children: ReactNode }) => (
   <div className="m-auto flex flex-col items-center gap-4 p-4 text-center">{children}</div>
 );
 
-function Header({ conversation: { id, person, group, isRequest } }: { conversation: Conversation }) {
+function Header({ conversation }: { conversation: Conversation }) {
+  const { id, person, group, isRequest } = conversation;
   const { t } = useTranslation('messages');
   const [isOpen, setIsOpen] = useState(false); // the window of the group
   const back = t('back');
@@ -106,6 +108,7 @@ function Header({ conversation: { id, person, group, isRequest } }: { conversati
       {!group && (person
         ? <Link href={profilePath(person.username)} className="flex min-w-0 items-center gap-3 hover:opacity-70">{name}</Link>
         : <div className="flex min-w-0 items-center gap-3">{name}</div>)}
+      {!isRequest && <ChatMenu conversation={conversation} />}
     </header>
   );
 }
