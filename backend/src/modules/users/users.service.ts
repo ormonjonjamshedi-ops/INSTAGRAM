@@ -32,7 +32,8 @@ export async function setAvatar(db: PrismaClient, id: string, mediaId: string | 
     const [user] = await tx.$queryRaw<{ avatarId: string | null }[]>`SELECT "avatarId" FROM "User" WHERE "id" = ${id} FOR UPDATE`;
     if (mediaId) {
       const file = await tx.media.findFirst({
-        where: { id: mediaId, ownerId: id, postId: null, messageId: null, commentId: null, story: null, kind: 'IMAGE' }, select: { id: true },
+        where: { id: mediaId, ownerId: id, postId: null, messageId: null, commentId: null, groupPhotoOf: null, story: null, kind: 'IMAGE' },
+        select: { id: true },
       });
       if (!file) throw new AppError(404, 'NOT_FOUND');
     }
@@ -46,7 +47,7 @@ export async function setAvatar(db: PrismaClient, id: string, mediaId: string | 
 
 /**
  * The database removes the posts, comments, likes and all the rest itself (onDelete: Cascade).
- * Only the messages stay: the other person still reads them.
+ * Only the messages and the photo of a group stay: the others still see them.
  */
 export async function deleteMe(db: PrismaClient, id: string, password: string): Promise<void> {
   const { passwordHash } = await db.user.findUniqueOrThrow({ where: { id }, select: { passwordHash: true } });
@@ -59,7 +60,7 @@ export async function deleteMe(db: PrismaClient, id: string, password: string): 
       SELECT "id" FROM "Conversation"
       WHERE "id" IN (SELECT "conversationId" FROM "ConversationMember" WHERE "userId" = ${id})
       ORDER BY "id" FOR UPDATE`;
-    await tx.media.updateMany({ where: { ownerId: id, messageId: { not: null } }, data: { ownerId: null } });
+    await tx.media.updateMany({ where: { ownerId: id, OR: [{ messageId: { not: null } }, { groupPhotoOf: { isNot: null } }] }, data: { ownerId: null } });
     await tx.user.deleteMany({ where: { id } });
     // Nobody is left in these conversations.
     await tx.conversation.deleteMany({ where: { id: { in: mine.map((row) => row.id) }, members: { none: {} } } });

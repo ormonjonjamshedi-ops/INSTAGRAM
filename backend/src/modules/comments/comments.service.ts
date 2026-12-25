@@ -90,7 +90,7 @@ export async function addComment(db: PrismaClient, myId: string, postId: string,
 /** Puts my free photo into the comment. We do not say why a file is bad: nobody may learn about the files of others. */
 async function takePhoto(tx: Prisma.TransactionClient, myId: string, commentId: string, mediaId: string): Promise<void> {
   const { count } = await tx.media.updateMany({
-    where: { id: mediaId, ownerId: myId, postId: null, messageId: null, commentId: null, avatarOf: null, story: null, kind: 'IMAGE' },
+    where: { id: mediaId, ownerId: myId, postId: null, messageId: null, commentId: null, avatarOf: null, groupPhotoOf: null, story: null, kind: 'IMAGE' },
     data: { commentId },
   });
   if (count === 0) throw new AppError(400, 'VALIDATION_ERROR', { mediaId: 'INVALID' });

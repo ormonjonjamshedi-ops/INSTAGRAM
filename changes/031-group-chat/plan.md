@@ -62,9 +62,9 @@ DELETE /api/conversations/:id/members/:userId                            204   4
 ## Tasks
 
 ### Қадами 1: сервер
-- [ ] T1 — Сутунҳо ва навъи хабар; сӯҳбатҳои мавҷуда мемонанд · AC: 031-AC1, 031-AC8 · files: backend/prisma/, backend/tests/database.test.ts
-- [ ] T2 — Паёмҳо аз «дигарӣ» ба «дигарон», номи нависанда, блок дар гурӯҳ · AC: 031-AC4, 031-AC9, 031-AC10, 031-AC11, 031-AC13 · files: backend/src/core/access.ts, backend/src/modules/conversations/, backend/tests/groups.test.ts
-- [ ] T3 — Сохтан, илова, хориҷ, баромадан, ном ва сурат, хабарҳо, нест кардани аккаунт · AC: 031-AC1, 031-AC2, 031-AC3, 031-AC5, 031-AC6, 031-AC7, 031-AC8, 031-AC12, 031-AC15 · files: backend/src/modules/conversations/, backend/src/modules/media/, backend/src/modules/users/users.service.ts, backend/tests/groups.test.ts
+- [x] T1 — Сутунҳо ва навъи хабар; сӯҳбатҳои мавҷуда мемонанд · AC: 031-AC1, 031-AC8 · files: backend/prisma/, backend/tests/database.test.ts
+- [x] T2 — Паёмҳо аз «дигарӣ» ба «дигарон», номи нависанда, блок дар гурӯҳ · AC: 031-AC4, 031-AC9, 031-AC10, 031-AC11, 031-AC13 · files: backend/src/core/access.ts, backend/src/modules/conversations/, backend/tests/groups.test.ts
+- [x] T3 — Сохтан, илова, хориҷ, баромадан, ном ва сурат, хабарҳо, нест кардани аккаунт · AC: 031-AC1, 031-AC2, 031-AC3, 031-AC5, 031-AC6, 031-AC7, 031-AC8, 031-AC12, 031-AC15 · files: backend/src/modules/conversations/, backend/src/modules/media/, backend/src/modules/users/users.service.ts, backend/tests/groups.test.ts
 
 ### Қадами 2: сайт
 - [ ] T4 — «Гурӯҳи нав» ва гурӯҳ дар рӯйхат · AC: 031-AC1, 031-AC2, 031-AC3, 031-AC15 · files: frontend/src/features/messages/, frontend/src/locales/

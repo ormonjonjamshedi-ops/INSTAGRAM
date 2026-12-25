@@ -25,15 +25,16 @@ type Tx = Prisma.TransactionClient;
 
 /** Only for a message that I see. A stranger, a blocked person and a missing message get the same 404. */
 async function change(db: PrismaClient, myId: string, messageId: string, write: (tx: Tx, me: ConversationMember) => Promise<void>) {
-  const message = await db.message.findUnique({ where: { id: messageId }, select: { conversationId: true, number: true } });
+  const message = await db.message.findUnique({ where: { id: messageId }, select: { conversationId: true, number: true, kind: true } });
   if (!message) throw new AppError(404, 'NOT_FOUND');
 
   const readers = await db.$transaction(async (tx) => {
-    const { me, other } = await lockMembers(tx, myId, message.conversationId);
+    const { me, others } = await lockMembers(tx, myId, message.conversationId);
     const canSee = await tx.message.count({ where: { AND: [{ id: messageId }, visibleTo(me)] } });
     if (canSee === 0) throw new AppError(404, 'NOT_FOUND');
+    if (message.kind === 'EVENT') throw new AppError(403, 'FORBIDDEN'); // a line about the group is not a message of a person
     await write(tx, me);
-    return whoHears(message.number, myId, other);
+    return whoHears(message.number, myId, others);
   });
   tellChanged(message.conversationId, readers);
 }

@@ -53,7 +53,7 @@ export async function createStory(db: PrismaClient, myId: string, mediaId: strin
     // And the cleaner of old files must not remove this one now.
     await tx.$queryRaw`SELECT "id" FROM "Media" WHERE "id" = ${mediaId} AND "ownerId" = ${myId} FOR UPDATE`;
     const file = await tx.media.findFirst({
-      where: { id: mediaId, ownerId: myId, postId: null, messageId: null, commentId: null, avatarOf: null, story: null, kind: { not: 'AUDIO' } },
+      where: { id: mediaId, ownerId: myId, postId: null, messageId: null, commentId: null, avatarOf: null, groupPhotoOf: null, story: null, kind: { not: 'AUDIO' } },
       select: { id: true },
     });
     // We do not say why the file is bad: nobody may learn about the files of others.

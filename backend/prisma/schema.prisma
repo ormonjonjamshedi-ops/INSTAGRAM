@@ -36,6 +36,16 @@ enum MessageKind {
   FILE
   POST
   STORY // about a story; its text may be empty
+  EVENT // a line about the group, for example "Anna added Ivan"
+}
+
+enum GroupEvent {
+  CREATED
+  ADDED
+  REMOVED
+  LEFT
+  NAMED
+  PHOTO
 }
 
 enum ReportKind {
@@ -91,7 +101,8 @@ model User {
   following     Follow[]             @relation("Follower")
   followers     Follow[]             @relation("Target")
   conversations ConversationMember[]
-  messages      Message[]
+  messages      Message[]            @relation("Sender")
+  groupEvents   Message[]            @relation("EventTarget") // the lines about me
   reactions     MessageReaction[]
   blocked       Block[]              @relation("Blocker")
   blockedBy     Block[]              @relation("Blocked")
@@ -143,26 +154,27 @@ model Post {
 }
 
 model Media {
-  id          String     @id @default(uuid())
-  ownerId     String? // empty only in a message of a deleted account
-  postId      String?
-  messageId   String?    @unique
-  commentId   String?    @unique
-  position    Int        @default(0)
-  kind        MediaKind
-  mimeType    String
-  sizeBytes   Int
-  width       Int
-  height      Int
-  durationSec Float?
-  createdAt   DateTime   @default(now())
-  owner       User?      @relation("MediaOwner", fields: [ownerId], references: [id], onDelete: Cascade)
-  post        Post?      @relation(fields: [postId], references: [id], onDelete: Cascade)
-  message     Message?   @relation(fields: [messageId], references: [id], onDelete: Cascade)
-  comment     Comment?   @relation(fields: [commentId], references: [id], onDelete: Cascade)
-  avatarOf    User?      @relation("Avatar")
-  story       Story?
-  blob        MediaBlob?
+  id           String        @id @default(uuid())
+  ownerId      String? // empty only in a message or a group photo of a deleted account
+  postId       String?
+  messageId    String?       @unique
+  commentId    String?       @unique
+  position     Int           @default(0)
+  kind         MediaKind
+  mimeType     String
+  sizeBytes    Int
+  width        Int
+  height       Int
+  durationSec  Float?
+  createdAt    DateTime      @default(now())
+  owner        User?         @relation("MediaOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  post         Post?         @relation(fields: [postId], references: [id], onDelete: Cascade)
+  message      Message?      @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  comment      Comment?      @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  avatarOf     User?         @relation("Avatar")
+  groupPhotoOf Conversation? @relation("GroupPhoto")
+  story        Story?
+  blob         MediaBlob?
 
   @@index([postId, position])
   @@index([ownerId])
@@ -258,7 +270,11 @@ model Repost {
 
 model Conversation {
   id        String   @id @default(uuid())
-  pairKey   String?  @unique // the ids of the two people; empty for a group (later)
+  pairKey   String?  @unique // the ids of the two people; empty for a group
+  isGroup   Boolean  @default(false)
+  name      String? // only a group has it
+  photoId   String?  @unique
+  photo     Media?   @relation("GroupPhoto", fields: [photoId], references: [id], onDelete: SetNull)
   createdAt DateTime @default(now())
 
   members  ConversationMember[]
@@ -272,6 +288,7 @@ model ConversationMember {
   wasWritten     Boolean      @default(false) // has the other person written to me?
   hiddenUpTo     Int          @default(0) // I do not see messages up to this number
   readUpTo       Int          @default(0) // I have read messages up to this number
+  seat           Int          @default(autoincrement()) // who came earlier has a smaller one; the smallest is the admin of the group
   conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -288,9 +305,12 @@ model Message {
   text           String?
   postId         String?
   storyId        String? // empty also when the story is deleted
+  event          GroupEvent? // only for EVENT; the sender is who did it
+  targetId       String? // whom he added or removed
   createdAt      DateTime          @default(now())
   conversation   Conversation      @relation(fields: [conversationId], references: [id], onDelete: Cascade)
-  sender         User?             @relation(fields: [senderId], references: [id], onDelete: SetNull)
+  sender         User?             @relation("Sender", fields: [senderId], references: [id], onDelete: SetNull)
+  target         User?             @relation("EventTarget", fields: [targetId], references: [id], onDelete: SetNull)
   post           Post?             @relation(fields: [postId], references: [id], onDelete: SetNull)
   story          Story?            @relation(fields: [storyId], references: [id], onDelete: SetNull)
   file           Media?
@@ -300,6 +320,7 @@ model Message {
   @@index([senderId])
   @@index([postId])
   @@index([storyId])
+  @@index([targetId])
 }
 
 /// One person has one reaction to a message.

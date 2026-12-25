@@ -25,6 +25,19 @@ export type NewMessage = z.infer<typeof messageRules>;
 /** Exactly one emoji, also a long one like 👨‍👩‍👧. */
 export const reactionRules = z.strictObject({ emoji: z.string().regex(/^\p{RGI_Emoji}$/v) });
 
+const groupName = z.string()
+  .transform((typed) => typed.trim().replace(/\s+/g, ' ')) // the name is one line
+  .pipe(z.string().min(1).max(50).refine(hasNoZero));
+const people = z.array(z.uuid()).min(1).max(100); // the limit of a group is checked later, it has its own answer
+
+export const groupRules = z.strictObject({ id, name: groupName, userIds: people, mediaId: z.uuid().optional() });
+export type NewGroup = z.infer<typeof groupRules>;
+
+export const groupEditRules = z.strictObject({ name: groupName.optional(), mediaId: z.uuid().nullable().optional() });
+export type GroupEdit = z.infer<typeof groupEditRules>;
+
+export const membersRules = z.strictObject({ userIds: people });
+
 export const readRules = z.strictObject({ number: z.number().int().min(1).max(MAX_NUMBER) });
 
 /** Lists go from new to old. `before` is the number of the last message that the site already has. */

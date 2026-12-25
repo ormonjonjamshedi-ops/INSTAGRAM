@@ -5,10 +5,13 @@ import { check } from '../../core/check.js';
 import { AppError } from '../../core/errors.js';
 import { hasNoZero } from '../../core/user-rules.js';
 import type { PrismaClient } from '../../generated/prisma/client.js';
-import { messageRules, openRules, reactionRules, readBox, readPart, readRules } from './conversations.schema.js';
+import {
+  groupEditRules, groupRules, membersRules, messageRules, openRules, reactionRules, readBox, readPart, readRules,
+} from './conversations.schema.js';
 import {
   acceptConversation, countConversations, declineConversation, getConversation, listConversations, openConversation, readConversation,
 } from './conversations.service.js';
+import { addMembers, createGroup, editGroup, listMembers, removeMember } from './groups.service.js';
 import { deleteMessage, listMessages, sendMessage } from './messages.service.js';
 import { removeReaction, setReaction } from './reactions.service.js';
 
@@ -33,6 +36,33 @@ export function conversationRoutes(db: PrismaClient): Router {
   router.get('/counts', async (_req, res) => {
     const me = res.locals.user as Me;
     res.json(await countConversations(db, me.id));
+  });
+
+  router.post('/groups', async (req, res) => {
+    const me = res.locals.user as Me;
+    res.status(201).json({ conversation: await createGroup(db, me.id, check(groupRules, req.body)) });
+  });
+
+  router.patch('/:id/group', async (req, res) => {
+    const me = res.locals.user as Me;
+    res.json({ conversation: await editGroup(db, me.id, readId(req.params.id), check(groupEditRules, req.body)) });
+  });
+
+  router.get('/:id/members', async (req, res) => {
+    const me = res.locals.user as Me;
+    res.json({ items: await listMembers(db, me.id, readId(req.params.id)) });
+  });
+
+  router.post('/:id/members', async (req, res) => {
+    const me = res.locals.user as Me;
+    await addMembers(db, me.id, readId(req.params.id), check(membersRules, req.body).userIds);
+    res.status(204).end();
+  });
+
+  router.delete('/:id/members/:userId', async (req, res) => {
+    const me = res.locals.user as Me;
+    await removeMember(db, me.id, readId(req.params.id), readId(req.params.userId));
+    res.status(204).end();
   });
 
   router.get('/:id', async (req, res) => {

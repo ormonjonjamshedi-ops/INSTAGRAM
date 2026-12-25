@@ -19,7 +19,7 @@ export async function saveFile(
 
 /**
  * Finds a file that the viewer may see, without its bytes.
- * An avatar is for everyone whom its owner has not blocked, the file of a post, a comment, a message or a story is for those who see it,
+ * An avatar is for everyone whom its owner has not blocked, the file of a post, a comment, a message, a story or a group is for those who see it,
  * any other file is only for its owner.
  */
 export async function findFile(db: PrismaClient, viewerId: string, id: string) {
@@ -29,6 +29,7 @@ export async function findFile(db: PrismaClient, viewerId: string, id: string) {
       id: true, ownerId: true, postId: true, messageId: true, commentId: true, mimeType: true, sizeBytes: true,
       avatarOf: { select: { id: true, blocked: { where: { blockedId: viewerId }, select: { blockedId: true } } } }, // has he blocked me?
       story: { select: { id: true } },
+      groupPhotoOf: { select: { members: { where: { userId: viewerId }, select: { userId: true } } } }, // am I in the group?
     },
   });
   const maySee = file && (
@@ -36,6 +37,7 @@ export async function findFile(db: PrismaClient, viewerId: string, id: string) {
     || (file.postId && await canViewPost(db, viewerId, file.postId))
     || (file.messageId && await canViewMessage(db, viewerId, file.messageId))
     || (file.commentId && await canViewComment(db, viewerId, file.commentId))
+    || file.groupPhotoOf?.members.length === 1
     || (file.story && await canViewStory(db, viewerId, file.story.id))
     || (file.postId && await isReported(db, viewerId, { postId: file.postId }))
     || (file.commentId && await isReported(db, viewerId, { commentId: file.commentId }))
