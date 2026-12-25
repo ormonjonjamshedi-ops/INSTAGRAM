@@ -6,11 +6,12 @@ const css = readFileSync(new URL('./theme.css', `file://${import.meta.dirname.re
 
 /** The line with the colours of the ring of a new story (CR-017). */
 const ring = css.match(/--background-image-story-ring:[^;]*;/)?.[0];
-const withoutRing = css.replace(ring ?? '', '');
+const mine = css.match(/--background-image-my-message:[^;]*;/)?.[0]; // my own message (CR-028)
+const withoutGradients = css.replace(ring ?? '', '').replace(mine ?? '', '');
 
 describe('colours', () => {
-  it('[001-AC21] tokens are neutral except one blue accent, the red of a like and the ring of a story', () => {
-    const colors = [...withoutRing.matchAll(/#[0-9a-f]{6}\b/gi)].map((m) => m[0].toLowerCase());
+  it('[001-AC21] tokens are neutral except one blue accent, the red of a like, the ring of a story and my messages', () => {
+    const colors = [...withoutGradients.matchAll(/#[0-9a-f]{6}\b/gi)].map((m) => m[0].toLowerCase());
     const coloured = colors.filter((c) => !(c.slice(1, 3) === c.slice(3, 5) && c.slice(3, 5) === c.slice(5, 7)));
     expect(coloured.filter((c) => c === '#ff3040')).toHaveLength(1); // the same in light and dark
     const blue = [...new Set(coloured)].filter((c) => c !== '#ff3040');
@@ -27,6 +28,22 @@ describe('colours', () => {
     const files = readdirSync(src, { recursive: true, encoding: 'utf8' }).filter((f) => /(?<!\.test)\.tsx?$/.test(f));
     const coloured = files.filter((f) => /story-ring(?!')/.test(readFileSync(join(src, f), 'utf8')));
     expect(coloured.map((f) => f.replaceAll('\\', '/'))).toEqual(['features/stories/story-ring.tsx']);
+  });
+
+  it('[029-AC1] only my messages have the purple, and white can be read on both ends', () => {
+    const ends = mine?.match(/#[0-9a-f]{6}/g) ?? [];
+    expect(ends).toEqual(['#a033ff', '#3b5bff']);
+    for (const end of ends) {
+      const [r, g, b] = [1, 3, 5].map((i) => {
+        const part = parseInt(end.slice(i, i + 2), 16) / 255;
+        return part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4;
+      }) as [number, number, number];
+      expect(1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05)).toBeGreaterThanOrEqual(4.5);
+    }
+    const src = join(import.meta.dirname, '..');
+    const files = readdirSync(src, { recursive: true, encoding: 'utf8' }).filter((f) => /(?<!\.test)\.tsx?$/.test(f));
+    const users = files.filter((f) => readFileSync(join(src, f), 'utf8').includes('bg-my-message'));
+    expect(users.map((f) => f.replaceAll('\\', '/'))).toEqual(['features/messages/bubble-style.ts']);
   });
 
   it('[008-AC9] only the heart is red', () => {

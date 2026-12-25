@@ -92,6 +92,7 @@ model User {
   followers     Follow[]             @relation("Target")
   conversations ConversationMember[]
   messages      Message[]
+  reactions     MessageReaction[]
   blocked       Block[]              @relation("Blocker")
   blockedBy     Block[]              @relation("Blocked")
   reportsMade   Report[]             @relation("Reporter")
@@ -292,25 +293,39 @@ model ConversationMember {
 }
 
 model Message {
-  id             String       @id @default(uuid())
-  number         Int          @unique @default(autoincrement()) // a newer message has a bigger number
+  id             String            @id @default(uuid())
+  number         Int               @unique @default(autoincrement()) // a newer message has a bigger number
   conversationId String
   senderId       String? // empty when the account is deleted
   kind           MessageKind
   text           String?
   postId         String?
   storyId        String? // empty also when the story is deleted
-  createdAt      DateTime     @default(now())
-  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
-  sender         User?        @relation(fields: [senderId], references: [id], onDelete: SetNull)
-  post           Post?        @relation(fields: [postId], references: [id], onDelete: SetNull)
-  story          Story?       @relation(fields: [storyId], references: [id], onDelete: SetNull)
+  createdAt      DateTime          @default(now())
+  conversation   Conversation      @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender         User?             @relation(fields: [senderId], references: [id], onDelete: SetNull)
+  post           Post?             @relation(fields: [postId], references: [id], onDelete: SetNull)
+  story          Story?            @relation(fields: [storyId], references: [id], onDelete: SetNull)
   file           Media?
+  reactions      MessageReaction[]
 
   @@index([conversationId, number])
   @@index([senderId])
   @@index([postId])
   @@index([storyId])
+}
+
+/// One person has one reaction to a message.
+model MessageReaction {
+  messageId String
+  userId    String
+  emoji     String
+  createdAt DateTime @default(now())
+  message   Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([messageId, userId])
+  @@index([userId])
 }
 
 model Story {

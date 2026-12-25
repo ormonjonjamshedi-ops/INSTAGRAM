@@ -161,15 +161,16 @@ describe('a chat', () => {
     expect(frame.scrollTop).toBe(-300);
   });
 
-  it('[013-AC34] mine is blue on the right, the other one is grey on the left', async () => {
+  it('[013-AC34] [029-AC1] mine is purple and blue on the right, the other one is grey on the left', async () => {
     await openChat({}, [messageOf('2', { isMine: true }), messageOf('1')]);
     const [other, mine] = ['text 1', 'text 2'].map((text) => chat().getByText(text)) as [HTMLElement, HTMLElement];
-    expect(mine.className).toContain('bg-accent');
-    expect(mine.parentElement!.className).toContain('flex-row-reverse');
+    const rowOf = (text: HTMLElement) => text.closest<HTMLElement>('.group')!;
+    expect(mine.className).toContain('bg-my-message');
+    expect(rowOf(mine).className).toContain('flex-row-reverse');
     expect(other.className).toContain('bg-surface');
-    expect(other.parentElement!.className).not.toContain('flex-row-reverse');
-    expect(within(mine.parentElement!).getByText('Шумо')).toBeDefined(); // for a screen reader
-    expect(within(other.parentElement!).getByText('Bobur Aliev')).toBeDefined();
+    expect(rowOf(other).className).not.toContain('flex-row-reverse');
+    expect(within(rowOf(mine)).getByText('Шумо')).toBeDefined(); // for a screen reader
+    expect(within(rowOf(other)).getByText('Bobur Aliev')).toBeDefined();
   });
 
   it('[013-AC31] loading, an error with "again", no messages, a missing chat', async () => {

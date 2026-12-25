@@ -14,7 +14,11 @@ export type Message = {
   file: { id: string; kind: 'IMAGE' | 'VIDEO' | 'AUDIO'; url: string; width: number; height: number; durationSec: number | null } | null;
   post: PostLook | null; // null = I may not see it
   story: LoneStory | null; // null = I may not see it, or it is older than 24 hours
+  reactions?: Reaction[]; // the site can be newer than the server for some minutes, then it is missing
 };
+
+/** One person has one reaction to a message. */
+export type Reaction = { user: Card; isMine: boolean; emoji: string };
 
 /** The short look of a post. `isReel`: its only file is a video. */
 export type PostLook = { id: string; author: Card; caption: string; cover: { kind: 'IMAGE' | 'VIDEO'; url: string } | null; isReel: boolean };

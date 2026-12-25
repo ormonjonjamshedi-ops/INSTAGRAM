@@ -8,11 +8,13 @@ import { MessageBubble } from './message-bubble';
 import { useOutbox, type Outgoing } from './outbox';
 import { OutgoingBubble } from './outgoing-bubble';
 import { fullTime, isLongPause } from './time';
+import { UploadingFile } from './uploading-file';
+import type { FileSending } from './use-file-sending';
 import { useReading } from './use-reading';
 
-type MessageListProps = { conversation: Conversation; frame: RefObject<HTMLDivElement | null> };
+type MessageListProps = { conversation: Conversation; files: FileSending; frame: RefObject<HTMLDivElement | null> };
 
-export function MessageList({ conversation, frame }: MessageListProps) {
+export function MessageList({ conversation, files, frame }: MessageListProps) {
   const { t } = useTranslation('messages');
   const { id, person, seenId } = conversation;
   const { data, isFetching, isFetchingNextPage, isFetchNextPageError, hasNextPage, fetchNextPage, refetch } = useMessages(id);
@@ -46,18 +48,19 @@ export function MessageList({ conversation, frame }: MessageListProps) {
             <button type="button" className={quietButton} onClick={() => void (data ? fetchNextPage() : refetch())}>{t('retry')}</button>
           </div>
         )}
-        {data && messages.length + outgoing.length === 0 && <p className="m-auto text-sm text-muted">{t('noMessages')}</p>}
+        {data && messages.length + outgoing.length + files.items.length === 0 && <p className="m-auto text-sm text-muted">{t('noMessages')}</p>}
         <ol className="flex flex-col gap-1">
           {messages.map((message, i) => (
             <li key={message.id}>
               <TimeBefore message={message} before={messages[i - 1]} />
-              <MessageBubble conversationId={id} person={person} message={message} isLastOfGroup={messages[i + 1]?.isMine !== message.isMine} />
+              <MessageBubble conversationId={id} person={person} canReact={person !== null && !conversation.isRequest} message={message} isLastOfGroup={messages[i + 1]?.isMine !== message.isMine} />
               {message.id === seenId && <p className="pt-1 pr-2 text-right text-xs text-muted">{t('seen')}</p>}
             </li>
           ))}
           {outgoing.map((item) => (
             <li key={item.id}><OutgoingBubble item={item} onRetry={() => outbox.retry(item)} onRemove={() => outbox.remove(item.id)} /></li>
           ))}
+          {files.items.map((item) => <UploadingFile key={item.key} item={item} onCancel={() => files.take(item.key)} onRetry={() => files.retry(item.key)} />)}
         </ol>
       </div>
     </div>

@@ -21,12 +21,15 @@ export type MessageView = {
   file: { id: string; kind: MediaKind; url: string; width: number; height: number; durationSec: number | null } | null;
   post: MessagePost | null; // null in a message with a post: the viewer may not see it, or it is deleted
   story: LoneStory | null; // the same; after 24 hours only its author sees it
+  reactions: { user: Person; isMine: boolean; emoji: string }[]; // one person has one, the oldest is the first
 };
+
+type Person = { id: string; username: string; fullName: string; avatarUrl: string | null };
 
 /** The short look of a post inside a message. */
 type MessagePost = {
   id: string;
-  author: { id: string; username: string; fullName: string; avatarUrl: string | null };
+  author: Person;
   caption: string;
   cover: { kind: MediaKind; url: string } | null;
   isReel: boolean; // its only file is a video
@@ -42,17 +45,23 @@ export async function toMessageViews(db: PrismaClient, viewerId: string, ids: st
     select: {
       id: true, number: true, senderId: true, createdAt: true, kind: true, text: true, postId: true, storyId: true,
       file: { select: { id: true, kind: true, width: true, height: true, durationSec: true } },
+      reactions: {
+        orderBy: { createdAt: 'asc' },
+        // Never add the email, the phone or the birthday here.
+        select: { emoji: true, user: { select: { id: true, username: true, fullName: true, avatarId: true } } },
+      },
     },
   });
   const posts = await findPosts(db, viewerId, rows.flatMap((row) => row.postId ?? []));
   const stories = await findStories(db, viewerId, rows.flatMap((row) => row.storyId ?? []));
-  const views = new Map(rows.map(({ senderId, createdAt, postId, storyId, file, ...message }) => [message.id, {
+  const views = new Map(rows.map(({ senderId, createdAt, postId, storyId, file, reactions, ...message }) => [message.id, {
     ...message,
     isMine: senderId === viewerId,
     createdAt: createdAt.toISOString(),
     file: file && { ...file, url: `/api/media/${file.id}` },
     post: posts.get(postId ?? '') ?? null,
     story: stories.get(storyId ?? '') ?? null,
+    reactions: reactions.map(({ emoji, user: { avatarId, ...user } }) => ({ emoji, isMine: user.id === viewerId, user: { ...user, avatarUrl: mediaUrl(avatarId) } })),
   }]));
   return ids.flatMap((id) => views.get(id) ?? []);
 }

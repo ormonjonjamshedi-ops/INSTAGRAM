@@ -3,7 +3,8 @@
 /*
   Only these colours exist in the site (R-049): white, black, grey, one blue,
   one red that only the heart of a like uses (CR-011),
-  and the colours of our logo in the ring of a new story (CR-017).
+  the colours of our logo in the ring of a new story (CR-017),
+  and the purple of my own messages (CR-028).
   Use them as classes: bg-surface, text-muted, border-border, text-accent ...
 */
 @theme {
@@ -21,6 +22,9 @@
 
   /* From the bottom left to the top right: yellow, orange, pink, purple. The same in light and dark. */
   --background-image-story-ring: linear-gradient(45deg, #fbb034, #f4622e 35%, #dc2a72 65%, #8a35c4);
+
+  /* My message (CR-028): from purple to blue. White text can be read on both ends. The same in light and dark. */
+  --background-image-my-message: linear-gradient(160deg, #a033ff, #3b5bff);
 
   /* A pressed heart grows a little and comes back. */
   --animate-like: like 0.3s ease-out;

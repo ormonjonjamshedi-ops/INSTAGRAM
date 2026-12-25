@@ -1,6 +1,6 @@
-// One message in a chat. My own message can be deleted.
-import { Trash2 } from 'lucide-react';
-import { useState } from 'react';
+// One message in a chat, with its reactions. My own message can be deleted.
+import { Smile, Trash2 } from 'lucide-react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Avatar } from '../../shared/ui/avatar';
 import { Dialog } from '../../shared/ui/dialog';
@@ -9,32 +9,67 @@ import { DeleteQuestion } from '../post/delete-question';
 import { useDeleteMessage, type Message } from './api';
 import { rowStyle } from './bubble-style';
 import { MessageContent } from './message-content';
+import { ReactionBar } from './reaction-bar';
+import { Reactions } from './reactions';
+import { useReact } from './use-react';
+import { useTouch } from './use-touch';
 
 type MessageBubbleProps = {
   conversationId: string;
   person: Card | null;
   message: Message;
+  canReact: boolean;
   isLastOfGroup: boolean; // the small photo stands only at the last message of a person
 };
 
-export function MessageBubble({ conversationId, person, message, isLastOfGroup }: MessageBubbleProps) {
+export function MessageBubble({ conversationId, person, message, canReact, isLastOfGroup }: MessageBubbleProps) {
   const { t } = useTranslation('messages');
   const [isAsking, setIsAsking] = useState(false); // "delete it?"
-  const { isMine } = message;
+  const [place, setPlace] = useState<DOMRect | null>(null); // where the row of emojis stands, null = it is closed
+  const content = useRef<HTMLDivElement>(null);
+  const { mine, hasFailed, press } = useReact(conversationId, message);
+  const { isMine, kind, file, reactions = [] } = message;
+
+  const openBar = () => setPlace(content.current!.firstElementChild!.getBoundingClientRect());
+  const touch = useTouch({
+    // A video, a post and a story have their own presses.
+    onDouble: kind === 'TEXT' || file?.kind === 'IMAGE' ? () => press('❤️') : undefined,
+    onLong: openBar,
+  });
   return (
-    <div className={rowStyle(isMine)}>
-      {!isMine && (isLastOfGroup ? <Avatar url={person?.avatarUrl} className="size-7" /> : <span className="w-7 shrink-0" />)}
-      <span className="sr-only">{isMine ? t('you') : person?.fullName ?? t('deletedUser')}</span>
-      <MessageContent content={message} isMine={isMine} />
-      {isMine && (
-        // A computer shows the button under the mouse, a phone shows it always.
-        <button type="button" aria-label={t('delete')} title={t('delete')} onClick={() => setIsAsking(true)}
-          className="cursor-pointer self-center rounded-full p-1.5 text-muted hover:text-text focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100">
-          <Trash2 aria-hidden className="size-4" />
-        </button>
+    <>
+      <div className={rowStyle(isMine)}>
+        {!isMine && (isLastOfGroup ? <Avatar url={person?.avatarUrl} className="size-7" /> : <span className="w-7 shrink-0" />)}
+        <span className="sr-only">{isMine ? t('you') : person?.fullName ?? t('deletedUser')}</span>
+        {/* contents: this box only hears the presses, it takes no place in the row */}
+        <div ref={content} {...(canReact && touch)} className={`contents ${canReact ? 'max-md:select-none max-md:[-webkit-touch-callout:none]' : ''}`}>
+          <MessageContent content={message} isMine={isMine} />
+        </div>
+        {canReact && (
+          // On a phone a long press opens the row, so the button is only for screen readers there.
+          <button type="button" aria-haspopup="dialog" aria-label={t('reactions.choose')} title={t('reactions.choose')} onClick={openBar}
+            className="cursor-pointer self-center rounded-full p-1.5 text-muted hover:text-text focus-visible:opacity-100 max-md:sr-only md:opacity-0 md:group-hover:opacity-100">
+            <Smile aria-hidden className="size-4" />
+          </button>
+        )}
+        {isMine && (
+          // A computer shows the button under the mouse, a phone shows it always.
+          <button type="button" aria-label={t('delete')} title={t('delete')} onClick={() => setIsAsking(true)}
+            className="cursor-pointer self-center rounded-full p-1.5 text-muted hover:text-text focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100">
+            <Trash2 aria-hidden className="size-4" />
+          </button>
+        )}
+        {isAsking && <AskDelete conversationId={conversationId} id={message.id} onClose={() => setIsAsking(false)} />}
+      </div>
+      <Reactions reactions={reactions} isMine={isMine} onRemove={canReact && mine ? () => press(mine) : undefined} />
+      {hasFailed && <p role="alert" className={`pt-1 text-xs ${isMine ? 'pr-2 text-right' : 'pl-12'}`}>{t('reactions.failed')}</p>}
+      {place && (
+        <ReactionBar place={place} isMine={isMine} chosen={mine} onClose={() => setPlace(null)} onChoose={(emoji) => {
+          setPlace(null);
+          press(emoji);
+        }} />
       )}
-      {isAsking && <AskDelete conversationId={conversationId} id={message.id} onClose={() => setIsAsking(false)} />}
-    </div>
+    </>
   );
 }
 
