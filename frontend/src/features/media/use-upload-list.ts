@@ -127,6 +127,12 @@ export function useUploadList({ onlyPhotos = false } = {}) {
     drop(key);
   }
 
+  /** The file is not needed here any more: it has gone further or is cancelled. The next one takes its place. */
+  function take(key: string) {
+    drop(key);
+    fillPlaces();
+  }
+
   function drop(key: string) {
     const job = jobs.current.get(key);
     if (job) stopJob(job);
@@ -139,7 +145,7 @@ export function useUploadList({ onlyPhotos = false } = {}) {
     start(key);
   }
 
-  return { items, refused, isTooMany, add, remove, retry };
+  return { items, refused, isTooMany, add, remove, take, retry };
 }
 
 function stopJob(job: Job) {

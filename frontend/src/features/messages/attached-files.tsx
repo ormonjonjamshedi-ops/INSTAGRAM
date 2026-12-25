@@ -1,4 +1,4 @@
-// The photos and videos that I have chosen but not sent yet.
+// The photos of a comment that I have chosen but not sent yet. In a chat files go at once (uploading-file.tsx).
 import { X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { UploadItem, useUploadList } from '../media/use-upload-list';

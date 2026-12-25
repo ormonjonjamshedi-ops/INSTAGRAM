@@ -1,18 +1,19 @@
 // Records a voice with the microphone, 60 seconds at most.
 import { useEffect, useRef, useState } from 'react';
+import { listenTo } from './sound-level';
 
 const MAX_SECONDS = 60;
 const SOUND_BITS = 64_000; // per second: 60 seconds are about 0.5 MB
 /** Every phone can play MP4, so it is the first. */
 const types = ['audio/mp4;codecs=mp4a.40.2', 'audio/webm;codecs=opus', 'audio/ogg;codecs=opus'];
 
-export type Voice = { file: Blob; url: string; seconds: number };
+export type Voice = { file: Blob; url: string; seconds: number; isSilent: boolean };
 export type RecordError = 'noPermission' | 'noMicrophone' | 'notSupported' | 'recordFailed';
 
 type State =
   | { step: 'idle'; error?: RecordError }
   | { step: 'asking' } // the browser asks the person about the microphone
-  | { step: 'recording'; seconds: number }
+  | { step: 'recording'; seconds: number; level: number | null } // level: how loud it is now, from 0 to 1
   | { step: 'done'; voice: Voice };
 
 export function useRecorder() {
@@ -51,6 +52,7 @@ export function useRecorder() {
 
 function record(sound: MediaStream, type: string, setState: (state: State) => void) {
   const recorder = new MediaRecorder(sound, { mimeType: type, audioBitsPerSecond: SOUND_BITS });
+  const ear = listenTo(sound);
   const parts: Blob[] = [];
   const begin = performance.now();
   let isCancelled = false;
@@ -59,8 +61,9 @@ function record(sound: MediaStream, type: string, setState: (state: State) => vo
 
   function look() {
     if (recorder.state === 'inactive') return;
+    const level = ear.measure();
     if (seconds() >= MAX_SECONDS) recorder.stop();
-    else setState({ step: 'recording', seconds: Math.floor(seconds()) });
+    else setState({ step: 'recording', seconds: Math.floor(seconds()), level });
   }
   const timer = setInterval(look, 200);
 
@@ -70,20 +73,22 @@ function record(sound: MediaStream, type: string, setState: (state: State) => vo
   };
   recorder.onstop = () => {
     clearInterval(timer);
+    ear.close();
     turnOff(sound);
     if (isCancelled) return;
     const file = new Blob(parts, { type: type.split(';')[0] });
     url = URL.createObjectURL(file);
-    setState({ step: 'done', voice: { file, url, seconds: seconds() } });
+    setState({ step: 'done', voice: { file, url, seconds: seconds(), isSilent: ear.wasSilent() } });
   };
   recorder.start(200); // gives a part of the sound five times a second
-  setState({ step: 'recording', seconds: 0 });
+  setState({ step: 'recording', seconds: 0, level: null });
 
   return {
     stop: () => recorder.stop(),
     cancel() {
       isCancelled = true;
       clearInterval(timer);
+      ear.close();
       turnOff(sound);
       if (recorder.state !== 'inactive') recorder.stop();
       if (url) URL.revokeObjectURL(url);

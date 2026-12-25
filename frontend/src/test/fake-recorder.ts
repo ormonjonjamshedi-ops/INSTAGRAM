@@ -7,6 +7,8 @@ export const recorder = {
   error: null as string | null, // the name of the error when there is no microphone
   usedType: '',
   openMicrophones: 0,
+  loudness: null as number | null, // from 0 to 1; null = the browser cannot measure it
+  openContexts: 0,
 };
 
 class FakeRecorder {
@@ -28,9 +30,21 @@ class FakeRecorder {
   }
 }
 
+class FakeAudioContext {
+  get state() { return recorder.loudness === null ? 'suspended' : 'running'; }
+  constructor() { recorder.openContexts += 1; }
+  async resume() {}
+  async close() { recorder.openContexts -= 1; }
+  createMediaStreamSource() { return { connect() {} }; }
+  createAnalyser() {
+    return { fftSize: 2048, getFloatTimeDomainData: (part: Float32Array) => part.fill(-(recorder.loudness ?? 0)) };
+  }
+}
+
 export function stubRecorder() {
-  Object.assign(recorder, { types: ['audio/mp4;codecs=mp4a.40.2', 'audio/webm;codecs=opus'], error: null, usedType: '', openMicrophones: 0 });
+  Object.assign(recorder, { types: ['audio/mp4;codecs=mp4a.40.2', 'audio/webm;codecs=opus'], error: null, usedType: '', openMicrophones: 0, loudness: null, openContexts: 0 });
   vi.stubGlobal('MediaRecorder', FakeRecorder);
+  vi.stubGlobal('AudioContext', FakeAudioContext);
   const getUserMedia = async () => {
     if (recorder.error) throw new DOMException('no', recorder.error);
     recorder.openMicrophones += 1;

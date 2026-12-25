@@ -73,6 +73,8 @@
   "cancelVoice": "Cancel the recording",
   "voiceFailed": "The voice was not sent. Try again.",
   "voiceRefused": "The server did not take this voice. Record it again.",
+  "loudness": "Loudness",
+  "voiceSilent": "The microphone gives no sound. Check it in the settings of your computer or phone and record again.",
   "record": {
     "start": "Record a voice",
     "noPermission": "The microphone is not allowed. Allow it in the settings of the browser.",

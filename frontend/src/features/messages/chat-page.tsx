@@ -12,6 +12,7 @@ import { isStatus } from '../post/api';
 import { profilePath } from '../profile/use-profile';
 import { useAnswerChat, useConversation, type Conversation } from './api';
 import { Composer } from './composer';
+import { useFileSending, type FileSending } from './use-file-sending';
 import { MessageList } from './message-list';
 
 export function ChatPage() {
@@ -22,6 +23,7 @@ export function ChatPage() {
 function Chat({ id }: { id: string }) {
   const { t } = useTranslation('messages');
   const { data: conversation, error, isFetching, refetch } = useConversation(id);
+  const files = useFileSending(id);
   const frame = useRef<HTMLDivElement>(null); // the box with the messages
   /** I have sent a message while reading the old ones: show the end of the chat. */
   function showEnd() {
@@ -60,9 +62,9 @@ function Chat({ id }: { id: string }) {
   return (
     <>
       <Header conversation={conversation} />
-      <MessageList conversation={conversation} frame={frame} />
+      <MessageList conversation={conversation} files={files} frame={frame} />
       {conversation.isRequest && <Answer conversation={conversation} />}
-      <Bottom conversation={conversation} onSend={showEnd} />
+      <Bottom conversation={conversation} files={files} onSend={showEnd} />
     </>
   );
 }
@@ -115,9 +117,9 @@ function Answer({ conversation: { id, person } }: { conversation: Conversation }
 }
 
 /** The field, or the reason why I cannot write now. */
-function Bottom({ conversation: { id, person, writing }, onSend }: { conversation: Conversation; onSend: () => void }) {
+function Bottom({ conversation: { id, person, writing }, files, onSend }: { conversation: Conversation; files: FileSending; onSend: () => void }) {
   const { t } = useTranslation('messages');
-  if (writing === 'OPEN') return <Composer conversationId={id} onSend={onSend} />;
+  if (writing === 'OPEN') return <Composer conversationId={id} files={files} onSend={onSend} />;
   return (
     <p className="border-t border-border px-4 py-4 text-center text-sm text-muted">
       {writing === 'WAIT' ? t('wait', { name: person?.username }) : t('gone')}
