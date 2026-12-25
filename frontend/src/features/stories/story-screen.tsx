@@ -1,5 +1,5 @@
 // One open story: the lines of time, the author, the photo or the video, and the buttons.
-import { ChevronLeft, ChevronRight, CircleAlert, Eye, LoaderCircle, Pause, Play, Trash2, Volume2, VolumeX, X } from 'lucide-react';
+import { CircleAlert, Eye, LoaderCircle, Pause, Play, Trash2, Volume2, VolumeX, X } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -66,7 +66,7 @@ export function StoryScreen({ group, story, isFirst, isPaused, onPause, isMuted,
   }
 
   const name = { name: group.author.username };
-  const zone = 'absolute inset-y-0 flex w-1/3 cursor-pointer items-center px-2 [&>svg]:rounded-full [&>svg]:bg-bg [&>svg]:p-1.5 hover:[&>svg]:opacity-70';
+  const side = 'absolute inset-y-0 w-1/3 cursor-pointer -outline-offset-2!'; // no arrow is drawn: the side itself is the button
   return (
     <div className="mx-auto flex h-full max-w-[480px] flex-col gap-3 px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
       <div aria-hidden className="flex gap-1">
@@ -117,13 +117,9 @@ export function StoryScreen({ group, story, isFirst, isPaused, onPause, isMuted,
           </p>
         )}
         {!isFirst && (
-          <button type="button" aria-label={t('previous')} onClick={() => onGo(-1)} className={`left-0 justify-start ${zone}`}>
-            <ChevronLeft aria-hidden className="size-8" />
-          </button>
+          <button type="button" aria-label={t('previous')} onClick={() => onGo(-1)} className={`left-0 ${side}`} />
         )}
-        <button type="button" aria-label={t('next')} onClick={() => onGo(1)} className={`right-0 justify-end ${zone}`}>
-          <ChevronRight aria-hidden className="size-8" />
-        </button>
+        <button type="button" aria-label={t('next')} onClick={() => onGo(1)} className={`right-0 ${side}`} />
         {file === 'failed' && (
           <div role="alert" className="absolute inset-x-1/4 top-1/3 flex flex-col items-center gap-3 text-center text-sm">
             <CircleAlert aria-hidden className="size-8" />
