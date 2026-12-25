@@ -71,7 +71,7 @@ DELETE /api/conversations/:id/members/:userId                            204   4
 - [x] T5 — Сӯҳбат: нависанда, хабарҳо, бе «хонда шуд»; равзанаи гурӯҳ · AC: 031-AC5, 031-AC6, 031-AC7, 031-AC11, 031-AC12, 031-AC13, 031-AC14 · files: frontend/src/features/messages/, frontend/src/locales/
 
 ### Охир
-- [ ] T6 — Роҳ дар браузер бо се корбар, се забон, равшан ва торик, 360 px; README ва evidence · AC: 031-AC1, 031-AC6, 031-AC10, 031-AC11, 031-AC14, 031-AC16 · files: README.md, changes/031-group-chat/evidence.md
+- [x] T6 — Роҳ дар браузер бо се корбар, се забон, равшан ва торик, 360 px; README ва evidence · AC: 031-AC1, 031-AC6, 031-AC10, 031-AC11, 031-AC14, 031-AC16 · files: README.md, changes/031-group-chat/evidence.md
 
 ## Coverage matrix
 

@@ -160,6 +160,16 @@ describe('the window of the group', () => {
     await waitFor(() => expect(last().body).toEqual({ mediaId: null }));
   });
 
+  it('[031-AC16] works with the keyboard only', async () => {
+    await openGroup();
+    screen.getByRole('button', { name: /Дӯстон/ }).focus();
+    await userEvent.keyboard('{Enter}');
+    server.answers['PATCH /conversations/c1/group'] = () => Response.json({ conversation: groupOf() });
+    (await dialog().findByLabelText('Номи гурӯҳ')).focus();
+    await userEvent.keyboard(' 2{Enter}');
+    await waitFor(() => expect(last().body).toEqual({ name: 'Дӯстон 2' }));
+  });
+
   it('[031-AC5] a file that is not a photo is refused with a reason', async () => {
     await openWindow();
     await userEvent.upload(dialog().getByLabelText('Интихоби сурат'), new File(['text'], 'a.png', { type: 'image/png' }));
