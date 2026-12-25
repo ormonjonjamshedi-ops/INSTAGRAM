@@ -2,7 +2,8 @@
 
 /*
   Only these colours exist in the site (R-049): white, black, grey, one blue,
-  and one red that only the heart of a like uses (CR-011).
+  one red that only the heart of a like uses (CR-011),
+  and the colours of our logo in the ring of a new story (CR-017).
   Use them as classes: bg-surface, text-muted, border-border, text-accent ...
 */
 @theme {
@@ -17,6 +18,9 @@
   --color-like: var(--like);
   --color-transparent: transparent;
   --color-current: currentColor;
+
+  /* From the bottom left to the top right: yellow, orange, pink, purple. The same in light and dark. */
+  --background-image-story-ring: linear-gradient(45deg, #fbb034, #f4622e 35%, #dc2a72 65%, #8a35c4);
 
   /* A pressed heart grows a little and comes back. */
   --animate-like: like 0.3s ease-out;

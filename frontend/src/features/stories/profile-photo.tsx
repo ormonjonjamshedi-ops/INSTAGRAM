@@ -21,7 +21,7 @@ export function ProfilePhoto({ profile }: { profile: Profile }) {
       {shown ? (
         <button type="button" onClick={() => setOpened(shown)} aria-label={t(shown.hasUnseen ? 'openNew' : 'open', { name: profile.username })}
           className="shrink-0 cursor-pointer rounded-full">
-          <StoryRing url={profile.avatarUrl} look={shown.hasUnseen ? 'new' : 'seen'} className={size} />
+          <StoryRing url={profile.avatarUrl} look={shown.hasUnseen || shown.isMe ? 'new' : 'seen'} className={size} />
         </button>
       ) : <Avatar url={profile.avatarUrl} className={size} />}
       {opened && <StoryViewer groups={[opened]} start={0} onClose={() => setOpened(null)} />}

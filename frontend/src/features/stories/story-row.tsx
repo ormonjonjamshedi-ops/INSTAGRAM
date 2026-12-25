@@ -30,7 +30,7 @@ export function StoryRow() {
         <li className="relative shrink-0">
           <button type="button" onClick={() => (mine ? open(mine) : setIsAdding(true))} className={`${round} text-muted`}>
             <span className="relative">
-              <StoryRing url={me?.avatarUrl} look={mine ? 'seen' : 'none'} className="size-18" />
+              <StoryRing url={me?.avatarUrl} look={mine ? 'new' : 'none'} className="size-18" />
               {!mine && <Plus aria-hidden strokeWidth={3} className={`absolute right-0 bottom-0 ${plus}`} />}
             </span>
             {t('pages:home.story')}
