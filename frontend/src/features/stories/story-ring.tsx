@@ -1,14 +1,17 @@
-// The photo of a person with a ring: blue when there is a story that I have not seen.
+// The photo of a person with a ring: colourful when there is a new story, grey when I have seen everything.
 import { Avatar } from '../../shared/ui/avatar';
 
 type StoryRingProps = { url?: string | null; look: 'new' | 'seen' | 'none'; className: string };
 
-const colours = { new: 'border-accent', seen: 'border-muted', none: 'border-border' };
+const colours = { new: 'bg-story-ring p-[3px]', seen: 'bg-muted p-0.5', none: 'bg-border p-0.5' };
 
 export function StoryRing({ url, look, className }: StoryRingProps) {
   return (
-    <span data-ring={look} className={`block shrink-0 rounded-full border-2 p-1 ${colours[look]}`}>
-      <Avatar url={url} className={className} />
+    // The outer circle has the colour. The inner one has the colour of the page, so there is a gap around the photo.
+    <span data-ring={look} className={`block shrink-0 rounded-full ${colours[look]}`}>
+      <span className={`block rounded-full bg-bg ${look === 'new' ? 'p-[3px]' : 'p-1'}`}>
+        <Avatar url={url} className={className} />
+      </span>
     </span>
   );
 }
