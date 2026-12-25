@@ -55,6 +55,17 @@ describe('the buttons under a post', () => {
     expect(link.getAttribute('href')).toBe('/p/7#comments');
     expect(document.getElementById('comments')).not.toBeNull();
   });
+
+  it('[008-AC12] a post opened from the feed goes down to the comments when it has loaded', async () => {
+    rememberLikes();
+    // jsdom has no scrolling. We remember what stood on the page at that moment.
+    const seen: string[] = [];
+    Element.prototype.scrollIntoView = function scroll() { seen.push(`${this.id}: ${this.textContent}`); };
+    openSite('/p/7#comments');
+    await screen.findByText('Ҳоло коммент нест');
+    expect(seen).toHaveLength(1);
+    expect(seen[0]).toMatch(/^comments: .*Ҳоло коммент нест/);
+  });
 });
 
 describe('the like button', () => {
