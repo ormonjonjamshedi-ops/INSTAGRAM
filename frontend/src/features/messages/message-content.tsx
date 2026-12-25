@@ -1,9 +1,11 @@
 // What is inside a message: a text, a photo, a video, a voice or a post.
+import { Clapperboard, Play } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { Avatar } from '../../shared/ui/avatar';
 import { postPath } from '../post/api';
-import type { Content, Message } from './api';
+import { reelPath } from '../reels/api';
+import type { Content, Message, PostLook as Look } from './api';
 import { textStyle } from './bubble-style';
 import { VoicePlayer } from './voice-player';
 
@@ -11,7 +13,7 @@ type MessageContentProps = { content: Content; isMine: boolean };
 
 export function MessageContent({ content: { kind, text, file, post }, isMine }: MessageContentProps) {
   const { t } = useTranslation('messages');
-  if (kind === 'POST') return post ? <PostLook post={post} /> : <p className={`italic ${textStyle(isMine)}`}>{t('postGone')}</p>;
+  if (kind === 'POST') return post ? (post.isReel ? <ReelLook post={post} /> : <PostLook post={post} />) : <p className={`italic ${textStyle(isMine)}`}>{t('postGone')}</p>;
   if (file) return <FileLook file={file} isMine={isMine} />;
   return <p className={textStyle(isMine)}>{text}</p>;
 }
@@ -33,7 +35,7 @@ function FileLook({ file: { kind, url, width, height, durationSec }, isMine }: {
 }
 
 /** The short look of a post. The whole post is one press away. */
-function PostLook({ post: { id, author, caption, cover } }: { post: NonNullable<Message['post']> }) {
+function PostLook({ post: { id, author, caption, cover } }: { post: Look }) {
   return (
     <Link href={postPath(id)} className="block w-60 max-w-[75%] overflow-hidden rounded-2xl border border-border bg-surface text-sm hover:opacity-80">
       <span className="flex items-center gap-2 p-3">
@@ -43,6 +45,29 @@ function PostLook({ post: { id, author, caption, cover } }: { post: NonNullable<
       {cover?.kind === 'IMAGE' && <img src={cover.url} alt="" className="aspect-square w-full object-cover" />}
       {cover?.kind === 'VIDEO' && <video src={cover.url} aria-hidden muted playsInline preload="metadata" className="aspect-square w-full object-cover" />}
       {caption && <span className="m-3 line-clamp-2 wrap-anywhere">{caption}</span>}
+    </Link>
+  );
+}
+
+/** A reel is high and narrow, like on its own screen. A press opens it there. */
+function ReelLook({ post: { id, author, caption, cover } }: { post: Look }) {
+  const { t } = useTranslation('messages');
+  return (
+    <Link href={reelPath(id)} aria-label={t('reelOf', { name: author.username })}
+      className="always-dark relative block aspect-[9/16] w-48 max-w-[75%] overflow-hidden rounded-2xl bg-bg text-sm text-text hover:opacity-90">
+      {/* #t: a phone shows the first picture of the video only when it is asked for a moment */}
+      {cover && <video src={`${cover.url}#t=0.1`} aria-hidden muted playsInline preload="metadata" className="size-full object-cover" />}
+      <span className="on-video absolute inset-x-0 top-0 flex items-center gap-2 bg-linear-to-b from-bg/60 to-transparent p-2.5 pb-6">
+        <Avatar url={author.avatarUrl} className="size-7" />
+        <b className="min-w-0 flex-1 truncate font-semibold">{author.username}</b>
+        <Clapperboard aria-hidden className="size-4 shrink-0" />
+      </span>
+      <Play aria-hidden className="on-video absolute inset-0 m-auto size-10 fill-current" />
+      {caption && (
+        <span className="on-video absolute inset-x-0 bottom-0 bg-linear-to-t from-bg/70 to-transparent p-2.5 pt-8 text-xs">
+          <span className="line-clamp-2 wrap-anywhere">{caption}</span>
+        </span>
+      )}
     </Link>
   );
 }

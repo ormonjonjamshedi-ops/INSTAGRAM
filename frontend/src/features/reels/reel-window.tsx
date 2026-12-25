@@ -6,9 +6,9 @@ import { FullDialog } from '../../shared/ui/full-dialog';
 
 const place = 'mt-auto mb-0 w-full overflow-hidden rounded-t-2xl border border-border backdrop:backdrop-brightness-50 md:m-auto md:w-[min(26rem,90vw)] md:rounded-2xl';
 
-type WindowProps = { title: string; onClose: () => void; onBack?: () => void; height?: string; children: ReactNode };
+type WindowProps = { title: string; onClose: () => void; onBack?: () => void; height?: string; footer?: ReactNode; children: ReactNode };
 
-export function SmallWindow({ title, onClose, onBack, height = '', children }: WindowProps) {
+export function SmallWindow({ title, onClose, onBack, height = '', footer, children }: WindowProps) {
   const { t } = useTranslation('reels');
   return (
     <FullDialog label={title} onClose={onClose} className={`${place} ${height}`} closesOutside>
@@ -26,6 +26,7 @@ export function SmallWindow({ title, onClose, onBack, height = '', children }: W
           </button>
         </header>
         <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">{children}</div>
+        {footer && <footer className="border-t border-border px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">{footer}</footer>}
       </div>
     </FullDialog>
   );

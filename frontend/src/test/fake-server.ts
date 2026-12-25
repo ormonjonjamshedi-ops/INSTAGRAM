@@ -43,6 +43,8 @@ export function startFakeServer(me: Me | null = anna) {
     if (what === `GET /users/${state.me.username}`) return Response.json({ profile: profileOf(state.me) });
     const path = what.split('?')[0]!;
     if (path === 'GET /me/follow-requests') return Response.json({ items: [], nextCursor: null, total: 0 });
+    if (path === 'GET /me/notifications') return Response.json({ items: [], nextCursor: null, seenAt: null });
+    if (path === 'GET /me/notifications/count') return Response.json({ total: 0 });
     if (/^GET \/users\/(suggestions|[^/]+\/(followers|following|posts))$/.test(path)) return Response.json({ items: [], nextCursor: null });
     if (/^GET \/posts\/[^/]+\/comments$/.test(path)) return Response.json({ items: [], nextCursor: null, canReact: true });
     if (path === 'GET /me/privacy') return Response.json({ isPrivate: false });

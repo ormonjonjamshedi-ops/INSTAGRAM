@@ -1,5 +1,5 @@
-// The "More" button. It opens a small window with the language, the theme, the blocked people, the password and logout.
-import { Ban, Check, KeyRound, LogOut, Moon, ShieldAlert, Sun } from 'lucide-react';
+// The "More" button. It opens a small window with the language, the theme, the blocked people, the account settings and logout.
+import { Ban, Check, LogOut, Moon, Settings, ShieldAlert, Sun } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import Link from 'next/link';
@@ -74,8 +74,8 @@ export function MoreMenu() {
               {t('moderation:block.list')}
             </Link>
             <Link href="/settings/account" className={lineStyle} onClick={() => setIsOpen(false)}>
-              <KeyRound aria-hidden className="size-4.5" />
-              {t('auth:password.title')}
+              <Settings aria-hidden className="size-4.5" />
+              {t('auth:settings')}
             </Link>
             <button type="button" className={lineStyle} disabled={logout.isPending} onClick={() => logout.mutate()}>
               <LogOut aria-hidden className="size-4.5" />

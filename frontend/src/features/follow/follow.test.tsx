@@ -163,6 +163,7 @@ describe('requests', () => {
   beforeEach(() => {
     waiting = [person('bobur'), person('sabo')];
     server.answers['GET /me/follow-requests'] = () => page(waiting);
+    server.answers['GET /me/notifications/count'] = () => Response.json({ total: waiting.length }); // 016: the menu asks here
     const answered = (name: string) => () => {
       waiting = waiting.filter((one) => (one as { id: string }).id !== name);
       return done();
@@ -187,7 +188,7 @@ describe('requests', () => {
   });
 
   it('[006-AC10] more than 99 requests', async () => {
-    server.answers['GET /me/follow-requests'] = () => Response.json({ items: [], nextCursor: null, total: 120 });
+    server.answers['GET /me/notifications/count'] = () => Response.json({ total: 120 });
     await open('/');
     expect(await screen.findByText('99+')).toBeDefined();
   });
@@ -217,6 +218,46 @@ describe('private account', () => {
     cleanup();
     await open('/settings/account');
     await waitFor(async () => expect((await toggle()).getAttribute('aria-checked')).toBe('true'));
+  });
+
+  it('[006-AC30] the switch is also in the profile form and does not wait for "Save"', async () => {
+    let isPrivate = false;
+    server.answers['GET /me/privacy'] = () => Response.json({ isPrivate });
+    server.answers['PUT /me/privacy'] = () => Response.json({ isPrivate: (isPrivate = true) });
+    await open('/settings/profile');
+    await waitFor(async () => expect(await toggle()).toHaveProperty('disabled', false));
+    await userEvent.click(await toggle());
+    await waitFor(async () => expect((await toggle()).getAttribute('aria-checked')).toBe('true'));
+    expect(server.sent).toEqual([{ what: 'PUT /me/privacy', body: { isPrivate: true } }]);
+  });
+
+  it.each([['tg', 'Танзимоти аккаунт', 'Бештар'], ['ru', 'Настройки аккаунта', 'Ещё'], ['en', 'Account settings', 'More']])(
+    '[006-AC31] the line of the menu and the title of the page in %s', async (language, name, more) => {
+      localStorage.setItem('lahza.lang', language);
+      await open('/');
+      await userEvent.click(await screen.findByRole('button', { name: more }));
+      await userEvent.click(screen.getByRole('link', { name }));
+      expect(await main().findByRole('heading', { name, level: 1 })).toBeDefined();
+      expect(await main().findByRole('switch')).toBeDefined();
+    });
+
+  it('[006-AC32] a lock stands in my profile only while my account is private', async () => {
+    let isPrivate = true;
+    server.answers['GET /users/anna'] = () => Response.json({ profile: profileOf(anna, { isPrivate }) });
+    await open('/u/anna');
+    expect(await main().findByRole('img', { name: 'Аккаунти пӯшида' })).toBeDefined();
+    cleanup();
+    isPrivate = false;
+    await open('/u/anna');
+    await main().findByRole('heading', { name: 'anna' });
+    expect(main().queryByRole('img', { name: 'Аккаунти пӯшида' })).toBeNull();
+  });
+
+  it('[006-AC32] the private profile of another person has no lock', async () => {
+    server.answers['GET /users/bobur'] = () => Response.json({ profile: profileOf(anna, { id: '2', username: 'bobur', isMe: false, isPrivate: true, canViewContent: false }) });
+    await open('/u/bobur');
+    await main().findByRole('heading', { name: 'bobur' });
+    expect(main().queryByRole('img', { name: 'Аккаунти пӯшида' })).toBeNull();
   });
 
   it('[006-AC25] a failed change keeps the old state and shows an error', async () => {

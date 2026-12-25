@@ -102,7 +102,7 @@ describe('pages', () => {
   it('[024-AC8] requests are inside notifications', async () => {
     await open('/notifications');
     expect(main().getByRole('heading', { name: 'Огоҳиномаҳо' })).toBeDefined();
-    expect(main().getByText('Ҳоло огоҳинома нест')).toBeDefined();
+    expect(await main().findByText('Ҳоло огоҳинома нест')).toBeDefined();
 
     await userEvent.click(main().getByRole('link', { name: /^Дархостҳо/ }));
     expect(address()).toBe('/notifications/requests');

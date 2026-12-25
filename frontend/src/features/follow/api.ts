@@ -3,6 +3,7 @@ import {
   useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData, type QueryClient,
 } from '@tanstack/react-query';
 import { api } from '../../shared/api/client';
+import { showFollowInNotifications } from '../notifications/api';
 import type { Profile } from '../profile/use-profile';
 import { showFollowInReels } from '../reels/api';
 
@@ -44,7 +45,7 @@ export function useList<T>(key: string, path: string, limit: number): List<T> {
 export const usePeople = (path: string, limit = 10) => useList<Person>('people', path, limit);
 export const useRequests = () => useList<Card>('follow-requests', '/me/follow-requests', 10);
 
-/** Число запросов для меню. Раз в минуту спрашиваем снова: люди присылают их без нас. */
+/** Число запросов для страницы уведомлений. Раз в минуту спрашиваем снова: люди присылают их без нас. */
 export function useRequestCount(): number {
   const { data } = useQuery({
     queryKey: ['follow-requests', 'count'],
@@ -82,6 +83,7 @@ function showState(client: QueryClient, id: string, followState: FollowState) {
   client.setQueriesData<Profile>({ queryKey: ['user'] }, (profile) =>
     profile?.id === id ? { ...profile, followState } : profile);
   showFollowInReels(client, id, followState);
+  showFollowInNotifications(client, id, followState);
   // Числа и права в профиле и состав ленты тоже изменились: спрашиваем сервер.
   void client.invalidateQueries({ queryKey: ['user'] });
   void client.invalidateQueries({ queryKey: ['feed'] });
@@ -97,6 +99,7 @@ export function useAnswerRequest(personId: string) {
     // Обновляем и после ошибки: человек мог сам отменить свой запрос.
     onSettled: () => {
       void client.invalidateQueries({ queryKey: ['user'] });
+      void client.invalidateQueries({ queryKey: ['notifications'] }); // число в меню и строка запроса
       return client.invalidateQueries({ queryKey: ['follow-requests'] });
     },
   });

@@ -57,6 +57,8 @@
   "video": "Video",
   "voice": "Voice message",
   "post": "Post",
+  "reel": "Reel",
+  "reelOf": "Reel by {{name}}",
   "postGone": "The post is not available",
   "attach": "Photo or video",
   "play": "Play",

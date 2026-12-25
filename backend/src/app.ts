@@ -14,6 +14,7 @@ import { healthRoutes } from './modules/health/health.routes.js';
 import { likeRoutes } from './modules/likes/likes.routes.js';
 import { liveRoutes } from './modules/live/live.routes.js';
 import { mediaRoutes } from './modules/media/media.routes.js';
+import { notificationRoutes } from './modules/notifications/notifications.routes.js';
 import { postRoutes, userPostRoutes } from './modules/posts/posts.routes.js';
 import { meRoutes } from './modules/users/me.routes.js';
 import { likedReelRoutes, reelRoutes, userReelRoutes } from './modules/reels/reels.routes.js';
@@ -38,6 +39,7 @@ export function createApp(db = prisma(), appOrigin = 'http://localhost:5173'): E
   app.use('/api/me/follow-requests', followRequestRoutes(db));
   app.use('/api/me/followers', myFollowerRoutes(db));
   app.use('/api/me/blocked', myBlockedRoutes(db));
+  app.use('/api/me/notifications', notificationRoutes(db));
   app.use('/api/me/privacy', privacyRoutes(db));
   app.use('/api/me/liked-reels', likedReelRoutes(db));
   app.use('/api/me/saved', mySavedRoutes(db));

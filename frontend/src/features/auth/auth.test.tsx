@@ -246,7 +246,7 @@ describe('account', () => {
   it('[002-AC12] the password page is in More and confirms the change', async () => {
     open('/');
     await press('Бештар');
-    await userEvent.click(screen.getByRole('link', { name: 'Иваз кардани парол' }));
+    await userEvent.click(screen.getByRole('link', { name: 'Танзимоти аккаунт' }));
     await type('Пароли ҳозира', 'first-password');
     await type('Пароли нав', 'second-password');
     await press('Иваз кардан');

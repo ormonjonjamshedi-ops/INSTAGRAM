@@ -1,7 +1,7 @@
 // One reel: the video, the author and the text over it, the buttons beside it.
 import { Heart } from 'lucide-react';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Avatar } from '../../shared/ui/avatar';
 import { CommentsWindow } from '../comments/comments-window';
@@ -15,9 +15,12 @@ import { ReelActions } from './reel-actions';
 import { ReelCaption } from './reel-caption';
 import type { Playback } from './playback';
 import { ReelMenu, type ReelInterest } from './reel-menu';
+import { ReelShare } from './reel-share';
 import { ReelVideo } from './reel-video';
 
-export type ReelWindow = 'comments' | 'likers' | 'menu';
+export type ReelWindow = 'comments' | 'likers' | 'share' | 'menu';
+
+const NOTE_TIME = 3000; // ms
 
 type ReelProps = {
   reel: ReelView;
@@ -37,6 +40,12 @@ export function Reel({ reel, loadedAt, isCurrent, isMuted, onMute, playback, onP
   const like = useLike(post);
   const [open, setOpen] = useState<ReelWindow | null>(null);
   const close = () => setOpen(null);
+  const [isSent, setIsSent] = useState(false); // a short note after sending to people
+  useEffect(() => {
+    if (!isSent) return;
+    const timer = setTimeout(() => setIsSent(false), NOTE_TIME);
+    return () => clearTimeout(timer);
+  }, [isSent]);
   const { author } = post;
   const file = post.media[0];
   if (!file) return null;
@@ -72,10 +81,11 @@ export function Reel({ reel, loadedAt, isCurrent, isMuted, onMute, playback, onP
         </div>
       </div>
 
-      <ReelActions post={post} onLike={like.press} onOpen={setOpen} />
+      <ReelActions post={post} isSent={isSent} onLike={like.press} onOpen={setOpen} />
 
       {open === 'comments' && <CommentsWindow post={post} onClose={close} isOverReel />}
       {open === 'likers' && <LikersWindow postId={post.id} onClose={close} />}
+      {open === 'share' && <ReelShare postId={post.id} onClose={close} onSent={() => { close(); setIsSent(true); }} />}
       {open === 'menu' && <ReelMenu reel={reel} post={post} interest={interest} playback={playback} onPlayback={onPlayback} onClose={close} />}
     </article>
   );
