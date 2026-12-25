@@ -105,13 +105,13 @@ GET    /api/me/stories/archive         200 { items: StoryView[], nextCursor }
 - [x] T1 — Ҷадвалҳо, migration ва тести он · AC: 012-AC18, 012-AC20 (қисми база) · files: backend/prisma/, backend/tests/database.test.ts
 
 **PR 2, шохаи `work/2026-12-25-012-stories`**
-- [ ] T2 — Ҳуқуқ ва файл: `core/access.ts`, модули `media`, тозакунӣ, D6 · AC: 012-AC4, 012-AC14, 012-AC17, 012-AC24, 012-AC26, 012-AC27 · files: backend/src/core/access.ts, backend/src/modules/media/, backend/src/modules/posts/posts.service.ts, backend/src/modules/users/users.service.ts
-- [ ] T3 — Нашр, қатор, story-ҳои профил ва нест кардан дар сервер · AC: 012-AC1, 012-AC2, 012-AC4, 012-AC5, 012-AC6, 012-AC7, 012-AC18, 012-AC19, 012-AC20, 012-AC25, 012-AC28 · files: backend/src/modules/stories/, backend/src/app.ts
-- [ ] T4 — Тамошо, рӯйхати он ва архив дар сервер · AC: 012-AC15, 012-AC16, 012-AC21, 012-AC22, 012-AC23, 012-AC28 · files: backend/src/modules/stories/
-- [ ] T5 — Қатор дар «Асосӣ» ва гузоштани story · AC: 012-AC1, 012-AC2, 012-AC3, 012-AC6, 012-AC7, 012-AC9 · files: frontend/src/features/stories/, frontend/src/shell/home-page.tsx
-- [ ] T6 — Тамошогар · AC: 012-AC10, 012-AC11, 012-AC12, 012-AC13, 012-AC18, 012-AC19, 012-AC21, 012-AC22, 012-AC23 · files: frontend/src/features/stories/
-- [ ] T7 — Доира дар профил ва саҳифаи архив · AC: 012-AC8, 012-AC15, 012-AC16 · files: frontend/src/features/profile/profile-page.tsx, frontend/src/features/stories/archive-page.tsx, frontend/src/app/(site)/stories/archive/
-- [ ] T8 — Браузер, забонҳо, далелҳо, README, матни PR · AC: 012-AC11, 012-AC12, 012-AC29 · files: README.md, changes/012-stories/evidence.md
+- [x] T2 — Ҳуқуқ ва файл: `core/access.ts`, модули `media`, тозакунӣ, D6 · AC: 012-AC4, 012-AC14, 012-AC17, 012-AC24, 012-AC26, 012-AC27 · files: backend/src/core/access.ts, backend/src/modules/media/, backend/src/modules/posts/posts.service.ts, backend/src/modules/users/users.service.ts
+- [x] T3 — Нашр, қатор, story-ҳои профил ва нест кардан дар сервер · AC: 012-AC1, 012-AC2, 012-AC4, 012-AC5, 012-AC6, 012-AC7, 012-AC18, 012-AC19, 012-AC20, 012-AC25, 012-AC28 · files: backend/src/modules/stories/, backend/src/app.ts
+- [x] T4 — Тамошо, рӯйхати он ва архив дар сервер · AC: 012-AC15, 012-AC16, 012-AC21, 012-AC22, 012-AC23, 012-AC28 · files: backend/src/modules/stories/
+- [x] T5 — Қатор дар «Асосӣ» ва гузоштани story · AC: 012-AC1, 012-AC2, 012-AC3, 012-AC6, 012-AC7, 012-AC9 · files: frontend/src/features/stories/, frontend/src/shell/home-page.tsx
+- [x] T6 — Тамошогар · AC: 012-AC10, 012-AC11, 012-AC12, 012-AC13, 012-AC18, 012-AC19, 012-AC21, 012-AC22, 012-AC23 · files: frontend/src/features/stories/
+- [x] T7 — Доира дар профил ва саҳифаи архив · AC: 012-AC8, 012-AC15, 012-AC16 · files: frontend/src/features/profile/profile-page.tsx, frontend/src/features/stories/archive-page.tsx, frontend/src/app/(site)/stories/archive/
+- [x] T8 — Браузер, забонҳо, далелҳо, README, матни PR · AC: 012-AC11, 012-AC12, 012-AC29 · files: README.md, changes/012-stories/evidence.md
 
 ## Coverage matrix
 
@@ -164,3 +164,4 @@ Must NOT:
 - 2026-12-25 — сохта шуд, аз рӯи `main` 053d376. Тасдиқ нашудааст.
 - 2026-12-25 — тасдиқи Муҳаммадалӣ («Утверждаю»), spec ва план якҷоя.
 - 2026-12-25 — T1 иҷро шуд: `Story`, `StoryView`, migration ва се тест.
+- 2026-12-25 — T2–T8 иҷро шуданд. PR 1 дар `main` аст (PR 8). ↔ Дар сайт файлҳои иловагӣ: `story-screen.tsx` (як story-и кушода), `full-dialog.tsx`, `profile-photo.tsx`. ↔ `useList`-и `follow/api.ts` ва `StateText`-и `post/file-tile.tsx` export шуданд. ↔ `pages.test.tsx` `[024-AC11]`: тугмаи «Story-и шумо» акнун кор мекунад; `routes.test.tsx` `[025-AC2]`: суроғаи `/stories/archive` илова шуд.
