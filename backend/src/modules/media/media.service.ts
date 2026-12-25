@@ -1,5 +1,5 @@
-// The files of the site live in the database: photos and videos.
-import { canViewPost, canViewStory } from '../../core/access.js';
+// The files of the site live in the database: photos, videos and voice messages.
+import { canViewMessage, canViewPost, canViewStory } from '../../core/access.js';
 import { AppError } from '../../core/errors.js';
 import type { MediaKind, PrismaClient } from '../../generated/prisma/client.js';
 import type { Range } from './range.js';
@@ -19,16 +19,23 @@ export async function saveFile(
 
 /**
  * Finds a file that the viewer may see, without its bytes.
- * An avatar is for everyone, the file of a post or a story is for those who see it, any other file is only for its owner.
+ * An avatar is for everyone, the file of a post, a message or a story is for those who see it,
+ * any other file is only for its owner.
  */
 export async function findFile(db: PrismaClient, viewerId: string, id: string) {
   const file = await db.media.findUnique({
     where: { id },
-    select: { id: true, ownerId: true, postId: true, mimeType: true, sizeBytes: true, avatarOf: { select: { id: true } }, story: { select: { id: true } } },
+    select: {
+      id: true, ownerId: true, postId: true, messageId: true, mimeType: true, sizeBytes: true,
+      avatarOf: { select: { id: true } }, story: { select: { id: true } },
+    },
   });
-  const maySee = file && (file.ownerId === viewerId || file.avatarOf
+  const maySee = file && (
+    file.ownerId === viewerId || file.avatarOf
     || (file.postId && await canViewPost(db, viewerId, file.postId))
-    || (file.story && await canViewStory(db, viewerId, file.story.id)));
+    || (file.messageId && await canViewMessage(db, viewerId, file.messageId))
+    || (file.story && await canViewStory(db, viewerId, file.story.id))
+  );
   if (!maySee) throw new AppError(404, 'NOT_FOUND');
   return file;
 }
@@ -49,7 +56,7 @@ export async function readBytes(db: PrismaClient, id: string, range: Range | nul
 }
 
 /** Every kind of file starts with its own bytes. The name of the file can lie, the bytes cannot. */
-export function findType(data: Uint8Array): FileType | null {
+export function findType(data: Uint8Array): { kind: 'IMAGE' | 'VIDEO'; mimeType: string } | null {
   const start = Buffer.from(data.subarray(0, 12)).toString('latin1');
   if (start.startsWith('\xff\xd8\xff')) return { kind: 'IMAGE', mimeType: 'image/jpeg' };
   if (start.startsWith('\x89PNG\r\n\x1a\n')) return { kind: 'IMAGE', mimeType: 'image/png' };

@@ -6,6 +6,7 @@ import { AppError } from '../../core/errors.js';
 import { hashPassword, isPasswordRight, pretendToCheck } from '../../core/password.js';
 import { refuseTaken } from '../../core/user-rules.js';
 import type { PrismaClient } from '../../generated/prisma/client.js';
+import { closeLines } from '../live/live.hub.js';
 import { changePasswordRules, cleanEmail, loginRules, registerRules } from './auth.rules.js';
 
 const MAX_TRIES = 5;
@@ -54,7 +55,8 @@ export function authRoutes(db: PrismaClient, appOrigin: string): Router {
   });
 
   router.post('/logout', async (req, res) => {
-    await endSession(db, req, res, appOrigin);
+    const ended = await endSession(db, req, res, appOrigin);
+    closeLines((owner) => owner.tokenHash === ended);
     res.status(204).end();
   });
 
@@ -73,6 +75,7 @@ export function authRoutes(db: PrismaClient, appOrigin: string): Router {
       db.user.update({ where: { id }, data: { passwordHash: newHash } }),
       db.session.deleteMany({ where: { userId: id, tokenHash: { not: currentSession } } }),
     ]);
+    closeLines((owner) => owner.userId === id && owner.tokenHash !== currentSession);
     res.status(204).end();
   });
 

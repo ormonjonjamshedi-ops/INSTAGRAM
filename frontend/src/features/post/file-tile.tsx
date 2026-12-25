@@ -61,7 +61,7 @@ function MoveButton({ icon: Icon, label, isOff, onPress }: MoveButtonProps) {
   );
 }
 
-function Picture({ item: { name, kind, previewUrl, media } }: { item: UploadItem }) {
+export function Picture({ item: { name, kind, previewUrl, media } }: { item: UploadItem }) {
   const { t } = useTranslation('media');
   if (kind === 'photo') return <img src={previewUrl} alt="" className="size-full object-cover" />;
   if (!media) return <video src={previewUrl} aria-hidden muted playsInline preload="metadata" className="size-full object-cover opacity-50" />;

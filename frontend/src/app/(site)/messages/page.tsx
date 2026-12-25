@@ -1,1 +1,1 @@
-export { MessagesPage as default } from '../../../features/messages/messages-page';
+export { NoChat as default } from '../../../features/messages/no-chat';

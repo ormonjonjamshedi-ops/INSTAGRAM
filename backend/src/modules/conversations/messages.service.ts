@@ -1,0 +1,179 @@
+// Messages: writing, showing and deleting them.
+import { visiblePosts } from '../../core/access.js';
+import { AppError } from '../../core/errors.js';
+import { mediaUrl } from '../../core/media-url.js';
+import type { MediaKind, MessageKind, Prisma, PrismaClient } from '../../generated/prisma/client.js';
+import { tellChanged } from '../live/live.hub.js';
+import { lockUser } from '../posts/posts.service.js';
+import type { NewMessage } from './conversations.schema.js';
+import { lockMembers, moveToMain, visibleTo, whoHears, writingOf } from './members.js';
+
+const PAGE_SIZE = 20;
+
+export type MessageView = {
+  id: string;
+  number: number; // a newer message has a bigger number
+  isMine: boolean;
+  createdAt: string;
+  kind: MessageKind;
+  text: string | null;
+  file: { id: string; kind: MediaKind; url: string; width: number; height: number; durationSec: number | null } | null;
+  post: MessagePost | null; // null in a message with a post: the viewer may not see it, or it is deleted
+};
+
+/** The short look of a post inside a message. */
+type MessagePost = {
+  id: string;
+  author: { id: string; username: string; fullName: string; avatarUrl: string | null };
+  caption: string;
+  cover: { kind: MediaKind; url: string } | null;
+};
+
+/**
+ * Turns the ids of messages into what the site shows, in the same order. A missing message is left out.
+ * It does NOT check rights: give it only messages that the viewer may see.
+ */
+export async function toMessageViews(db: PrismaClient, viewerId: string, ids: string[]): Promise<MessageView[]> {
+  const rows = await db.message.findMany({
+    where: { id: { in: ids } },
+    select: {
+      id: true, number: true, senderId: true, createdAt: true, kind: true, text: true, postId: true,
+      file: { select: { id: true, kind: true, width: true, height: true, durationSec: true } },
+    },
+  });
+  const posts = await findPosts(db, viewerId, rows.flatMap((row) => row.postId ?? []));
+  const views = new Map(rows.map(({ senderId, createdAt, postId, file, ...message }) => [message.id, {
+    ...message,
+    isMine: senderId === viewerId,
+    createdAt: createdAt.toISOString(),
+    file: file && { ...file, url: `/api/media/${file.id}` },
+    post: posts.get(postId ?? '') ?? null,
+  }]));
+  return ids.flatMap((id) => views.get(id) ?? []);
+}
+
+/** Only the posts that this viewer may see right now. */
+async function findPosts(db: PrismaClient, viewerId: string, ids: string[]): Promise<Map<string, MessagePost>> {
+  if (ids.length === 0) return new Map();
+  const rows = await db.post.findMany({
+    where: { AND: [{ id: { in: ids } }, visiblePosts(viewerId)] },
+    select: {
+      id: true, caption: true,
+      // Never add the email, the phone or the birthday here.
+      author: { select: { id: true, username: true, fullName: true, avatarId: true } },
+      media: { orderBy: { position: 'asc' }, take: 1, select: { id: true, kind: true } },
+    },
+  });
+  return new Map(rows.map(({ id, caption, author: { avatarId, ...person }, media: [first] }) => [id, {
+    id, caption,
+    author: { ...person, avatarUrl: mediaUrl(avatarId) },
+    cover: first ? { kind: first.kind, url: `/api/media/${first.id}` } : null,
+  }]));
+}
+
+/** The messages of a conversation, new first. */
+export async function listMessages(db: PrismaClient, myId: string, conversationId: string, before?: number) {
+  const me = await db.conversationMember.findUnique({ where: { conversationId_userId: { conversationId, userId: myId } } });
+  if (!me) throw new AppError(404, 'NOT_FOUND');
+
+  const rows = await db.message.findMany({
+    where: { AND: [visibleTo(me), { number: { lt: before } }] },
+    orderBy: { number: 'desc' },
+    take: PAGE_SIZE + 1, // one more row shows that there is a next part
+    select: { id: true, number: true },
+  });
+  const shown = rows.slice(0, PAGE_SIZE);
+  return {
+    items: await toMessageViews(db, myId, shown.map((row) => row.id)),
+    nextCursor: rows.length > PAGE_SIZE ? String(shown.at(-1)?.number) : null,
+  };
+}
+
+export async function sendMessage(db: PrismaClient, myId: string, conversationId: string, message: NewMessage): Promise<MessageView> {
+  const readers = await db.$transaction(async (tx) => {
+    const { me, other } = await lockMembers(tx, myId, conversationId);
+    if (await isWritten(tx, myId, conversationId, message.id)) return []; // the site sends it again: its first answer was lost
+    if (!other) throw new AppError(403, 'PERSON_GONE');
+
+    const user = await tx.user.findUniqueOrThrow({
+      where: { id: other.userId },
+      select: { isPrivate: true, following: { where: { targetId: myId }, select: { status: true } } },
+    });
+    if (writingOf({ ...other, user }) === 'WAIT') throw new AppError(403, 'WAIT_FOR_ACCEPT');
+
+    // My own message makes the conversation usual for me. It must happen before the new message gets its number.
+    await moveToMain(tx, me);
+    // A person who follows me, or has asked to follow, gets my message without a request.
+    if (other.state === 'REQUEST' && user.following.length > 0) await moveToMain(tx, other);
+
+    const number = await writeMessage(tx, myId, conversationId, message);
+    if (!other.wasWritten) {
+      await tx.conversationMember.update({
+        where: { conversationId_userId: { conversationId, userId: other.userId } },
+        data: { wasWritten: true },
+      });
+    }
+    return whoHears(number, myId, other);
+  });
+  tellChanged(conversationId, readers);
+
+  const [view] = await toMessageViews(db, myId, [message.id]);
+  if (!view) throw new AppError(404, 'NOT_FOUND'); // I have deleted it in another window
+  return view;
+}
+
+/** Saves the message and returns its number. */
+async function writeMessage(tx: Prisma.TransactionClient, myId: string, conversationId: string, message: NewMessage): Promise<number> {
+  const { id } = message;
+  if ('postId' in message) await checkPost(tx, myId, message.postId);
+  // Before the message is written: later two messages with files could wait for each other forever.
+  if ('mediaId' in message) await lockUser(tx, myId);
+  const content = 'text' in message ? { kind: 'TEXT' as const, text: message.text }
+    : 'postId' in message ? { kind: 'POST' as const, postId: message.postId }
+      : { kind: 'FILE' as const };
+  const { number } = await tx.message.create({ data: { id, conversationId, senderId: myId, ...content } });
+  if ('mediaId' in message) await takeFile(tx, myId, id, message.mediaId);
+  return number;
+}
+
+/** I can send only a post that I see. A hidden post and a missing one give the same answer. */
+async function checkPost(tx: Prisma.TransactionClient, myId: string, postId: string): Promise<void> {
+  await tx.$queryRaw`SELECT "id" FROM "Post" WHERE "id" = ${postId} FOR KEY SHARE`; // nobody deletes it until we finish
+  const count = await tx.post.count({ where: { AND: [{ id: postId }, visiblePosts(myId)] } });
+  if (count === 0) throw new AppError(400, 'VALIDATION_ERROR', { postId: 'INVALID' });
+}
+
+/** Puts my free file into the message. Call `lockUser` before it. We do not say why a file is bad: nobody may learn about the files of others. */
+async function takeFile(tx: Prisma.TransactionClient, myId: string, messageId: string, mediaId: string): Promise<void> {
+  const { count } = await tx.media.updateMany({
+    where: { id: mediaId, ownerId: myId, postId: null, messageId: null, avatarOf: null, story: null },
+    data: { messageId },
+  });
+  if (count === 0) throw new AppError(400, 'VALIDATION_ERROR', { mediaId: 'INVALID' });
+}
+
+/** Is this message of mine already here? An id that belongs to another message is refused. */
+async function isWritten(tx: Prisma.TransactionClient, myId: string, conversationId: string, id: string): Promise<boolean> {
+  const old = await tx.message.findUnique({ where: { id }, select: { senderId: true, conversationId: true } });
+  if (!old) return false;
+  if (old.senderId !== myId || old.conversationId !== conversationId) {
+    throw new AppError(400, 'VALIDATION_ERROR', { id: 'INVALID' });
+  }
+  return true;
+}
+
+/** Deletes my message for both people. The database removes its file itself (onDelete: Cascade). */
+export async function deleteMessage(db: PrismaClient, myId: string, id: string): Promise<void> {
+  const message = await db.message.findUnique({ where: { id }, select: { senderId: true, conversationId: true, number: true } });
+  if (!message) throw new AppError(404, 'NOT_FOUND');
+
+  const readers = await db.$transaction(async (tx) => {
+    const { me, other } = await lockMembers(tx, myId, message.conversationId); // a stranger gets 404
+    const canSee = await tx.message.count({ where: { AND: [{ id }, visibleTo(me)] } });
+    if (canSee === 0) throw new AppError(404, 'NOT_FOUND');
+    if (message.senderId !== myId) throw new AppError(403, 'FORBIDDEN');
+    await tx.message.deleteMany({ where: { id } });
+    return whoHears(message.number, myId, other);
+  });
+  tellChanged(message.conversationId, readers);
+}

@@ -11,7 +11,6 @@ async function open(path = '/') {
 }
 const menu = () => within(screen.getByRole('navigation'));
 const main = () => within(screen.getByRole('main'));
-const isDisabled = (element: HTMLElement) => (element as HTMLButtonElement | HTMLInputElement).disabled;
 
 beforeEach(() => {
   startFakeServer(user);
@@ -96,7 +95,7 @@ describe('pages', () => {
 
   it('[024-AC7] messages has a list and a chat', async () => {
     await open('/messages');
-    expect(within(main().getByRole('region', { name: 'Рӯйхати сӯҳбатҳо' })).getByText('Ҳоло сӯҳбат нест')).toBeDefined();
+    expect(await within(main().getByRole('region', { name: 'Рӯйхати сӯҳбатҳо' })).findByText('Ҳоло сӯҳбат нест')).toBeDefined();
     expect(within(main().getByRole('region', { name: 'Сӯҳбат' })).getByText('Паёмҳои шумо')).toBeDefined();
   });
 
@@ -134,13 +133,6 @@ describe('pages', () => {
       expect(main().getByRole('tab', { name }).getAttribute('aria-selected')).toBe('true');
       expect(await within(main().getByRole('tabpanel')).findByText(text)).toBeDefined();
     }
-  });
-
-  it.each([
-    ['/messages', 'button', 'Паём навиштан'],
-  ])('[024-AC11] unfinished controls are disabled: %s', async (path, role, name) => {
-    await open(path);
-    expect(isDisabled(main().getByRole(role, { name }))).toBe(true);
   });
 
   it.each([

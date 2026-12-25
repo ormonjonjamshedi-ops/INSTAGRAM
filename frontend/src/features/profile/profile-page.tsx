@@ -14,6 +14,7 @@ import { PrivateAccount } from '../follow/private-account';
 import { PostGrid, ReelGrid } from '../post/post-grid';
 import { LikedReels } from '../reels/liked-reels';
 import { RepostedPosts } from '../reposts/reposted-posts';
+import { MessageButton } from '../messages/message-button';
 import { ProfilePhoto } from '../stories/profile-photo';
 import { SavedPosts } from '../saves/saved-posts';
 import { NotFoundPage } from '../../shell/not-found-page';
@@ -70,7 +71,12 @@ function ProfileView({ profile }: { profile: Profile }) {
               <Link href="/stories/archive" className={quietButton}>{t('stories:archive.link')}</Link>
             </div>
           )}
-          {!profile.isMe && <FollowButton person={profile} />}
+          {!profile.isMe && (
+            <div className="flex flex-wrap gap-2">
+              <FollowButton person={profile} />
+              <MessageButton personId={profile.id} />
+            </div>
+          )}
         </div>
       </header>
       {profile.canViewContent ? <ProfileTabs username={profile.username} isMe={profile.isMe} /> : <PrivateAccount />}

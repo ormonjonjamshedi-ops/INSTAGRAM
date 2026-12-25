@@ -3,9 +3,11 @@
 // It opens over the page, so the page does not move. Phone: the logo and five icons on top, five icons at the bottom.
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMe } from '../features/auth/use-me';
 import { useRequestCount } from '../features/follow/api';
+import { useMessageCounts } from '../features/messages/api';
 import { profilePath } from '../features/profile/use-profile';
 import { iconStyle, itemStyle, nameStyle } from './item-style';
 import { MenuLogo } from './logo';
@@ -41,6 +43,9 @@ export function SideMenu() {
   );
 }
 
+// The items with a number over the icon.
+const badges: Partial<Record<MenuKey, ReactNode>> = { notifications: <RequestBadge />, messages: <MessageBadge /> };
+
 function MenuLink({ item }: { item: MenuItem }) {
   const { t } = useTranslation('shell');
   const me = useMe();
@@ -53,11 +58,11 @@ function MenuLink({ item }: { item: MenuItem }) {
   return (
     <Link href={address} aria-current={isActive ? 'page' : undefined} className={itemStyle}>
       {/* The page that is open now has a filled icon and bold text. */}
-      {Icon && item.key !== 'notifications' && <Icon filled={isActive} className={iconStyle} />}
-      {Icon && item.key === 'notifications' && (
+      {Icon && !badges[item.key] && <Icon filled={isActive} className={iconStyle} />}
+      {Icon && badges[item.key] && (
         <span className="relative shrink-0">
           <Icon filled={isActive} className={iconStyle} />
-          <RequestBadge />
+          {badges[item.key]}
         </span>
       )}
       <span className={`${nameStyle} ${isActive ? 'font-bold' : ''}`}>{t(`menu.${item.key}`)}</span>
@@ -69,11 +74,23 @@ function MenuLink({ item }: { item: MenuItem }) {
 function RequestBadge() {
   const { t } = useTranslation('follow');
   const count = useRequestCount();
+  return <Badge count={count} name={t('waiting', { number: count })} />;
+}
+
+/** The number of unread chats over the icon of messages. */
+function MessageBadge() {
+  const { t } = useTranslation('messages');
+  const { unread } = useMessageCounts();
+  return <Badge count={unread} name={t('unreadNumber', { number: unread })} />;
+}
+
+/** A small blue number. `name` is for a screen reader. Zero is not shown. */
+function Badge({ count, name }: { count: number; name: string }) {
   if (count === 0) return null;
   return (
     <span className="absolute -top-1.5 -right-1.5 min-w-4.5 rounded-full bg-accent px-1 text-center text-[11px] leading-4.5 font-semibold text-on-accent">
       <span aria-hidden>{count > 99 ? '99+' : count}</span>
-      <span className="sr-only">{t('waiting', { number: count })}</span>
+      <span className="sr-only">{name}</span>
     </span>
   );
 }
