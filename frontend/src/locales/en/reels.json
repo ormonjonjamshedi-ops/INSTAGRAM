@@ -70,5 +70,10 @@
     "more": "Similar reels will come earlier",
     "hidden": "The reel is hidden, similar ones will come later",
     "undo": "Undo"
+  },
+  "share": {
+    "people": "People",
+    "sent": "Sent",
+    "onlyReel": "The reel has arrived, the text has not"
   }
 }

@@ -1,41 +1,23 @@
 // The column of buttons: like, comments, repost, share, save, more. On a phone it lies over the video.
-import { Bookmark, Ellipsis, MessageCircle, Repeat2, Send } from 'lucide-react';
-import { useEffect, useState, type ReactNode } from 'react';
+import { Bookmark, Ellipsis, MessageCircle, Send } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { HeartButton } from '../likes/heart-button';
 import type { PostView } from '../post/api';
 import { useRepost } from '../reposts/api';
+import { RepostIcon } from '../reposts/repost-icon';
 import { useSave } from '../saves/api';
-import { reelPath } from './api';
 import type { ReelWindow } from './reel';
 
-const NOTE_TIME = 3000; // ms
 const number = 'text-xs font-semibold';
 
-type ReelActionsProps = { post: PostView; onLike: () => void; onOpen: (window: ReelWindow) => void };
+type ReelActionsProps = { post: PostView; isSent: boolean; onLike: () => void; onOpen: (window: ReelWindow) => void };
 
-export function ReelActions({ post, onLike, onOpen }: ReelActionsProps) {
+export function ReelActions({ post, isSent, onLike, onOpen }: ReelActionsProps) {
   const { t } = useTranslation(['reels', 'likes', 'reposts', 'saves', 'post']);
   const { counts, viewer } = post;
   const repost = useRepost(post);
   const save = useSave(post.id, viewer.saved);
-  const [shared, setShared] = useState<'done' | 'failed' | null>(null);
-
-  useEffect(() => {
-    if (!shared) return;
-    const timer = setTimeout(() => setShared(null), NOTE_TIME);
-    return () => clearTimeout(timer);
-  }, [shared]);
-
-  async function share() {
-    try {
-      // An old browser or a site without https has no clipboard. Then this line fails too.
-      await navigator.clipboard.writeText(window.location.origin + reelPath(post.id));
-      setShared('done');
-    } catch {
-      setShared('failed');
-    }
-  }
 
   const isRepostOff = !viewer.reposted && !viewer.canRepost; // my own post or a private account
   const repostName = isRepostOff ? t('reposts:off') : viewer.reposted ? t('reposts:cancel') : t('reposts:add');
@@ -51,14 +33,13 @@ export function ReelActions({ post, onLike, onOpen }: ReelActionsProps) {
         <MessageCircle aria-hidden className="size-7" />
       </Action>
       <Action name={repostName} onPress={repost.press} isOff={isRepostOff} isOn={viewer.reposted} count={counts.reposts}>
-        <Repeat2 aria-hidden strokeWidth={viewer.reposted ? 3.5 : 2} className="size-7" />
+        <RepostIcon reposted={viewer.reposted} className="size-7" />
       </Action>
-      <Action name={t('post:share.button')} onPress={() => void share()}><Send aria-hidden className="size-7" /></Action>
+      <Action name={t('post:share.button')} onPress={() => onOpen('share')} opensWindow><Send aria-hidden className="size-7" /></Action>
       <Action name={saveName} onPress={save.press}><Bookmark aria-hidden className={`size-7 ${viewer.saved ? 'fill-current' : ''}`} /></Action>
       <Action name={t('reels:menu.open')} onPress={() => onOpen('menu')} opensWindow><Ellipsis aria-hidden className="size-7" /></Action>
 
-      {shared === 'done' && <Note role="status">{t('post:share.done')}</Note>}
-      {shared === 'failed' && <Note role="alert">{t('post:share.failed')}</Note>}
+      {isSent && <Note role="status">{t('reels:share.sent')}</Note>}
       {repost.isError && <Note role="alert">{t('reposts:failed')}</Note>}
       {save.isError && <Note role="alert">{t('saves:failed')}</Note>}
     </div>

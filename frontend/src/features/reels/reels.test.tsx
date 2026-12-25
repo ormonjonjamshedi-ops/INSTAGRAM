@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeDialog } from '../../test/fake-dialog';
 import { anna, noNetwork, profileOf, refuse, startFakeServer } from '../../test/fake-server';
 import { address, openSite } from '../../test/open-site';
+import { chatOf, listOf, messageOf } from '../../test/messages';
 import type { ReelView } from './api';
 
 const HEIGHT = 800;
@@ -138,10 +139,10 @@ describe('moving and playing', () => {
     openSite('/reels');
     tap(await surface());
     await surface('Сар кардан');
-    expect(playing.size).toBe(0);
+    await waitFor(() => expect(playing.size).toBe(0)); // the player hears it just after the button
     fireEvent.keyDown(document.body, { key: ' ' });
     await surface('Таваққуф');
-    expect(playing.size).toBe(1);
+    await waitFor(() => expect(playing.size).toBe(1));
     expect(sent()).toEqual([]);
   });
 
@@ -282,18 +283,32 @@ describe('the other actions', () => {
     const copy = vi.spyOn(navigator.clipboard, 'writeText');
     openSite('/reels');
     const buttons = (await shown()).querySelectorAll<HTMLButtonElement>('button[title]');
-    for (const icon of ['repeat-2', 'bookmark', 'send']) {
+    for (const icon of ['repeat', 'bookmark', 'send']) {
       await user.click([...buttons].find((button) => button.querySelector(`.lucide-${icon}`))!);
     }
     expect(sent()).toEqual(['PUT /posts/1/repost', 'PUT /posts/1/save']);
+    const share = within(await screen.findByRole('dialog', { name: 'Мубодила' }));
+    await user.click(share.getByRole('button', { name: 'Линкро нусха кардан' }));
     expect(copy).toHaveBeenCalledWith(`${window.location.origin}/reels/1`);
-    expect(await within(await shown()).findByRole('status')).toBeDefined();
+    expect(await share.findByText('Линк нусха шуд')).toBeDefined();
+  });
+
+  it('[011-AC14] the number of reposts and the check mark change at once', async () => {
+    serve([reelOf('9')]);
+    server.answers['PUT /posts/9/repost'] = () => new Promise(() => {}); // no answer, so the reel has its own number
+    openSite('/reels');
+    const button = (await shown()).querySelector('.lucide-repeat')!.closest('button')!;
+    expect(button.textContent).toBe('1');
+    expect(within(button).queryByTestId('reposted')).toBeNull();
+    await userEvent.click(button);
+    await waitFor(() => expect(button.textContent).toBe('2'));
+    expect(within(button).getByTestId('reposted')).toBeDefined();
   });
 
   it('[015-AC16] my own reel cannot be reposted', async () => {
     serve([reelOf('1', { viewer: { isOwner: true, canRepost: false } })]);
     openSite('/reels');
-    expect((await shown()).querySelector('.lucide-repeat-2')!.closest('button')!.disabled).toBe(true);
+    expect((await shown()).querySelector('.lucide-repeat')!.closest('button')!.disabled).toBe(true);
   });
 
   it('[015-AC17] following the author hides the button on all his reels', async () => {
@@ -499,5 +514,88 @@ describe('the link and the profile', () => {
     server.me = null;
     openSite('/reels/1');
     await waitFor(() => expect(address()).toBe('/login?next=%2Freels%2F1'));
+  });
+});
+
+describe('sending a reel to people', () => {
+  const person = (name: string) => ({ ...card(name), followState: 'following' });
+  const window = () => within(screen.getByRole('dialog', { name: 'Мубодила' }));
+  const pick = async (name: string) => userEvent.click(await window().findByRole('checkbox', { name: `Интихоб: ${name}` }));
+  const bodiesTo = (name: string) => server.sent.filter(({ what }) => what === `POST /conversations/chat-id-${name}/messages`).map(({ body }) => body as Record<string, string>);
+  const accept = (name: string) => { server.answers[`POST /conversations/chat-id-${name}/messages`] = () => Response.json({ message: messageOf('x') }, { status: 201 }); };
+
+  async function openShare() {
+    serve([reelOf('1')]);
+    server.answers['GET /conversations'] = listOf([chatOf({ person: card('zarina') }), chatOf({ id: 'c2', person: null })]);
+    server.answers['GET /users/anna/following'] = listOf([person('dilnoza'), person('zarina'), person('farrukh')]);
+    server.answers['POST /conversations'] = () => {
+      const { userId } = server.sent.at(-1)!.body as { userId: string };
+      return Response.json({ conversation: chatOf({ id: `chat-${userId}` }) });
+    };
+    openSite('/reels');
+    await userEvent.click(within(await shown()).getByRole('button', { name: 'Мубодила' }));
+  }
+
+  it('[015-AC31] shows the people of my chats, then those I follow, everyone once; a found person stays', async () => {
+    server.answers['GET /search/people?q=som&limit=10'] = listOf([person('somon')]);
+    await openShare();
+    await window().findByRole('checkbox', { name: 'Интихоб: dilnoza' });
+    const names = () => window().getAllByRole('checkbox').map((box) => box.getAttribute('aria-label')!.replace('Интихоб: ', ''));
+    expect(names()).toEqual(['zarina', 'dilnoza', 'farrukh']);
+    await userEvent.type(window().getByLabelText('Ҷустуҷӯи одам'), 'som');
+    await pick('somon');
+    expect(names()).toEqual(['somon']);
+    await userEvent.clear(window().getByLabelText('Ҷустуҷӯи одам'));
+    await waitFor(() => expect(names()).toEqual(['somon', 'zarina', 'dilnoza', 'farrukh']));
+    expect(window().getByRole('checkbox', { name: 'Интихоб: somon' }).getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('[015-AC31] the mouse wheel in the window does not move the reels', async () => {
+    await openShare();
+    const event = new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY: 100 });
+    screen.getByRole('dialog').dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(false);
+  });
+
+  it('[015-AC32] sends the reel and then the text to everyone I chose, closes the window and says so', async () => {
+    await openShare();
+    accept('zarina');
+    accept('farrukh');
+    await pick('zarina');
+    await pick('dilnoza');
+    await pick('farrukh');
+    await pick('dilnoza'); // not to her
+    await userEvent.type(window().getByLabelText('Паём нависед'), ' Бин! ');
+    await userEvent.click(window().getByRole('button', { name: 'Фиристодан (2)' }));
+    expect(await within(await shown()).findByText('Reel фиристода шуд')).toBeDefined();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    for (const name of ['zarina', 'farrukh']) {
+      expect(bodiesTo(name)).toEqual([{ id: expect.any(String), postId: '1' }, { id: expect.any(String), text: 'Бин!' }]);
+    }
+    expect(bodiesTo('dilnoza')).toEqual([]);
+  });
+
+  it('[015-AC33] says who did not get it, and "again" goes only to them with the same messages', async () => {
+    await openShare();
+    accept('zarina');
+    server.answers['POST /conversations/chat-id-dilnoza/messages'] = noNetwork;
+    // A private account takes only one message before it accepts me.
+    server.answers['POST /conversations/chat-id-farrukh/messages'] = () =>
+      ('postId' in (server.sent.at(-1)!.body as object) ? Response.json({ message: messageOf('x') }, { status: 201 }) : refuse(403, 'WAIT_FOR_ACCEPT'));
+    for (const name of ['zarina', 'dilnoza', 'farrukh']) await pick(name);
+    await userEvent.type(window().getByLabelText('Паём нависед'), 'Бин!');
+    await userEvent.click(window().getByRole('button', { name: 'Фиристодан (3)' }));
+    const alert = await window().findByRole('alert');
+    expect(alert.textContent).toContain('dilnoza: Сервер ҷавоб надод');
+    expect(alert.textContent).toContain('farrukh: Reel расид, матн не. Аввал бояд');
+    expect(alert.textContent).not.toContain('zarina');
+
+    accept('dilnoza');
+    accept('farrukh');
+    await userEvent.click(window().getByRole('button', { name: 'Аз нав' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(bodiesTo('zarina')).toHaveLength(2);
+    expect(new Set(bodiesTo('dilnoza').map(({ id }) => id)).size).toBe(2);
+    expect(new Set(bodiesTo('farrukh').map(({ id }) => id)).size).toBe(2);
   });
 });
