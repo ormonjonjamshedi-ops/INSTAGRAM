@@ -44,10 +44,10 @@ fillDemo(db: PrismaClient, password: string, now?: Date): Promise<void>
 
 ## Tasks
 
-- [ ] T1 — Суратҳо ва рӯйхати манбаъҳо · AC: 022-AC12, 022-AC13 · files: backend/demo/, backend/tests/demo.test.ts
-- [ ] T2 — Мӯҳтаво ва пур кардани база: одамон, постҳо, робитаҳо, такрор, ҳимояи додаҳои воқеӣ · AC: 022-AC1, 022-AC2, 022-AC3, 022-AC4, 022-AC5, 022-AC6, 022-AC7, 022-AC8, 022-AC10 · files: backend/src/demo/demo-content.ts, backend/src/demo/fill-demo.ts, backend/tests/demo.test.ts
-- [ ] T3 — Фармон, танзими парол ва оғози сервер · AC: 022-AC9, 022-AC11 · files: backend/src/demo/run-demo.ts, backend/src/server.ts, backend/src/core/config.ts, backend/src/modules/auth/auth.rules.ts, backend/package.json, package.json, render.yaml, backend/tests/demo.test.ts, backend/tests/config.test.ts
-- [ ] T4 — Санҷиш дар браузер, README, далелҳо · AC: 022-AC14 · files: README.md, changes/022-demo-data/evidence.md
+- [x] T1 — Суратҳо ва рӯйхати манбаъҳо · AC: 022-AC12, 022-AC13 · files: backend/demo/, backend/tests/demo.test.ts
+- [x] T2 — Мӯҳтаво ва пур кардани база: одамон, постҳо, робитаҳо, такрор, ҳимояи додаҳои воқеӣ · AC: 022-AC1, 022-AC2, 022-AC3, 022-AC4, 022-AC5, 022-AC6, 022-AC7, 022-AC8, 022-AC10 · files: backend/src/demo/demo-content.ts, backend/src/demo/fill-demo.ts, backend/tests/demo.test.ts
+- [x] T3 — Фармон, танзими парол ва оғози сервер · AC: 022-AC9, 022-AC11 · files: backend/src/demo/run-demo.ts, backend/src/server.ts, backend/src/core/config.ts, backend/src/modules/auth/auth.rules.ts, backend/package.json, package.json, render.yaml, backend/tests/demo.test.ts, backend/tests/config.test.ts
+- [x] T4 — Санҷиш дар браузер, README, далелҳо · AC: 022-AC14 · files: README.md, changes/022-demo-data/evidence.md
 
 ## Coverage matrix
 
@@ -79,3 +79,4 @@ Must NOT: база бетағйир (`git diff main -- backend/prisma` холӣ)
 
 ## Log
 - 2026-12-25 — сохта шуд.
+- 2026-12-25 — T1–T4 тайёр. Файли иловагӣ: `backend/src/demo/start-demo.ts`.
