@@ -7,13 +7,13 @@ import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '../../shared/api/client';
-import { Avatar } from '../../shared/ui/avatar';
-import { mainButton } from '../../shared/ui/button-style';
+import { mainButton, quietButton } from '../../shared/ui/button-style';
 import { EmptyState } from '../../shared/ui/empty-state';
 import { FollowButton } from '../follow/follow-button';
 import { PrivateAccount } from '../follow/private-account';
 import { PostGrid } from '../post/post-grid';
 import { RepostedPosts } from '../reposts/reposted-posts';
+import { ProfilePhoto } from '../stories/profile-photo';
 import { SavedPosts } from '../saves/saved-posts';
 import { NotFoundPage } from '../../shell/not-found-page';
 import { profilePath, useProfile, type Profile } from './use-profile';
@@ -46,7 +46,7 @@ function ProfileView({ profile }: { profile: Profile }) {
   return (
     <>
       <header className="flex items-center gap-5 pb-8 md:gap-10">
-        <Avatar url={profile.avatarUrl} className="size-20 md:size-36" />
+        <ProfilePhoto profile={profile} />
         <div className="flex min-w-0 flex-col items-start gap-3">
           <h1 className="max-w-full text-xl break-words">{profile.username}</h1>
           <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
@@ -63,7 +63,12 @@ function ProfileView({ profile }: { profile: Profile }) {
             {profile.bio && <p className="break-words whitespace-pre-line">{profile.bio}</p>}
             {profile.phone && <a href={`tel:${profile.phone}`} className="text-accent hover:opacity-70">{profile.phone}</a>}
           </div>
-          {profile.isMe && <Link href="/settings/profile" className={mainButton}>{t('edit')}</Link>}
+          {profile.isMe && (
+            <div className="flex flex-wrap gap-2">
+              <Link href="/settings/profile" className={mainButton}>{t('edit')}</Link>
+              <Link href="/stories/archive" className={quietButton}>{t('stories:archive.link')}</Link>
+            </div>
+          )}
           {!profile.isMe && <FollowButton person={profile} />}
         </div>
       </header>

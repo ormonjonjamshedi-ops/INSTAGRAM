@@ -137,7 +137,6 @@ describe('pages', () => {
   });
 
   it.each([
-    ['/', 'button', 'Story-и шумо'],
     ['/messages', 'button', 'Паём навиштан'],
   ])('[024-AC11] unfinished controls are disabled: %s', async (path, role, name) => {
     await open(path);

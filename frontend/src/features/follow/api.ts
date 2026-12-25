@@ -21,7 +21,7 @@ export type List<T> = {
 };
 
 /** Список людей, который приходит частями: сначала 10, потом «показать ещё». */
-function useList<T>(key: string, path: string, limit: number): List<T> {
+export function useList<T>(key: string, path: string, limit: number): List<T> {
   const start = `${path}${path.includes('?') ? '&' : '?'}limit=${limit}`; // у поиска в адресе уже есть ?q=
   const query = useInfiniteQuery({
     queryKey: [key, path, limit],
@@ -83,6 +83,7 @@ function showState(client: QueryClient, id: string, followState: FollowState) {
   // Числа и права в профиле и состав ленты тоже изменились: спрашиваем сервер.
   void client.invalidateQueries({ queryKey: ['user'] });
   void client.invalidateQueries({ queryKey: ['feed'] });
+  void client.invalidateQueries({ queryKey: ['stories'] });
 }
 
 /** Ответ на запрос ко мне. После него список и число в меню обновляются. */

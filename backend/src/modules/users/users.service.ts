@@ -31,7 +31,7 @@ export async function setAvatar(db: PrismaClient, id: string, mediaId: string | 
     // FOR UPDATE: two requests of one user wait for each other, so no old file is forgotten.
     const [user] = await tx.$queryRaw<{ avatarId: string | null }[]>`SELECT "avatarId" FROM "User" WHERE "id" = ${id} FOR UPDATE`;
     if (mediaId) {
-      const file = await tx.media.findFirst({ where: { id: mediaId, ownerId: id, postId: null, kind: 'IMAGE' }, select: { id: true } });
+      const file = await tx.media.findFirst({ where: { id: mediaId, ownerId: id, postId: null, story: null, kind: 'IMAGE' }, select: { id: true } });
       if (!file) throw new AppError(404, 'NOT_FOUND');
     }
 
