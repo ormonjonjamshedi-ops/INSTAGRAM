@@ -138,7 +138,7 @@ describe('photos and videos', () => {
 
 describe('a post in a message', () => {
   const post = {
-    id: '7', author: { id: '3', username: 'vera', fullName: 'Vera', avatarUrl: null }, caption: 'Субҳ', cover: { kind: 'IMAGE' as const, url: '/api/media/p' },
+    id: '7', author: { id: '3', username: 'vera', fullName: 'Vera', avatarUrl: null }, caption: 'Субҳ', cover: { kind: 'IMAGE' as const, url: '/api/media/p' }, isReel: false,
   };
 
   it('[013-AC14] the short look leads to the post', async () => {
@@ -146,6 +146,15 @@ describe('a post in a message', () => {
     const link = chat().getByRole('link', { name: /vera/ });
     expect(link.getAttribute('href')).toBe('/p/7');
     expect(link.querySelector('img[src="/api/media/p"]')).not.toBeNull();
+    expect(within(link).getByText('Субҳ')).toBeDefined();
+  });
+
+  it('[015-AC34] a reel is a high picture that leads to its own screen', async () => {
+    const reel = { ...post, cover: { kind: 'VIDEO' as const, url: '/api/media/v' }, isReel: true };
+    await openChat([messageOf('1', { kind: 'POST', text: null, post: reel })]);
+    const link = chat().getByRole('link', { name: 'Reel-и vera' });
+    expect(link.getAttribute('href')).toBe('/reels/7');
+    expect(link.querySelector('video')?.getAttribute('src')).toContain('/api/media/v');
     expect(within(link).getByText('Субҳ')).toBeDefined();
   });
 
