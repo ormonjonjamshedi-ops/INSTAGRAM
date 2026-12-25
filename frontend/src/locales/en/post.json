@@ -12,7 +12,8 @@
   "share": {
     "button": "Share",
     "done": "Link copied",
-    "failed": "The link was not copied. Try again."
+    "failed": "The link was not copied. Try again.",
+    "copy": "Copy the link"
   },
   "deleting": {
     "open": "Delete",

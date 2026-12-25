@@ -144,9 +144,9 @@ export async function listPosts(db: PrismaClient, viewerId: string, typedName: s
 
 /**
  * Other requests of the same user wait until we finish. Changing the avatar locks the same row,
- * so one file cannot become an avatar and a part of a post at the same moment.
+ * so one file cannot become an avatar and a part of a post or of a message at the same moment.
  */
-async function lockUser(tx: Prisma.TransactionClient, id: string): Promise<void> {
+export async function lockUser(tx: Prisma.TransactionClient, id: string): Promise<void> {
   await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id" = ${id} FOR UPDATE`;
 }
 
@@ -155,7 +155,10 @@ async function putFiles(tx: Prisma.TransactionClient, myId: string, postId: stri
   // Lock my files, so that the cleaner of old files does not remove them now.
   await tx.$queryRaw`SELECT "id" FROM "Media" WHERE "id" = ANY(${mediaIds}) AND "ownerId" = ${myId} FOR UPDATE`;
   const goodFiles = await tx.media.count({
-    where: { id: { in: mediaIds }, ownerId: myId, avatarOf: null, story: null, OR: [{ postId: null }, { postId }] },
+    where: {
+      id: { in: mediaIds }, ownerId: myId, avatarOf: null, messageId: null, story: null, kind: { not: 'AUDIO' },
+      OR: [{ postId: null }, { postId }],
+    },
   });
   // We do not say which file is bad or why: nobody may learn about the files of others.
   if (goodFiles !== mediaIds.length) throw new AppError(400, 'VALIDATION_ERROR', { mediaIds: 'INVALID' });

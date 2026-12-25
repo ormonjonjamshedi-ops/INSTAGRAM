@@ -11,7 +11,7 @@ export function FileList({ list }: { list: ReturnType<typeof usePostFiles> }) {
   const { files, add, move, remove, retry } = list;
   return (
     <>
-      <Problems list={list} />
+      <Problems {...list} />
       {files.length === 0 ? (
         <div className="flex min-h-[45dvh] items-center justify-center px-4">
           <EmptyState icon={Images} heading="h2" title={t('create.place')}>
@@ -38,16 +38,26 @@ function ChooseFiles({ onChoose }: { onChoose: (files: File[]) => void }) {
   return (
     <label className={`${mainButton} has-disabled:cursor-not-allowed has-disabled:opacity-50 has-focus-visible:outline-2 has-focus-visible:outline-offset-2`}>
       {t('choose')}
-      <input type="file" multiple accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime,.mov" className="sr-only"
-        onChange={(event) => {
-          onChoose([...(event.target.files ?? [])]);
-          event.target.value = ''; // the same file can be chosen again
-        }} />
+      <FileInput onChoose={onChoose} />
     </label>
   );
 }
 
-function Problems({ list: { files, refused, isTooMany } }: { list: ReturnType<typeof usePostFiles> }) {
+/** It is not seen itself: put it into a <label> that looks like a button. */
+export function FileInput({ onChoose }: { onChoose: (files: File[]) => void }) {
+  return (
+    <input type="file" multiple accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime,.mov" className="sr-only"
+      onChange={(event) => {
+        onChoose([...(event.target.files ?? [])]);
+        event.target.value = ''; // the same file can be chosen again
+      }} />
+  );
+}
+
+type ProblemsProps = Pick<ReturnType<typeof usePostFiles>, 'files' | 'refused' | 'isTooMany'>;
+
+/** Why some files were not taken. */
+export function Problems({ files, refused, isTooMany }: ProblemsProps) {
   const { t, i18n } = useTranslation('media');
   const extra = files.length - MAX_FILES; // possible only in an edit: old and new files together
   if (refused.length === 0 && !isTooMany && extra <= 0) return null;

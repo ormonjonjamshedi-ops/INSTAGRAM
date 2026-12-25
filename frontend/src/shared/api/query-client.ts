@@ -2,10 +2,15 @@
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
 import { ApiError } from './client';
 
+/** The session has ended: forget the user and his data, and the site opens the login page. The next user must not see it. */
+export function endSession(client: QueryClient): void {
+  client.removeQueries({ predicate: (query) => query.queryKey[0] !== 'me' });
+  client.setQueryData(['me'], null);
+}
+
 export function createQueryClient(): QueryClient {
-  // The session has ended: forget the user, and the site opens the login page.
   function forgetUser(error: Error) {
-    if (error instanceof ApiError && error.code === 'UNAUTHENTICATED') client.setQueryData(['me'], null);
+    if (error instanceof ApiError && error.code === 'UNAUTHENTICATED') endSession(client);
   }
 
   const client: QueryClient = new QueryClient({

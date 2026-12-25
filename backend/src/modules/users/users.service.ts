@@ -31,7 +31,9 @@ export async function setAvatar(db: PrismaClient, id: string, mediaId: string | 
     // FOR UPDATE: two requests of one user wait for each other, so no old file is forgotten.
     const [user] = await tx.$queryRaw<{ avatarId: string | null }[]>`SELECT "avatarId" FROM "User" WHERE "id" = ${id} FOR UPDATE`;
     if (mediaId) {
-      const file = await tx.media.findFirst({ where: { id: mediaId, ownerId: id, postId: null, story: null, kind: 'IMAGE' }, select: { id: true } });
+      const file = await tx.media.findFirst({
+        where: { id: mediaId, ownerId: id, postId: null, messageId: null, story: null, kind: 'IMAGE' }, select: { id: true },
+      });
       if (!file) throw new AppError(404, 'NOT_FOUND');
     }
 
@@ -42,13 +44,26 @@ export async function setAvatar(db: PrismaClient, id: string, mediaId: string | 
   });
 }
 
-/** The database removes the posts, comments, likes and all the rest itself (onDelete: Cascade). */
+/**
+ * The database removes the posts, comments, likes and all the rest itself (onDelete: Cascade).
+ * Only the messages stay: the other person still reads them.
+ */
 export async function deleteMe(db: PrismaClient, id: string, password: string): Promise<void> {
   const { passwordHash } = await db.user.findUniqueOrThrow({ where: { id }, select: { passwordHash: true } });
   if (!(await isPasswordRight(password, passwordHash))) {
     throw new AppError(400, 'VALIDATION_ERROR', { password: 'WRONG_PASSWORD' });
   }
-  await db.user.deleteMany({ where: { id } });
+  await db.$transaction(async (tx) => {
+    // Lock my conversations: if the other person leaves at the same moment, one of us waits.
+    const mine = await tx.$queryRaw<{ id: string }[]>`
+      SELECT "id" FROM "Conversation"
+      WHERE "id" IN (SELECT "conversationId" FROM "ConversationMember" WHERE "userId" = ${id})
+      ORDER BY "id" FOR UPDATE`;
+    await tx.media.updateMany({ where: { ownerId: id, messageId: { not: null } }, data: { ownerId: null } });
+    await tx.user.deleteMany({ where: { id } });
+    // Nobody is left in these conversations.
+    await tx.conversation.deleteMany({ where: { id: { in: mine.map((row) => row.id) }, members: { none: {} } } });
+  });
 }
 
 /** The profile as `viewerId` sees it. Never add the email or the birthday here. */

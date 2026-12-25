@@ -9,8 +9,9 @@ import { SideMenu } from './side-menu';
 import { Suggestions } from './suggestions';
 
 export function SiteFrame({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
   // Reels take the whole place beside the menu (015-AC23).
-  const isReels = /^\/reels(\/|$)/.test(usePathname().toLowerCase());
+  const isReels = /^\/reels(\/|$)/.test(pathname.toLowerCase());
   if (isReels) {
     return (
       <div className="min-h-dvh md:flex">
@@ -23,16 +24,18 @@ export function SiteFrame({ children }: { children: ReactNode }) {
     );
   }
 
+  // Messages need the whole width: a list and a chat side by side.
+  const isWide = pathname.startsWith('/messages');
   return (
     <div className="min-h-dvh md:flex">
       <SideMenu />
 
       <div className="flex min-w-0 flex-1 justify-center gap-16 px-4 pt-4 pb-20 md:pt-8 md:pb-8">
-        <main className="w-full max-w-[630px] min-w-0">
+        <main className={`w-full min-w-0 ${isWide ? 'max-w-[1100px]' : 'max-w-[630px]'}`}>
           <ServerStatusBanner />
           {children}
         </main>
-        <Suggestions />
+        {!isWide && <Suggestions />}
       </div>
       <MessagesButton />
     </div>

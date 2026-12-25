@@ -35,11 +35,13 @@ export async function startSession(db: PrismaClient, res: Response, userId: stri
   res.cookie(COOKIE_NAME, token, { ...cookieOptions(appOrigin), maxAge: SESSION_LIFE });
 }
 
-/** Ends the session of this browser only. */
-export async function endSession(db: PrismaClient, req: Request, res: Response, appOrigin: string): Promise<void> {
+/** Ends the session of this browser only. Returns its tokenHash. */
+export async function endSession(db: PrismaClient, req: Request, res: Response, appOrigin: string): Promise<string | undefined> {
   const token = readToken(req);
-  if (token) await db.session.deleteMany({ where: { tokenHash: hashToken(token) } });
+  const tokenHash = token && hashToken(token);
+  if (tokenHash) await db.session.deleteMany({ where: { tokenHash } });
   res.clearCookie(COOKIE_NAME, cookieOptions(appOrigin));
+  return tokenHash;
 }
 
 /**

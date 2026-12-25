@@ -168,6 +168,7 @@ describe('share', () => {
     withClipboard(copied);
     await openPost();
     fireEvent.click(button('Мубодила')!);
+    fireEvent.click(button('Линкро нусха кардан')!);
     expect(await main().findByText('Линк нусха шуд')).toBeDefined();
     expect(copied).toHaveBeenCalledWith(`${window.location.origin}/p/7`);
   });
@@ -176,6 +177,7 @@ describe('share', () => {
     withClipboard(write);
     await openPost();
     fireEvent.click(button('Мубодила')!);
+    fireEvent.click(button('Линкро нусха кардан')!);
     expect((await main().findByRole('alert')).textContent).toContain('Линк нусха нашуд');
     expect(main().queryByText('Линк нусха шуд')).toBeNull();
   });
@@ -288,14 +290,15 @@ describe('the posts in a profile', () => {
 const foreign = { ru: /[ӣӯҳҷқғ]/i, en: /[а-яёӣӯҳҷқғ]/i };
 
 it.each([
-  ['ru', 'Поделиться', 'Удалить', 'Да, удалить', 'Публикация не удалена'],
-  ['en', 'Share', 'Delete', 'Yes, delete', 'The post was not deleted'],
-] as const)('[005-AC28] the page and its errors in %s', async (language, share, remove, yes, failed) => {
+  ['ru', 'Поделиться', 'Скопировать ссылку', 'Удалить', 'Да, удалить', 'Публикация не удалена'],
+  ['en', 'Share', 'Copy the link', 'Delete', 'Yes, delete', 'The post was not deleted'],
+] as const)('[005-AC28] the page and its errors in %s', async (language, share, copy, remove, yes, failed) => {
   localStorage.setItem('lahza.lang', language);
   Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
   server.answers['DELETE /posts/7'] = noNetwork;
   await openPost({ ...mine(), caption: 'text', media: [photo('a'), video('b')] });
   fireEvent.click(button(share)!);
+  fireEvent.click(button(copy)!);
   await main().findByRole('alert');
   await userEvent.click(button(remove)!);
   await userEvent.click(button(yes)!);
