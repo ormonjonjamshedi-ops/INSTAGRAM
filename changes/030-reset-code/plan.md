@@ -24,9 +24,9 @@ POST /api/auth/reset/password  { email, code, newPassword } → 204 | 400
 
 ## Tasks
 
-- [ ] T1 — Сервер · AC: 030-AC1, 030-AC2, 030-AC3, 030-AC4, 030-AC5, 030-AC6 · files: backend/src/modules/auth/, backend/prisma/, backend/tests/password-reset.test.ts
-- [ ] T2 — Сайт · AC: 030-AC1, 030-AC2, 030-AC3, 030-AC4 · files: frontend/src/features/auth/, frontend/src/app/, frontend/src/locales/
-- [ ] T3 — Браузер, README, evidence · AC: 030-AC1, 030-AC3 · files: README.md, changes/030-reset-code/evidence.md
+- [x] T1 — Сервер · AC: 030-AC1, 030-AC2, 030-AC3, 030-AC4, 030-AC5, 030-AC6 · files: backend/src/modules/auth/, backend/prisma/, backend/tests/password-reset.test.ts
+- [x] T2 — Сайт · AC: 030-AC1, 030-AC2, 030-AC3, 030-AC4 · files: frontend/src/features/auth/, frontend/src/app/, frontend/src/locales/
+- [x] T3 — Браузер, README, evidence · AC: 030-AC1, 030-AC3 · files: README.md, changes/030-reset-code/evidence.md
 
 ## Coverage matrix
 
