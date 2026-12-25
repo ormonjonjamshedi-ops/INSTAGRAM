@@ -54,9 +54,9 @@ GET /api/search/explore                 200 { items: PostView[], nextCursor: nul
 
 ## Tasks
 
-- [ ] T1 — Ҷустуҷӯи одамон дар сервер · AC: 014-AC1, 014-AC2, 014-AC3, 014-AC4, 014-AC5, 014-AC14, 014-AC15 · files: backend/src/modules/search/, backend/src/app.ts, backend/tests/search.test.ts
-- [ ] T2 — Hashtag ва постҳои он дар сервер · AC: 014-AC6, 014-AC7, 014-AC8, 014-AC14, 014-AC15 · files: backend/src/modules/search/, backend/src/core/access.ts, backend/src/modules/posts/hashtags.ts, backend/tests/search.test.ts
-- [ ] T3 — Explore дар сервер · AC: 014-AC9, 014-AC10, 014-AC14 · files: backend/src/modules/search/, backend/tests/search.test.ts
+- [x] T1 — Ҷустуҷӯи одамон дар сервер · AC: 014-AC1, 014-AC2, 014-AC3, 014-AC4, 014-AC5, 014-AC14, 014-AC15 · files: backend/src/modules/search/, backend/src/app.ts, backend/tests/search.test.ts
+- [x] T2 — Hashtag ва постҳои он дар сервер · AC: 014-AC6, 014-AC7, 014-AC8, 014-AC14, 014-AC15 · files: backend/src/modules/search/, backend/src/core/access.ts, backend/src/modules/posts/hashtags.ts, backend/tests/search.test.ts
+- [x] T3 — Explore дар сервер · AC: 014-AC9, 014-AC10, 014-AC14 · files: backend/src/modules/search/, backend/tests/search.test.ts
 - [ ] T4 — Саҳифаи «Ҷустуҷӯ»: майдон, натиҷаҳо, Explore · AC: 014-AC3, 014-AC6, 014-AC9, 014-AC11, 014-AC12, 014-AC13, 014-AC15, 014-AC16 · files: frontend/src/features/search/, frontend/src/features/follow/api.ts, frontend/src/locales/, frontend/src/shell/pages.test.tsx, frontend/src/test/fake-server.ts
 - [ ] T5 — Саҳифаи `/tags/[name]` · AC: 014-AC7, 014-AC13, 014-AC16 · files: frontend/src/features/search/tag-page.tsx, frontend/src/app/(site)/tags/[name]/page.tsx, frontend/src/features/search/search.test.tsx
 - [ ] T6 — Санҷиш дар браузер, далелҳо, README, матни PR · AC: 014-AC1, 014-AC9, 014-AC12, 014-AC16 · files: README.md, changes/014-search/evidence.md

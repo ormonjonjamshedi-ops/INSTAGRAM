@@ -2,7 +2,7 @@
 import type { Prisma, PrismaClient } from '../generated/prisma/client.js';
 
 /** The people whose posts I see: I myself, every open account, and private accounts that accepted me. */
-const openTo = (viewerId: string): Prisma.UserWhereInput => ({
+export const openTo = (viewerId: string): Prisma.UserWhereInput => ({
   OR: [{ id: viewerId }, { isPrivate: false }, { followers: { some: { followerId: viewerId, status: 'ACCEPTED' } } }],
 });
 
