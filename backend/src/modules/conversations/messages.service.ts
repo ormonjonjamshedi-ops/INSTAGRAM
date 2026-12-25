@@ -1,7 +1,10 @@
 // Messages: writing, showing and deleting them.
+import { visiblePosts } from '../../core/access.js';
 import { AppError } from '../../core/errors.js';
-import type { MessageKind, Prisma, PrismaClient } from '../../generated/prisma/client.js';
+import { mediaUrl } from '../../core/media-url.js';
+import type { MediaKind, MessageKind, Prisma, PrismaClient } from '../../generated/prisma/client.js';
 import { tellChanged } from '../live/live.hub.js';
+import { lockUser } from '../posts/posts.service.js';
 import type { NewMessage } from './conversations.schema.js';
 import { lockMembers, moveToMain, visibleTo, whoHears, writingOf } from './members.js';
 
@@ -14,8 +17,16 @@ export type MessageView = {
   createdAt: string;
   kind: MessageKind;
   text: string | null;
-  file: null;
-  post: null;
+  file: { id: string; kind: MediaKind; url: string; width: number; height: number; durationSec: number | null } | null;
+  post: MessagePost | null; // null in a message with a post: the viewer may not see it, or it is deleted
+};
+
+/** The short look of a post inside a message. */
+type MessagePost = {
+  id: string;
+  author: { id: string; username: string; fullName: string; avatarUrl: string | null };
+  caption: string;
+  cover: { kind: MediaKind; url: string } | null;
 };
 
 /**
@@ -25,12 +36,39 @@ export type MessageView = {
 export async function toMessageViews(db: PrismaClient, viewerId: string, ids: string[]): Promise<MessageView[]> {
   const rows = await db.message.findMany({
     where: { id: { in: ids } },
-    select: { id: true, number: true, senderId: true, createdAt: true, kind: true, text: true },
+    select: {
+      id: true, number: true, senderId: true, createdAt: true, kind: true, text: true, postId: true,
+      file: { select: { id: true, kind: true, width: true, height: true, durationSec: true } },
+    },
   });
-  const views = new Map(rows.map(({ senderId, createdAt, ...message }) => [message.id, {
-    ...message, isMine: senderId === viewerId, createdAt: createdAt.toISOString(), file: null, post: null,
+  const posts = await findPosts(db, viewerId, rows.flatMap((row) => row.postId ?? []));
+  const views = new Map(rows.map(({ senderId, createdAt, postId, file, ...message }) => [message.id, {
+    ...message,
+    isMine: senderId === viewerId,
+    createdAt: createdAt.toISOString(),
+    file: file && { ...file, url: `/api/media/${file.id}` },
+    post: posts.get(postId ?? '') ?? null,
   }]));
   return ids.flatMap((id) => views.get(id) ?? []);
+}
+
+/** Only the posts that this viewer may see right now. */
+async function findPosts(db: PrismaClient, viewerId: string, ids: string[]): Promise<Map<string, MessagePost>> {
+  if (ids.length === 0) return new Map();
+  const rows = await db.post.findMany({
+    where: { AND: [{ id: { in: ids } }, visiblePosts(viewerId)] },
+    select: {
+      id: true, caption: true,
+      // Never add the email, the phone or the birthday here.
+      author: { select: { id: true, username: true, fullName: true, avatarId: true } },
+      media: { orderBy: { position: 'asc' }, take: 1, select: { id: true, kind: true } },
+    },
+  });
+  return new Map(rows.map(({ id, caption, author: { avatarId, ...person }, media: [first] }) => [id, {
+    id, caption,
+    author: { ...person, avatarUrl: mediaUrl(avatarId) },
+    cover: first ? { kind: first.kind, url: `/api/media/${first.id}` } : null,
+  }]));
 }
 
 /** The messages of a conversation, new first. */
@@ -68,8 +106,7 @@ export async function sendMessage(db: PrismaClient, myId: string, conversationId
     // A person who follows me, or has asked to follow, gets my message without a request.
     if (other.state === 'REQUEST' && user.following.length > 0) await moveToMain(tx, other);
 
-    const { id, text } = message;
-    const { number } = await tx.message.create({ data: { id, conversationId, senderId: myId, kind: 'TEXT', text } });
+    const number = await writeMessage(tx, myId, conversationId, message);
     if (!other.wasWritten) {
       await tx.conversationMember.update({
         where: { conversationId_userId: { conversationId, userId: other.userId } },
@@ -83,6 +120,35 @@ export async function sendMessage(db: PrismaClient, myId: string, conversationId
   const [view] = await toMessageViews(db, myId, [message.id]);
   if (!view) throw new AppError(404, 'NOT_FOUND'); // I have deleted it in another window
   return view;
+}
+
+/** Saves the message and returns its number. */
+async function writeMessage(tx: Prisma.TransactionClient, myId: string, conversationId: string, message: NewMessage): Promise<number> {
+  const { id } = message;
+  if ('postId' in message) await checkPost(tx, myId, message.postId);
+  const content = 'text' in message ? { kind: 'TEXT' as const, text: message.text }
+    : 'postId' in message ? { kind: 'POST' as const, postId: message.postId }
+      : { kind: 'FILE' as const };
+  const { number } = await tx.message.create({ data: { id, conversationId, senderId: myId, ...content } });
+  if ('mediaId' in message) await takeFile(tx, myId, id, message.mediaId);
+  return number;
+}
+
+/** I can send only a post that I see. A hidden post and a missing one give the same answer. */
+async function checkPost(tx: Prisma.TransactionClient, myId: string, postId: string): Promise<void> {
+  await tx.$queryRaw`SELECT "id" FROM "Post" WHERE "id" = ${postId} FOR KEY SHARE`; // nobody deletes it until we finish
+  const count = await tx.post.count({ where: { AND: [{ id: postId }, visiblePosts(myId)] } });
+  if (count === 0) throw new AppError(400, 'VALIDATION_ERROR', { postId: 'INVALID' });
+}
+
+/** Puts my free file into the message. We do not say why a file is bad: nobody may learn about the files of others. */
+async function takeFile(tx: Prisma.TransactionClient, myId: string, messageId: string, mediaId: string): Promise<void> {
+  await lockUser(tx, myId);
+  const { count } = await tx.media.updateMany({
+    where: { id: mediaId, ownerId: myId, postId: null, messageId: null, avatarOf: null },
+    data: { messageId },
+  });
+  if (count === 0) throw new AppError(400, 'VALIDATION_ERROR', { mediaId: 'INVALID' });
 }
 
 /** Is this message of mine already here? An id that belongs to another message is refused. */

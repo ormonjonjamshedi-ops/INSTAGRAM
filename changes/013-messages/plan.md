@@ -106,15 +106,15 @@ WS     /api/live   браузер: иҷозатнома · сервер: { type:
 - [x] T8 — Пайваст дар сайт: барқароркунӣ, хондан дар экрани намоён, «Дида шуд» · AC: 013-AC22, 013-AC23, 013-AC25 · files: frontend/src/features/messages/, frontend/next.config.ts, frontend/server-address.ts, frontend/src/app/(site)/layout.tsx
 
 ### Қадами 3: пост
-- [ ] T9 — Сервер: пост дар паём, порча аз рӯи ҳуқуқи бинанда · AC: 013-AC13, 013-AC14 · files: backend/src/modules/conversations/, backend/tests/message-files.test.ts
+- [x] T9 — Сервер: пост дар паём, порча аз рӯи ҳуқуқи бинанда · AC: 013-AC13, 013-AC14 · files: backend/src/modules/conversations/, backend/tests/message-files.test.ts
 - [ ] T10 — Экран: интихоби мубодила, якчанд одам, нарасидагон, порчаи пост · AC: 013-AC13, 013-AC14, 013-AC36 · files: frontend/src/features/post/share-button.tsx, frontend/src/features/messages/
 
 ### Қадами 4: сурат ва видео
-- [ ] T11 — Сервер: файл дар паём, ҳуқуқи файл, тозакунӣ · AC: 013-AC9, 013-AC15, 013-AC38 · files: backend/src/core/access.ts, backend/src/modules/media/, backend/src/modules/posts/posts.service.ts, backend/src/modules/users/users.service.ts, backend/tests/message-files.test.ts
+- [x] T11 — Сервер: файл дар паём, ҳуқуқи файл, тозакунӣ · AC: 013-AC9, 013-AC15, 013-AC38 · files: backend/src/core/access.ts, backend/src/modules/media/, backend/src/modules/posts/posts.service.ts, backend/src/modules/users/users.service.ts, backend/tests/message-files.test.ts
 - [ ] T12 — Экран: интихоб, хурд кардан, рафти фиристодан, нишон додан · AC: 013-AC9 · files: frontend/src/features/messages/
 
 ### Қадами 5: овоз
-- [ ] T13 — Сервер: қабул ва чен кардани овоз · AC: 013-AC35 · files: backend/src/modules/media/, backend/package.json, backend/tests/voice.test.ts
+- [x] T13 — Сервер: қабул ва чен кардани овоз · AC: 013-AC35 · files: backend/src/modules/media/, backend/package.json, backend/tests/voice.test.ts
 - [ ] T14 — Экран: сабт, шунидан, бекор кардан, плеер, хатоҳои микрофон · AC: 013-AC10, 013-AC11, 013-AC12 · files: frontend/src/features/messages/
 
 ### Охир

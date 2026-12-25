@@ -31,6 +31,16 @@ export async function canViewPost(db: PrismaClient, viewerId: string, postId: st
   return post !== null;
 }
 
+/** May I see this message? Only the two people of the conversation, and not what was hidden after "decline". */
+export async function canViewMessage(db: PrismaClient, viewerId: string, messageId: string): Promise<boolean> {
+  const message = await db.message.findUnique({
+    where: { id: messageId },
+    select: { number: true, conversation: { select: { members: { where: { userId: viewerId }, select: { hiddenUpTo: true } } } } },
+  });
+  const me = message?.conversation.members[0];
+  return me !== undefined && message!.number > me.hiddenUpTo;
+}
+
 /**
  * May I like this post and comment on it? This is not the same as canViewPost:
  * a post that I see only because I saved it stays read-only (R-024). A repost gives the full right.

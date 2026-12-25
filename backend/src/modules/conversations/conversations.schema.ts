@@ -8,12 +8,17 @@ const MAX_NUMBER = 2_147_483_647; // the biggest number that the database can ke
 
 export const openRules = z.strictObject({ userId: z.uuid() });
 
-export const messageRules = z.strictObject({
-  id: z.uuid(), // the site makes it, so the same message sent twice is written once
-  text: z.string()
-    .transform((text) => text.replaceAll('\r\n', '\n').trim()) // forms send a new line as two characters
-    .pipe(z.string().min(1).max(MAX_TEXT).refine(hasNoZero)),
-});
+const id = z.uuid(); // the site makes it, so the same message sent twice is written once
+const text = z.string()
+  .transform((typed) => typed.replaceAll('\r\n', '\n').trim()) // forms send a new line as two characters
+  .pipe(z.string().min(1).max(MAX_TEXT).refine(hasNoZero));
+
+/** A message is a text, a file or a post. */
+export const messageRules = z.union([
+  z.strictObject({ id, text }),
+  z.strictObject({ id, mediaId: z.uuid() }),
+  z.strictObject({ id, postId: z.uuid() }),
+]);
 export type NewMessage = z.infer<typeof messageRules>;
 
 export const readRules = z.strictObject({ number: z.number().int().min(1).max(MAX_NUMBER) });
