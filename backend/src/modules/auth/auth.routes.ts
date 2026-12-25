@@ -10,6 +10,7 @@ import type { PrismaClient } from '../../generated/prisma/client.js';
 import { closeLines } from '../live/live.hub.js';
 import { changePasswordRules, checkCodeRules, cleanEmail, loginRules, registerRules, sendCodeRules } from './auth.rules.js';
 import { checkCode, sendCode, spendCode } from './email-code.service.js';
+import { resetKey } from './reset.service.js';
 
 const MAX_TRIES = 5;
 const LOCK_TIME = 15 * 60 * 1000; // 15 minutes
@@ -89,7 +90,7 @@ export function authRoutes(db: PrismaClient, appOrigin: string, sendMail?: SendM
 
   router.post('/password', requireUser(db), async (req, res) => {
     const { currentPassword, newPassword } = check(changePasswordRules, req.body);
-    const { id } = res.locals.user as Me;
+    const { id, email } = res.locals.user as Me;
 
     const { passwordHash } = await db.user.findUniqueOrThrow({ where: { id }, select: { passwordHash: true } });
     if (!(await isPasswordRight(currentPassword, passwordHash))) {
@@ -101,7 +102,7 @@ export function authRoutes(db: PrismaClient, appOrigin: string, sendMail?: SendM
     await db.$transaction([
       db.user.update({ where: { id }, data: { passwordHash: newHash } }),
       db.session.deleteMany({ where: { userId: id, tokenHash: { not: currentSession } } }),
-      db.passwordReset.updateMany({ where: { userId: id, expiresAt: { gt: new Date() } }, data: { expiresAt: new Date() } }), // old links stop too
+      db.emailCode.deleteMany({ where: { email: resetKey(email) } }), // a code for a new password stops too
     ]);
     closeLines((owner) => owner.userId === id && owner.tokenHash !== currentSession);
     res.status(204).end();

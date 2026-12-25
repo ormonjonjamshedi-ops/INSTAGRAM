@@ -26,13 +26,16 @@ async function askOptions(): Promise<boolean> {
   }
 }
 
+/** Where the codes live: of the registration or of the forgotten password. */
+export type CodePath = '/auth/email-code' | '/auth/reset';
+
 /** Asks for a letter. The answer is the number of seconds to wait before the next one. */
-export function useSendCode() {
+export function useSendCode(path: CodePath) {
   const { i18n } = useTranslation();
   return useMutation({
     mutationFn: async (email: string) => {
       try {
-        return (await api<{ waitSec: number }>('/auth/email-code', { method: 'POST', body: { email, language: i18n.language } })).waitSec;
+        return (await api<{ waitSec: number }>(path, { method: 'POST', body: { email, language: i18n.language } })).waitSec;
       } catch (error) {
         // A letter went out a moment ago, so its code still waits for the person.
         if (error instanceof ApiError && error.code === 'TOO_SOON') return Number(error.fields.waitSec);
@@ -42,8 +45,8 @@ export function useSendCode() {
   });
 }
 
-export const useCheckCode = () =>
-  useMutation({ mutationFn: (body: { email: string; code: string }) => api('/auth/email-code/check', { method: 'POST', body }) });
+export const useCheckCode = (path: CodePath) =>
+  useMutation({ mutationFn: (body: { email: string; code: string }) => api(`${path}/check`, { method: 'POST', body }) });
 
 /** Counts down to zero. Call `start` with a new number to begin again. */
 export function useCountdown(seconds: number): [left: number, start: (seconds: number) => void] {

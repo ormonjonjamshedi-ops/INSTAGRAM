@@ -1,43 +1,37 @@
-// /api/auth/reset: the forgotten password. A guest asks for a link and then sets a new password.
+// /api/auth/reset: the forgotten password. A guest gets a code by email and then sets a new password.
 import { Router } from 'express';
-import { z } from 'zod';
 import { check } from '../../core/check.js';
-import { AppError } from '../../core/errors.js';
 import type { SendMail } from '../../core/mail.js';
 import type { PrismaClient } from '../../generated/prisma/client.js';
-import { emailRule, newPassword } from './auth.rules.js';
-import { mailLanguages, resetMail, type MailLanguage } from './reset.mail.js';
-import { createResetToken, resetPassword } from './reset.service.js';
+import { checkCodeRules, resetPasswordRules, sendCodeRules } from './auth.rules.js';
+import { checkCode } from './email-code.service.js';
+import { askForReset, resetKey, resetPassword } from './reset.service.js';
 
-const askRules = z.strictObject({ email: emailRule, language: z.enum(mailLanguages) });
-const changeRules = z.strictObject({ token: z.string(), newPassword });
-
-export function resetRoutes(db: PrismaClient, appOrigin: string, sendMail?: SendMail): Router {
+export function resetRoutes(db: PrismaClient, sendMail?: SendMail): Router {
   const router = Router();
 
+  // The login page asks this first: without the mail there is no "Forgot password?".
   router.get('/', (_req, res) => {
-    res.json({ enabled: Boolean(sendMail) });
+    res.json({ enabled: sendMail !== undefined });
+  });
+  if (!sendMail) return router;
+
+  router.post('/', async (req, res) => {
+    const { email, language } = check(sendCodeRules, req.body);
+    res.json({ waitSec: await askForReset(db, sendMail, email, language) });
   });
 
-  router.post('/', (req, res) => {
-    if (!sendMail) throw new AppError(404, 'NOT_FOUND');
-    const { email, language } = check(askRules, req.body);
-    // The answer is the same for every email and does not wait, so nobody learns who has an account.
+  router.post('/check', async (req, res) => {
+    const { email, code } = check(checkCodeRules, req.body);
+    await checkCode(db, resetKey(email), code);
     res.status(204).end();
-    sendLink(sendMail, email, language).catch((error: Error) => console.error('The reset mail was not sent:', error.name));
   });
 
   router.post('/password', async (req, res) => {
-    const { token, newPassword: password } = check(changeRules, req.body);
-    await resetPassword(db, token, password);
+    const { email, code, newPassword } = check(resetPasswordRules, req.body);
+    await resetPassword(db, email, code, newPassword);
     res.status(204).end();
   });
-
-  async function sendLink(send: SendMail, email: string, language: MailLanguage) {
-    const token = await createResetToken(db, email);
-    // After "#": the browser never sends this part to a server, so it does not get into any log.
-    if (token) await send(resetMail(email, `${appOrigin}/reset-password#${token}`, language));
-  }
 
   return router;
 }

@@ -1,6 +1,6 @@
-// The forgotten password: the link on the login page, the page of the email and the page of the new password.
+// The forgotten password: the link on the login page, then the email, the code and the new password.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { noNetwork, refuse, startFakeServer } from '../../test/fake-server';
 import { address, openSite } from '../../test/open-site';
@@ -10,38 +10,103 @@ let server: ReturnType<typeof startFakeServer>;
 beforeEach(() => {
   server = startFakeServer(null);
   server.answers['GET /auth/reset'] = () => Response.json({ enabled: true });
-  server.answers['POST /auth/reset'] = done;
+  server.answers['POST /auth/reset'] = () => Response.json({ waitSec: 60 });
+  server.answers['POST /auth/reset/check'] = done;
   server.answers['POST /auth/reset/password'] = done;
 });
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   localStorage.clear();
 });
 const type = async (label: string, text: string) => userEvent.type(await screen.findByLabelText(label), text);
 const press = async (name: string) => userEvent.click(await screen.findByRole('button', { name }));
+const alert = async () => (await screen.findByRole('alert')).textContent;
 const forgot = 'Паролро фаромӯш кардед?';
 
+async function toCode() {
+  openSite('/forgot-password');
+  await type('Email', 'anna@example.com');
+  await press('Фиристодани рамз');
+  await screen.findByLabelText('Рамз аз мактуб');
+}
+async function toPassword() {
+  await toCode();
+  await type('Рамз аз мактуб', '012345');
+  await press('Давом');
+  await screen.findByLabelText('Пароли нав');
+}
+
 describe('forgotten password', () => {
-  it('[026-AC1] [026-AC2] login leads to the page of the email, and the mail is asked in the language of the site', async () => {
+  it('[026-AC1] [030-AC1] login leads to the email, and then to the step of the code', async () => {
     openSite('/login');
     await userEvent.click(await screen.findByRole('link', { name: forgot }));
     expect(address()).toBe('/forgot-password');
     await type('Email', 'anna@example.com');
-    expect(screen.queryByLabelText('Парол')).toBeNull();
-    await press('Фиристодани линк');
-    expect((await screen.findByRole('status')).textContent).toContain('Агар бо ин email аккаунт бошад');
+    expect(screen.queryByLabelText('Рамз аз мактуб')).toBeNull();
+    expect(screen.queryByLabelText('Пароли нав')).toBeNull();
+    await press('Фиристодани рамз');
+    expect(await screen.findByLabelText('Рамз аз мактуб')).toBeDefined();
+    expect(screen.getByText(/Агар бо email-и anna@example.com аккаунт бошад/)).toBeDefined();
     expect(server.sent).toEqual([{ what: 'POST /auth/reset', body: { email: 'anna@example.com', language: 'tg' } }]);
-    expect(screen.getByRole('link', { name: 'Ба саҳифаи даромадан' }).getAttribute('href')).toBe('/login');
   });
 
-  it('[026-AC2] a wrong email is explained next to the field', async () => {
+  it('[030-AC1] a wrong email is explained next to the field', async () => {
     server.answers['POST /auth/reset'] = () => refuse(400, 'VALIDATION_ERROR', { email: 'INVALID' });
     openSite('/forgot-password');
     await type('Email', 'anna');
-    await press('Фиристодани линк');
+    await press('Фиристодани рамз');
     expect(await screen.findByText('Шакли email нодуруст аст')).toBeDefined();
-    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.queryByLabelText('Рамз аз мактуб')).toBeNull();
+  });
+
+  it('[030-AC2] [030-AC3] the right code opens the new password, and it is saved with this code', async () => {
+    await toPassword();
+    expect(server.sent[1]).toEqual({ what: 'POST /auth/reset/check', body: { email: 'anna@example.com', code: '012345' } });
+    await type('Пароли нав', 'second-password');
+    await press('Гузоштани парол');
+    expect((await screen.findByRole('status')).textContent).toContain('Пароли нав гузошта шуд');
+    expect(server.sent[2]).toEqual({ what: 'POST /auth/reset/password', body: { email: 'anna@example.com', code: '012345', newPassword: 'second-password' } });
+    await userEvent.click(screen.getByRole('link', { name: 'Ба саҳифаи даромадан' }));
+    await waitFor(() => expect(address()).toBe('/login'));
+  });
+
+  it.each([['WRONG_CODE', 'Рамз нодуруст аст'], ['CODE_EXPIRED', 'Ин рамз дигар кор намекунад. Рамзи нав гиред.']])(
+    '[030-AC2] [030-AC4] %s stays on the step of the code', async (code, text) => {
+      server.answers['POST /auth/reset/check'] = () => refuse(400, code);
+      await toCode();
+      await type('Рамз аз мактуб', '000000');
+      await press('Давом');
+      expect(await alert()).toBe(text);
+      expect(screen.queryByLabelText('Пароли нав')).toBeNull();
+    });
+
+  it('[030-AC3] a short password is explained next to the field', async () => {
+    await toPassword();
+    server.answers['POST /auth/reset/password'] = () => refuse(400, 'VALIDATION_ERROR', { newPassword: 'TOO_SHORT' });
+    await type('Пароли нав', 'short');
+    await press('Гузоштани парол');
+    expect(await screen.findByText('Ақаллан 8 аломат')).toBeDefined();
+  });
+
+  it('[030-AC4] a code that died in the last step leads back to the email', async () => {
+    await toPassword();
+    server.answers['POST /auth/reset/password'] = () => refuse(400, 'CODE_EXPIRED');
+    await type('Пароли нав', 'second-password');
+    await press('Гузоштани парол');
+    expect(await alert()).toBe('Ин рамз дигар кор намекунад. Рамзи нав гиред.');
+    await press('Email-и дигар');
+    expect((await screen.findByLabelText<HTMLInputElement>('Email')).value).toBe('anna@example.com');
+  });
+
+  it('[030-AC4] a new code can be asked after the time in the button', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    await toCode();
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: /Аз нав фиристодан: / }).disabled).toBe(true);
+    await act(() => vi.advanceTimersByTimeAsync(61_000));
+    await press('Аз нав фиристодан');
+    await waitFor(() => expect(server.sent.filter(({ what }) => what === 'POST /auth/reset')).toHaveLength(2));
   });
 
   it.each([
@@ -56,42 +121,16 @@ describe('forgotten password', () => {
     expect(screen.queryByRole('link', { name: forgot })).toBeNull();
   });
 
-  it('[026-AC5] the page of the link sends the token with the new password and leads to login', async () => {
-    openSite('/reset-password#secret_token-1');
-    await type('Пароли нав', 'second-password');
-    await press('Гузоштани парол');
-    expect((await screen.findByRole('status')).textContent).toContain('Пароли нав гузошта шуд');
-    expect(server.sent).toEqual([{ what: 'POST /auth/reset/password', body: { token: 'secret_token-1', newPassword: 'second-password' } }]);
-    await userEvent.click(screen.getByRole('link', { name: 'Ба саҳифаи даромадан' }));
-    await waitFor(() => expect(address()).toBe('/login'));
-  });
-
-  it('[026-AC5] a short password is explained next to the field', async () => {
-    server.answers['POST /auth/reset/password'] = () => refuse(400, 'VALIDATION_ERROR', { newPassword: 'TOO_SHORT' });
-    openSite('/reset-password#token');
-    await type('Пароли нав', 'short');
-    await press('Гузоштани парол');
-    expect(await screen.findByText('Ақаллан 8 аломат')).toBeDefined();
-  });
-
-  it('[026-AC6] an old link is explained and a new one can be asked', async () => {
-    server.answers['POST /auth/reset/password'] = () => refuse(400, 'RESET_LINK_INVALID');
-    openSite('/reset-password');
-    await type('Пароли нав', 'second-password');
-    await press('Гузоштани парол');
-    expect((await screen.findByRole('alert')).textContent).toContain('Линк кӯҳна шудааст ё аллакай истифода шудааст');
-    await userEvent.click(screen.getByRole('link', { name: 'Гирифтани линки нав' }));
-    await waitFor(() => expect(address()).toBe('/forgot-password'));
-  });
-
-  it.each([['ru', 'Забыли пароль?', 'Отправить ссылку', 'Сохранить пароль'], ['en', 'Forgot password?', 'Send the link', 'Save the password']])(
-    '[026-AC9] both pages in %s', async (language, link, sendButton, saveButton) => {
+  it.each([['ru', 'Забыли пароль?', 'Отправить код', 'Код из письма', 'Продолжить', 'Сохранить пароль'],
+    ['en', 'Forgot password?', 'Send code', 'Code from the letter', 'Continue', 'Save the password']])(
+    '[026-AC9] all steps in %s', async (language, link, sendButton, code, next, save) => {
       localStorage.setItem('lahza.lang', language);
       openSite('/login');
       await userEvent.click(await screen.findByRole('link', { name: link }));
-      expect(await screen.findByRole('button', { name: sendButton })).toBeDefined();
-      cleanup();
-      openSite('/reset-password#token');
-      expect(await screen.findByRole('button', { name: saveButton })).toBeDefined();
+      await type('Email', 'anna@example.com');
+      await press(sendButton);
+      await type(code, '012345');
+      await press(next);
+      expect(await screen.findByRole('button', { name: save })).toBeDefined();
     });
 });
