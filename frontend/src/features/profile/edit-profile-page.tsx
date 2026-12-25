@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { api, ApiError } from '../../shared/api/client';
 import { Field, Form } from '../../shared/ui/form';
 import { useMe, useShowMe, type Me } from '../auth/use-me';
+import { PrivacySwitch } from '../follow/privacy-switch';
 import { PhotoPicker, useSavePhoto } from './photo-picker';
 import { profilePath } from './use-profile';
 
@@ -35,6 +36,7 @@ export function EditProfilePage() {
     <section className="mx-auto max-w-[350px]">
       <h1 className="mb-6 text-xl font-bold">{t('edit')}</h1>
       <PhotoPicker me={me} photo={photo} isLocked={isPending} />
+      <PrivacySwitch /> {/* outside the form: it is saved at once */}
       <Form button={t('save')} isSending={isPending || photo.isPending} error={error} onSend={send}>
         <Field name="fullName" autoComplete="name" defaultValue={me.fullName} error={error} />
         <Field name="username" autoComplete="username" defaultValue={me.username} error={error} />

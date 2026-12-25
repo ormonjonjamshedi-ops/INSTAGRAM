@@ -1,8 +1,8 @@
 // Search: people, hashtags, the posts of a hashtag, and the popular posts (Explore).
-import { openTo } from '../../core/access.js';
+import { blockedWith, openTo } from '../../core/access.js';
 import { mediaUrl } from '../../core/media-url.js';
 import { makeCursor, type Page } from '../../core/page.js';
-import type { Prisma, PrismaClient } from '../../generated/prisma/client.js';
+import { Prisma, type PrismaClient } from '../../generated/prisma/client.js';
 import { followStateOf } from '../follows/follows.service.js';
 import { toPostViews } from '../posts/posts.service.js';
 import { makePeopleCursor, type PeoplePage, type PeoplePlace } from './search.schema.js';
@@ -23,8 +23,9 @@ export async function findPeople(db: PrismaClient, myId: string, text: string, {
       SELECT "id", "username" COLLATE "C" AS "username",
         CASE WHEN starts_with("username", wanted."text") THEN 0 ELSE 1 END AS "group"
       FROM "User", wanted
-      WHERE strpos("username", wanted."text") > 0
-        OR strpos(lower(normalize("fullName", NFC) COLLATE "und-x-icu"), wanted."text") > 0
+      WHERE (strpos("username", wanted."text") > 0
+          OR strpos(lower(normalize("fullName", NFC) COLLATE "und-x-icu"), wanted."text") > 0)
+        AND NOT ${blockedWith(myId, Prisma.sql`"User"."id"`)}
     )
     SELECT "id", "username", "group" FROM found
     WHERE ("group", "username") > (${group}::int, ${username}::text)
@@ -92,7 +93,7 @@ export async function listTagPosts(db: PrismaClient, myId: string, name: string,
 export async function listExplore(db: PrismaClient, myId: string) {
   const rows = await db.$queryRaw<{ id: string }[]>`
     SELECT "Post"."id" FROM "Post" JOIN "User" ON "User"."id" = "Post"."authorId"
-    WHERE NOT "User"."isPrivate"
+    WHERE NOT "User"."isPrivate" AND NOT ${blockedWith(myId, Prisma.sql`"User"."id"`)}
     ORDER BY (SELECT count(*) FROM "PostLike" WHERE "postId" = "Post"."id")
            + (SELECT count(*) FROM "Comment" WHERE "postId" = "Post"."id") DESC,
       "Post"."createdAt" DESC, "Post"."id" DESC

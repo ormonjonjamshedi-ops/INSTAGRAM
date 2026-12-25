@@ -44,11 +44,22 @@ describe('a post in a message', () => {
     const talk = await open(anna, bobur);
     const { body } = await send(anna, talk, { postId: post.id }).expect(201);
     const view = {
-      id: post.id, caption: 'Субҳ', cover: { kind: 'VIDEO', url: `/api/media/${post.mediaIds[0]}` },
+      id: post.id, caption: 'Субҳ', cover: { kind: 'VIDEO', url: `/api/media/${post.mediaIds[0]}` }, isReel: false, // a video and a photo
       author: { id: vera.id, username: 'vera', fullName: 'Name vera', avatarUrl: null },
     };
     expect(body.message).toMatchObject({ kind: 'POST', text: null, file: null, post: view });
     expect((await messages(bobur, talk)).items[0].post).toEqual(view);
+  });
+
+  it('[015-AC34] a post with only one video is marked as a reel', async () => {
+    const mediaIds = [(await uploadVideo(vera)).body.media.id, await photo(vera)];
+    const talk = await open(anna, bobur);
+    const marks = [];
+    for (const id of mediaIds) {
+      const { body } = await vera.post('/api/posts', { caption: '', mediaIds: [id] }).expect(201);
+      marks.push((await send(anna, talk, { postId: body.post.id }).expect(201)).body.message.post.isReel);
+    }
+    expect(marks).toEqual([true, false]);
   });
 
   it('[013-AC13] a post that I cannot see and a missing one are refused the same way', async () => {

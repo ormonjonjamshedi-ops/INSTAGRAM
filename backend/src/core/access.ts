@@ -1,8 +1,29 @@
 // Who may see what. Every module asks here and does not write its own check.
-import type { Prisma, PrismaClient } from '../generated/prisma/client.js';
+import { Prisma, type PrismaClient } from '../generated/prisma/client.js';
+import { AppError } from './errors.js';
+
+/**
+ * The people between whom and me there is no block, in both directions (R-070).
+ * openTo has it already. A list that does not use openTo adds it itself.
+ */
+export const notBlocked = (viewerId: string): Prisma.UserWhereInput => ({
+  blocked: { none: { blockedId: viewerId } }, // he has not blocked me
+  blockedBy: { none: { blockerId: viewerId } }, // I have not blocked him
+});
+
+/** The same rule turned around, for our own SQL. `column` holds the id of the other person. */
+export const blockedWith = (viewerId: string, column: Prisma.Sql) => Prisma.sql`EXISTS (
+  SELECT 1 FROM "Block" WHERE ("blockerId" = ${viewerId} AND "blockedId" = ${column}) OR ("blockedId" = ${viewerId} AND "blockerId" = ${column}))`;
+
+/** With a block the page of the other person looks missing. A private account answers 403, and that would tell that it exists. */
+export async function refuseBlocked(db: PrismaClient, viewerId: string, ownerId: string): Promise<void> {
+  const count = await db.user.count({ where: { AND: [{ id: ownerId }, notBlocked(viewerId)] } });
+  if (count === 0) throw new AppError(404, 'NOT_FOUND');
+}
 
 /** The people whose posts I see: I myself, every open account, and private accounts that accepted me. */
 export const openTo = (viewerId: string): Prisma.UserWhereInput => ({
+  ...notBlocked(viewerId),
   OR: [{ id: viewerId }, { isPrivate: false }, { followers: { some: { followerId: viewerId, status: 'ACCEPTED' } } }],
 });
 
@@ -17,6 +38,7 @@ const repostedFor = (viewerId: string): Prisma.PostWhereInput => ({ reposts: { s
 
 /** The posts I may see, as a condition for the database. A list uses it to get full pages. */
 export const visiblePosts = (viewerId: string): Prisma.PostWhereInput => ({
+  author: notBlocked(viewerId), // a save and a repost do not help against a block
   OR: [
     { author: openTo(viewerId) },
     // I saved it before the account became private (R-024).
@@ -31,10 +53,19 @@ export async function canViewPost(db: PrismaClient, viewerId: string, postId: st
   return post !== null;
 }
 
+/** The comments I may see under a post that I see. A reply goes away together with the comment above it (R-071). */
+export const visibleComments = (viewerId: string): Prisma.CommentWhereInput => ({
+  author: notBlocked(viewerId),
+  OR: [{ parentId: null }, { parent: { author: notBlocked(viewerId) } }],
+});
+
+/** The conversations I may open: a block hides them with everything inside. */
+export const openTalks = (viewerId: string): Prisma.ConversationWhereInput => ({ members: { every: { user: notBlocked(viewerId) } } });
+
 /** May I see this message? Only the two people of the conversation, and not what was hidden after "decline". */
 export async function canViewMessage(db: PrismaClient, viewerId: string, messageId: string): Promise<boolean> {
-  const message = await db.message.findUnique({
-    where: { id: messageId },
+  const message = await db.message.findFirst({
+    where: { id: messageId, conversation: openTalks(viewerId) },
     select: { number: true, conversation: { select: { members: { where: { userId: viewerId }, select: { hiddenUpTo: true } } } } },
   });
   const me = message?.conversation.members[0];
@@ -47,7 +78,7 @@ export async function canViewMessage(db: PrismaClient, viewerId: string, message
  */
 export async function canReactToPost(db: PrismaClient, viewerId: string, postId: string): Promise<boolean> {
   const post = await db.post.findFirst({
-    where: { id: postId, OR: [{ author: openTo(viewerId) }, repostedFor(viewerId)] },
+    where: { id: postId, author: notBlocked(viewerId), OR: [{ author: openTo(viewerId) }, repostedFor(viewerId)] },
     select: { id: true },
   });
   return post !== null;

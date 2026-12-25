@@ -1,7 +1,7 @@
 // Who is asking? The browser keeps a secret token in a cookie, the database keeps only its hash.
 import { createHash, randomBytes } from 'node:crypto';
 import type { CookieOptions, Request, RequestHandler, Response } from 'express';
-import type { PrismaClient } from '../generated/prisma/client.js';
+import type { PrismaClient, Role } from '../generated/prisma/client.js';
 import { AppError } from './errors.js';
 import { mediaUrl } from './media-url.js';
 
@@ -11,18 +11,23 @@ const SESSION_LIFE = 7 * 24 * 60 * 60 * 1000; // 7 days
 /** What a user may see about himself. Never add passwordHash here. */
 export const meFields = {
   id: true, fullName: true, username: true, email: true, phone: true,
-  bio: true, birthDate: true, phoneVisible: true, avatarId: true,
+  bio: true, birthDate: true, phoneVisible: true, avatarId: true, role: true,
 } as const;
 
 type MeRow = {
   id: string; fullName: string; username: string; email: string; phone: string;
-  bio: string; birthDate: Date | null; phoneVisible: boolean; avatarId: string | null;
+  bio: string; birthDate: Date | null; phoneVisible: boolean; avatarId: string | null; role: Role;
 };
 export type Me = ReturnType<typeof toMe>;
 
 /** Turns the row of the database into what the site gets. The birthday looks like 2000-12-31. */
-export function toMe({ avatarId, birthDate, ...rest }: MeRow) {
-  return { ...rest, birthDate: birthDate?.toISOString().slice(0, 10) ?? null, avatarUrl: mediaUrl(avatarId) };
+export function toMe({ avatarId, birthDate, role, ...rest }: MeRow) {
+  return {
+    ...rest,
+    birthDate: birthDate?.toISOString().slice(0, 10) ?? null,
+    avatarUrl: mediaUrl(avatarId),
+    isAdmin: role === 'ADMIN',
+  };
 }
 
 /** Creates a session and gives its token to the browser. */
@@ -45,7 +50,7 @@ export async function endSession(db: PrismaClient, req: Request, res: Response, 
 }
 
 /**
- * Put it before a route that needs a user. A guest gets 401.
+ * Put it before a route that needs a user. A guest and a banned person get 401.
  * After it: res.locals.user is the user, res.locals.tokenHash is the current session.
  */
 export function requireUser(db: PrismaClient): RequestHandler {
@@ -54,7 +59,7 @@ export function requireUser(db: PrismaClient): RequestHandler {
     if (!token) throw new AppError(401, 'UNAUTHENTICATED');
 
     const session = await db.session.findUnique({
-      where: { tokenHash: hashToken(token), expiresAt: { gt: new Date() } },
+      where: { tokenHash: hashToken(token), expiresAt: { gt: new Date() }, user: { bannedAt: null } },
       select: { tokenHash: true, user: { select: meFields } },
     });
     if (!session) throw new AppError(401, 'UNAUTHENTICATED');
@@ -64,6 +69,12 @@ export function requireUser(db: PrismaClient): RequestHandler {
     next();
   };
 }
+
+/** Put it after requireUser. The right is given only in the database (R-075). For others the address does not exist. */
+export const requireAdmin: RequestHandler = (_req, res, next) => {
+  if (!(res.locals.user as Me).isAdmin) throw new AppError(404, 'NOT_FOUND');
+  next();
+};
 
 function cookieOptions(appOrigin: string): CookieOptions {
   return {

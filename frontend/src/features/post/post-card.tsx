@@ -5,6 +5,7 @@ import { Avatar } from '../../shared/ui/avatar';
 import { profilePath } from '../profile/use-profile';
 import { postDate, postPath, type PostView } from './api';
 import { Carousel } from './carousel';
+import { ReportButton } from '../reports/report-button';
 import { PostActions } from './post-actions';
 
 type PostCardProps = {
@@ -27,6 +28,7 @@ export function PostCard({ post, children, footer, hasComments = false }: PostCa
         <Link href={postPath(post.id)} className="ml-auto shrink-0 text-xs text-muted hover:opacity-70">
           <time dateTime={post.createdAt}>{postDate(post.createdAt)}</time>
         </Link>
+        {!post.viewer.isOwner && <ReportButton postId={post.id} />}
       </header>
       <Carousel files={post.media} />
       <PostActions post={post} hasComments={hasComments} />

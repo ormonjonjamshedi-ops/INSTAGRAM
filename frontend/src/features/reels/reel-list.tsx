@@ -109,7 +109,7 @@ export function ReelList({ reels, place, loadedAt, isMuted, onMute, playback, on
     let steppedAt = 0;
     let lastEventAt = 0;
     function onWheel(event: WheelEvent) {
-      if (event.ctrlKey || (event.target as Element).closest('[data-scrolls]')) return; // zoom, or a long text
+      if (event.ctrlKey || (event.target as Element).closest('[data-scrolls], dialog')) return; // zoom, a long text or a window over the reel
       event.preventDefault();
       const time = event.timeStamp;
       const isSameMovement = time - lastEventAt < WHEEL_PAUSE && time - steppedAt < WHEEL_LONGEST;

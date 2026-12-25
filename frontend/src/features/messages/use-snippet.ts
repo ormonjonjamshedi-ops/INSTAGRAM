@@ -10,8 +10,8 @@ export function useSnippet() {
   };
 }
 
-function nameOf({ kind, file }: Message) {
-  if (kind === 'POST') return 'post';
+function nameOf({ kind, file, post }: Message) {
+  if (kind === 'POST') return post?.isReel ? 'reel' : 'post';
   if (file?.kind === 'AUDIO') return 'voice';
   return file?.kind === 'VIDEO' ? 'video' : 'photo';
 }

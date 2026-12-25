@@ -1,9 +1,9 @@
-// The "More" button. It opens a small window with the language, the theme, the password and logout.
-import { Check, KeyRound, LogOut, Moon, Sun } from 'lucide-react';
+// The "More" button. It opens a small window with the language, the theme, the blocked people, the account settings and logout.
+import { Ban, Check, LogOut, Moon, Settings, ShieldAlert, Sun } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import Link from 'next/link';
-import { useLogout } from '../features/auth/use-me';
+import { useLogout, useMe } from '../features/auth/use-me';
 import { languages } from '../shared/i18n';
 import { getTheme, setTheme, themes, type Theme } from '../shared/theme/theme';
 import { MoreIcon } from '../shared/ui/icons';
@@ -12,7 +12,8 @@ import { iconStyle, itemStyle, nameStyle } from './item-style';
 const themeIcons = { light: Sun, dark: Moon };
 
 export function MoreMenu() {
-  const { t, i18n } = useTranslation(['shell', 'auth', 'form']);
+  const { t, i18n } = useTranslation(['shell', 'auth', 'form', 'moderation']);
+  const me = useMe();
   const logout = useLogout();
   const [isOpen, setIsOpen] = useState(false);
   const [currentTheme, setCurrentTheme] = useState(getTheme);
@@ -62,9 +63,19 @@ export function MoreMenu() {
 
             <hr className="my-2 border-border" />
 
+            {me?.isAdmin && (
+              <Link href="/admin/reports" className={lineStyle} onClick={() => setIsOpen(false)}>
+                <ShieldAlert aria-hidden className="size-4.5" />
+                {t('moderation:admin.reports')}
+              </Link>
+            )}
+            <Link href="/settings/blocked" className={lineStyle} onClick={() => setIsOpen(false)}>
+              <Ban aria-hidden className="size-4.5" />
+              {t('moderation:block.list')}
+            </Link>
             <Link href="/settings/account" className={lineStyle} onClick={() => setIsOpen(false)}>
-              <KeyRound aria-hidden className="size-4.5" />
-              {t('auth:password.title')}
+              <Settings aria-hidden className="size-4.5" />
+              {t('auth:settings')}
             </Link>
             <button type="button" className={lineStyle} disabled={logout.isPending} onClick={() => logout.mutate()}>
               <LogOut aria-hidden className="size-4.5" />

@@ -138,6 +138,34 @@ describe('database', () => {
     });
   });
 
+  describe('blocks and reports', () => {
+    const newUser = (username: string, phone: string) =>
+      db.user.create({ data: { fullName: username, username, email: `${username}@x.tj`, phone, passwordHash: 'h' } });
+
+    it('[017-AC12] one person blocks another only once, and the block goes with the account', async () => {
+      const [a, b] = [await newUser('block_a', '+992000000021'), await newUser('block_b', '+992000000022')];
+      const data = { blockerId: a.id, blockedId: b.id };
+      await db.block.create({ data });
+      await expect(db.block.create({ data })).rejects.toMatchObject({ code: 'P2002' });
+      await db.user.delete({ where: { id: b.id } });
+      expect(await db.block.count({ where: { blockerId: a.id } })).toBe(0);
+    });
+
+    it('[017-AC15] a report is new at first, and it stays when its post or its reporter is gone', async () => {
+      const [a, b] = [await newUser('report_a', '+992000000023'), await newUser('report_b', '+992000000024')];
+      const post = await db.post.create({ data: { authorId: b.id } });
+      const { id, status } = await db.report.create({
+        data: { kind: 'POST', reason: 'SPAM', reporterId: a.id, accusedId: b.id, postId: post.id },
+      });
+      expect(status).toBe('NEW');
+      await db.post.delete({ where: { id: post.id } });
+      await db.user.delete({ where: { id: a.id } });
+      expect(await db.report.findUnique({ where: { id } })).toMatchObject({ postId: null, reporterId: null, accusedId: b.id });
+      await db.user.delete({ where: { id: b.id } });
+      expect(await db.report.count({ where: { id } })).toBe(0);
+    });
+  });
+
   it('[001-AC36] preparing a database with data keeps the rows', async () => {
     await db.hashtag.create({ data: { name: 'kept' } });
     const result = prepare(process.env.DATABASE_URL ?? '');

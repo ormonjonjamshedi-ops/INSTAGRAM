@@ -1,5 +1,5 @@
 // Messages: writing, showing and deleting them.
-import { visiblePosts } from '../../core/access.js';
+import { openTalks, visiblePosts } from '../../core/access.js';
 import { AppError } from '../../core/errors.js';
 import { mediaUrl } from '../../core/media-url.js';
 import type { MediaKind, MessageKind, Prisma, PrismaClient } from '../../generated/prisma/client.js';
@@ -27,6 +27,7 @@ type MessagePost = {
   author: { id: string; username: string; fullName: string; avatarUrl: string | null };
   caption: string;
   cover: { kind: MediaKind; url: string } | null;
+  isReel: boolean; // its only file is a video
 };
 
 /**
@@ -61,19 +62,20 @@ async function findPosts(db: PrismaClient, viewerId: string, ids: string[]): Pro
       id: true, caption: true,
       // Never add the email, the phone or the birthday here.
       author: { select: { id: true, username: true, fullName: true, avatarId: true } },
-      media: { orderBy: { position: 'asc' }, take: 1, select: { id: true, kind: true } },
+      media: { orderBy: { position: 'asc' }, take: 2, select: { id: true, kind: true } }, // the second one only shows that this is not a reel
     },
   });
-  return new Map(rows.map(({ id, caption, author: { avatarId, ...person }, media: [first] }) => [id, {
+  return new Map(rows.map(({ id, caption, author: { avatarId, ...person }, media: [first, second] }) => [id, {
     id, caption,
     author: { ...person, avatarUrl: mediaUrl(avatarId) },
     cover: first ? { kind: first.kind, url: `/api/media/${first.id}` } : null,
+    isReel: first?.kind === 'VIDEO' && !second,
   }]));
 }
 
 /** The messages of a conversation, new first. */
 export async function listMessages(db: PrismaClient, myId: string, conversationId: string, before?: number) {
-  const me = await db.conversationMember.findUnique({ where: { conversationId_userId: { conversationId, userId: myId } } });
+  const me = await db.conversationMember.findFirst({ where: { conversationId, userId: myId, conversation: openTalks(myId) } });
   if (!me) throw new AppError(404, 'NOT_FOUND');
 
   const rows = await db.message.findMany({

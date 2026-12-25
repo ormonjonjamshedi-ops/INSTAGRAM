@@ -1,5 +1,5 @@
 // Репосты: сделать, отменить и показать в профиле.
-import { canViewContent, canViewPost } from '../../core/access.js';
+import { canViewContent, canViewPost, notBlocked, refuseBlocked } from '../../core/access.js';
 import { AppError } from '../../core/errors.js';
 import { makeCursor, type Page } from '../../core/page.js';
 import { usernameRule } from '../../core/user-rules.js';
@@ -34,11 +34,13 @@ export async function listReposts(db: PrismaClient, viewerId: string, typedName:
   const username = usernameRule.safeParse(typedName).data;
   const owner = username === undefined ? null : await db.user.findUnique({ where: { username }, select: { id: true } });
   if (!owner) throw new AppError(404, 'NOT_FOUND');
+  await refuseBlocked(db, viewerId, owner.id);
   if (!(await canViewContent(db, viewerId, owner.id))) throw new AppError(403, 'PRIVATE_ACCOUNT');
 
   const rows = await db.repost.findMany({
     where: {
       userId: owner.id,
+      post: { author: notBlocked(viewerId) },
       ...(after && { OR: [{ createdAt: { lt: after.date } }, { createdAt: after.date, id: { lt: after.id } }] }),
     },
     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],

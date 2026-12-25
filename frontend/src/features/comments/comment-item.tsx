@@ -4,10 +4,12 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Avatar } from '../../shared/ui/avatar';
 import { textButton } from '../../shared/ui/button-style';
+import { useMe } from '../auth/use-me';
 import { HeartButton } from '../likes/heart-button';
 import { postDate } from '../post/api';
 import { DeleteQuestion } from '../post/delete-question';
 import { profilePath } from '../profile/use-profile';
+import { ReportDialog } from '../reports/report-dialog';
 import { useDeleteComment, useLikeComment, type CommentView } from './api';
 import { CommentMenu } from './comment-menu';
 import { shortTime } from './short-time';
@@ -23,7 +25,9 @@ export function CommentItem({ postId, comment, canReact, onReply }: CommentItemP
   const { t } = useTranslation('comments');
   const like = useLikeComment(postId, comment);
   const [isAsking, setIsAsking] = useState(false); // "delete it?"
+  const [isReporting, setIsReporting] = useState(false);
   const { author, viewer, createdAt } = comment;
+  const isMine = useMe()?.id === author.id;
   const { unit, number: passed } = shortTime(createdAt);
   const number = comment.counts.likes;
 
@@ -39,10 +43,13 @@ export function CommentItem({ postId, comment, canReact, onReply }: CommentItemP
           <time dateTime={createdAt} title={postDate(createdAt)}>{t(`time.${unit}`, { number: passed })}</time>
           {number > 0 && <span className="font-semibold">{t('likes.number', { number })}</span>}
           {canReact && <button type="button" onClick={() => onReply(comment)} className={textButton}>{t('reply')}</button>}
-          {viewer.canDelete && !isAsking && <CommentMenu onDelete={() => setIsAsking(true)} />}
+          {(viewer.canDelete || !isMine) && !isAsking && (
+            <CommentMenu onReport={isMine ? undefined : () => setIsReporting(true)} onDelete={viewer.canDelete ? () => setIsAsking(true) : undefined} />
+          )}
         </div>
         {like.isError && <p role="alert" className="mt-1 text-xs text-muted">{t('actionFailed')}</p>}
         {isAsking && <DeleteComment postId={postId} comment={comment} onClose={() => setIsAsking(false)} />}
+        {isReporting && <ReportDialog kind="COMMENT" id={comment.id} onClose={() => setIsReporting(false)} />}
       </div>
       {/* My own like can always be taken back. */}
       {(canReact || viewer.liked) && (

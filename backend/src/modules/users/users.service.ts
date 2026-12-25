@@ -73,6 +73,8 @@ export async function getProfile(db: PrismaClient, viewerId: string, typedName: 
     where: { username },
     select: {
       id: true, username: true, fullName: true, bio: true, avatarId: true, phone: true, phoneVisible: true, isPrivate: true,
+      blocked: { where: { blockedId: viewerId }, select: { blockedId: true } }, // has he blocked me?
+      blockedBy: { where: { blockerId: viewerId }, select: { blockerId: true } }, // have I blocked him?
       followers: { where: { followerId: viewerId }, select: { status: true } }, // моя подписка на этого человека
       _count: {
         select: { posts: true, followers: { where: { status: 'ACCEPTED' } }, following: { where: { status: 'ACCEPTED' } } },
@@ -81,7 +83,15 @@ export async function getProfile(db: PrismaClient, viewerId: string, typedName: 
   });
   if (!user) throw new AppError(404, 'NOT_FOUND');
 
-  const { avatarId, phone, phoneVisible, followers, _count: counts, ...open } = user;
+  const { avatarId, phone, phoneVisible, followers, _count: counts, blocked, blockedBy, ...open } = user;
+  if (blocked.length > 0) throw new AppError(404, 'NOT_FOUND'); // the same as for a missing person
+  if (blockedBy.length > 0) {
+    // Only what the button "Unblock" needs.
+    return {
+      ...open, bio: '', isPrivate: false, avatarUrl: mediaUrl(avatarId), phone: null, counts: { posts: 0, followers: 0, following: 0 },
+      isMe: false, followState: 'none' as const, canViewContent: false, isBlocked: true,
+    };
+  }
   const canView = await canViewContent(db, viewerId, user.id);
   return {
     ...open,
@@ -91,5 +101,6 @@ export async function getProfile(db: PrismaClient, viewerId: string, typedName: 
     isMe: viewerId === user.id,
     followState: followStateOf({ isPrivate: user.isPrivate, followers }),
     canViewContent: canView,
+    isBlocked: false,
   };
 }

@@ -1,6 +1,6 @@
 // "More": the sound, the playback, why I see this reel, "interested", "not interested", the page of the post.
 // The owner also has "Edit" and "Delete".
-import { AudioLines, ChevronRight, CircleCheck, CirclePlay, CircleX, ExternalLink, Info, type LucideIcon } from 'lucide-react';
+import { AudioLines, ChevronRight, CircleCheck, CirclePlay, CircleX, ExternalLink, Flag, Info, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -9,6 +9,7 @@ import { postPath, type PostView } from '../post/api';
 import { OwnerActions } from '../post/owner-actions';
 import { ReelGrid } from '../post/post-grid';
 import { profilePath } from '../profile/use-profile';
+import { ReportDialog } from '../reports/report-dialog';
 import type { ReelView } from './api';
 import { speeds, type Playback } from './playback';
 import { SmallWindow } from './reel-window';
@@ -28,14 +29,15 @@ type ReelMenuProps = {
   onPlayback: (playback: Playback) => void;
   onClose: () => void;
 };
-type Panel = 'main' | 'audio' | 'playback' | 'why';
+type Panel = 'main' | 'audio' | 'playback' | 'why' | 'report';
 
 export function ReelMenu({ reel, post, interest, playback, onPlayback, onClose }: ReelMenuProps) {
-  const { t } = useTranslation('reels');
+  const { t } = useTranslation(['reels', 'moderation']);
   const [panel, setPanel] = useState<Panel>('main');
   const { author, viewer } = post;
   const back = () => setPanel('main');
 
+  if (panel === 'report') return <ReportDialog kind="POST" id={post.id} onClose={onClose} />;
   if (panel === 'audio') {
     return (
       <SmallWindow title={t('audio.original')} onClose={onClose} onBack={back} height="h-[70dvh]">
@@ -110,6 +112,7 @@ export function ReelMenu({ reel, post, interest, playback, onPlayback, onClose }
         <>
           <Row icon={CircleCheck} isOn={interest.isMarked} onPress={() => { interest.onInterested(); onClose(); }}>{t('interest.yes')}</Row>
           <Row icon={CircleX} onPress={() => { onClose(); interest.onNotInterested(); }}>{t('interest.no')}</Row>
+          <Row icon={Flag} onPress={() => setPanel('report')}>{t('moderation:report.open')}</Row>
         </>
       )}
       <hr className={line} />

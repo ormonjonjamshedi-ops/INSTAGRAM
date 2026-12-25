@@ -37,22 +37,42 @@ enum MessageKind {
   POST
 }
 
+enum ReportKind {
+  POST
+  COMMENT
+  USER
+}
+
+enum ReportReason {
+  SPAM
+  ABUSE
+  INAPPROPRIATE
+  OTHER
+}
+
+enum ReportStatus {
+  NEW
+  RESOLVED
+  REJECTED
+}
+
 model User {
-  id               String    @id @default(uuid())
-  fullName         String
-  username         String    @unique
-  email            String    @unique
-  phone            String    @unique
-  passwordHash     String
-  bio              String    @default("")
-  birthDate        DateTime? @db.Date
-  phoneVisible     Boolean   @default(false)
-  isPrivate        Boolean   @default(false)
-  role             Role      @default(USER)
-  bannedAt         DateTime?
-  failedLoginCount Int       @default(0)
-  lockedUntil      DateTime?
-  createdAt        DateTime  @default(now())
+  id                  String    @id @default(uuid())
+  fullName            String
+  username            String    @unique
+  email               String    @unique
+  phone               String    @unique
+  passwordHash        String
+  bio                 String    @default("")
+  birthDate           DateTime? @db.Date
+  phoneVisible        Boolean   @default(false)
+  isPrivate           Boolean   @default(false)
+  role                Role      @default(USER)
+  bannedAt            DateTime?
+  failedLoginCount    Int       @default(0)
+  lockedUntil         DateTime?
+  createdAt           DateTime  @default(now())
+  notificationsSeenAt DateTime? // I have seen the notifications up to this moment
 
   avatarId String? @unique
   avatar   Media?  @relation("Avatar", fields: [avatarId], references: [id], onDelete: SetNull)
@@ -71,6 +91,10 @@ model User {
   followers     Follow[]             @relation("Target")
   conversations ConversationMember[]
   messages      Message[]
+  blocked       Block[]              @relation("Blocker")
+  blockedBy     Block[]              @relation("Blocked")
+  reportsMade   Report[]             @relation("Reporter")
+  reportsOnMe   Report[]             @relation("Accused")
 }
 
 model Session {
@@ -110,6 +134,7 @@ model Post {
   saves    SavedPost[]
   reposts  Repost[]
   messages Message[]
+  reports  Report[]
 
   @@index([authorId, createdAt])
   @@index([createdAt, id])
@@ -173,6 +198,7 @@ model Comment {
   parent    Comment?      @relation("Replies", fields: [parentId], references: [id], onDelete: Cascade)
   replies   Comment[]     @relation("Replies")
   likes     CommentLike[]
+  reports   Report[]
 
   @@index([postId, createdAt])
   @@index([parentId])
@@ -290,4 +316,38 @@ model StoryView {
   @@id([storyId, userId])
   @@index([storyId, createdAt])
   @@index([userId])
+}
+
+model Block {
+  blockerId String
+  blockedId String
+  createdAt DateTime @default(now())
+  blocker   User     @relation("Blocker", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked   User     @relation("Blocked", fields: [blockedId], references: [id], onDelete: Cascade)
+
+  @@id([blockerId, blockedId])
+  @@index([blockedId])
+}
+
+model Report {
+  id         String       @id @default(uuid())
+  kind       ReportKind
+  reason     ReportReason
+  status     ReportStatus @default(NEW)
+  createdAt  DateTime     @default(now())
+  closedAt   DateTime?
+  reporterId String? // empty when the account is deleted
+  accusedId  String // the owner of the post or of the comment, or the account itself
+  postId     String? // empty for another kind, or when the post is deleted
+  commentId  String?
+  reporter   User?        @relation("Reporter", fields: [reporterId], references: [id], onDelete: SetNull)
+  accused    User         @relation("Accused", fields: [accusedId], references: [id], onDelete: Cascade)
+  post       Post?        @relation(fields: [postId], references: [id], onDelete: SetNull)
+  comment    Comment?     @relation(fields: [commentId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([reporterId])
+  @@index([postId])
+  @@index([commentId])
+  @@index([accusedId])
 }
