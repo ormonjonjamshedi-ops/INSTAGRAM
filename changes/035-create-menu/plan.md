@@ -26,7 +26,7 @@ created: 2026-12-26
 - [x] T2 — Формаи нави пост: холӣ, кашидан, ду сутун, саволи партофтан · AC: 035-AC4, 035-AC5, 035-AC6, 035-AC7 · files: frontend/src/features/post/, frontend/src/features/create/, frontend/src/locales/
 - [x] T3 — Reels: танҳо як видео · AC: 035-AC8 · files: frontend/src/features/create/, frontend/src/features/post/
 - [x] T4 — Реклама аз меню: интихоби пости худ · AC: 035-AC9 · files: frontend/src/features/ads/, frontend/src/app/(site)/create/
-- [ ] T5 — Роҳ дар браузер, README, evidence · AC: 035-AC10 · files: README.md, changes/035-create-menu/evidence.md
+- [x] T5 — Роҳ дар браузер, README, evidence · AC: 035-AC10 · files: README.md, changes/035-create-menu/evidence.md
 
 ## Coverage matrix
 
