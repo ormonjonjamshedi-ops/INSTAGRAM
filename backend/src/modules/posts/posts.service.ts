@@ -1,10 +1,10 @@
 // Posts: making, showing, editing and deleting them.
-import { canViewContent, canViewPost, refuseBlocked, visibleComments } from '../../core/access.js';
+import { canViewContent, canViewPost, onlyPosts, refuseBlocked, visibleComments } from '../../core/access.js';
 import { AppError } from '../../core/errors.js';
 import { mediaUrl } from '../../core/media-url.js';
 import { makeCursor, type Page } from '../../core/page.js';
 import { usernameRule } from '../../core/user-rules.js';
-import type { MediaKind, Prisma, PrismaClient } from '../../generated/prisma/client.js';
+import type { Currency, MediaKind, Prisma, PrismaClient } from '../../generated/prisma/client.js';
 import { findHashtags } from './hashtags.js';
 import type { NewPost, PostChanges } from './posts.schema.js';
 
@@ -18,6 +18,7 @@ export type PostView = {
   editedAt: string | null;
   counts: { likes: number; comments: number; reposts: number };
   viewer: { liked: boolean; saved: boolean; reposted: boolean; canRepost: boolean; isOwner: boolean };
+  product?: { title: string; priceCents: number; currency: Currency; isSold: boolean }; // only when it is a thing for sale
 };
 
 /**
@@ -34,11 +35,12 @@ export async function toPostViews(db: PrismaClient, viewerId: string, postIds: s
       author: { select: { id: true, username: true, fullName: true, avatarId: true, isPrivate: true } },
       media: { orderBy: { position: 'asc' }, select: { id: true, kind: true, width: true, height: true } },
       likes: mine, saves: mine, reposts: mine,
+      product: { select: { title: true, priceCents: true, currency: true, soldAt: true } },
       _count: { select: { likes: true, comments: { where: visibleComments(viewerId) }, reposts: true } },
     },
   });
 
-  const views = new Map(rows.map(({ author, media, likes, saves, reposts, _count, ...post }) => {
+  const views = new Map(rows.map(({ author, media, likes, saves, reposts, product, _count, ...post }) => {
     const { avatarId, isPrivate, ...person } = author;
     const isOwner = author.id === viewerId;
     const view: PostView = {
@@ -54,9 +56,10 @@ export async function toPostViews(db: PrismaClient, viewerId: string, postIds: s
         liked: likes.length > 0,
         saved: saves.length > 0,
         reposted: reposts.length > 0,
-        canRepost: !isOwner && !isPrivate,
+        canRepost: !isOwner && !isPrivate && !product,
         isOwner,
       },
+      ...(product && { product: { title: product.title, priceCents: product.priceCents, currency: product.currency, isSold: product.soldAt !== null } }),
     };
     return [post.id, view];
   }));
@@ -85,9 +88,10 @@ export async function createPost(db: PrismaClient, myId: string, { caption, medi
   return getPost(db, myId, id);
 }
 
-/** Changes only what was sent. `mediaIds` is the whole new list: a file that is not in it is removed. */
+/** Changes only what was sent. `mediaIds` is the whole new list: a file that is not in it is removed. A product has its own rules. */
 export async function editPost(db: PrismaClient, myId: string, id: string, { caption, mediaIds }: PostChanges): Promise<PostView> {
-  await checkOwner(db, myId, id);
+  const old = await checkOwner(db, myId, id);
+  if (old.product) throw new AppError(404, 'NOT_FOUND');
   await db.$transaction(async (tx) => {
     await lockUser(tx, myId);
     const { count } = await tx.post.updateMany({ where: { id }, data: { caption, editedAt: new Date() } });
@@ -112,9 +116,10 @@ export async function deletePost(db: PrismaClient, myId: string, id: string): Pr
 }
 
 /** Whoever cannot see the post gets 404, so nobody learns that it exists. */
-async function checkOwner(db: PrismaClient, myId: string, id: string): Promise<void> {
+async function checkOwner(db: PrismaClient, myId: string, id: string): Promise<PostView> {
   const post = await getPost(db, myId, id);
   if (!post.viewer.isOwner) throw new AppError(403, 'FORBIDDEN');
+  return post;
 }
 
 /** The posts of a person for his profile: new first. */
@@ -128,6 +133,7 @@ export async function listPosts(db: PrismaClient, viewerId: string, typedName: s
   const rows = await db.post.findMany({
     where: {
       authorId: author.id,
+      ...onlyPosts,
       ...(after && { OR: [{ createdAt: { lt: after.date } }, { createdAt: after.date, id: { lt: after.id } }] }),
     },
     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
@@ -152,12 +158,14 @@ export async function lockUser(tx: Prisma.TransactionClient, id: string): Promis
 }
 
 /** Puts the files into the post in the order of the list. One bad file stops everything. */
-async function putFiles(tx: Prisma.TransactionClient, myId: string, postId: string, mediaIds: string[]): Promise<void> {
+export async function putFiles(
+  tx: Prisma.TransactionClient, myId: string, postId: string, mediaIds: string[], kinds: MediaKind[] = ['IMAGE', 'VIDEO'],
+): Promise<void> {
   // Lock my files, so that the cleaner of old files does not remove them now.
   await tx.$queryRaw`SELECT "id" FROM "Media" WHERE "id" = ANY(${mediaIds}) AND "ownerId" = ${myId} FOR UPDATE`;
   const goodFiles = await tx.media.count({
     where: {
-      id: { in: mediaIds }, ownerId: myId, avatarOf: null, groupPhotoOf: null, messageId: null, commentId: null, story: null, kind: { not: 'AUDIO' },
+      id: { in: mediaIds }, ownerId: myId, avatarOf: null, groupPhotoOf: null, messageId: null, commentId: null, story: null, kind: { in: kinds },
       OR: [{ postId: null }, { postId }],
     },
   });
