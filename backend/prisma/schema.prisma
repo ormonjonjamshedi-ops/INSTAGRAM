@@ -105,6 +105,7 @@ model User {
   messages      Message[]            @relation("Sender")
   groupEvents   Message[]            @relation("EventTarget") // the lines about me
   reactions     MessageReaction[]
+  onceViews     OnceView[]
   blocked       Block[]              @relation("Blocker")
   blockedBy     Block[]              @relation("Blocked")
   reportsMade   Report[]             @relation("Reporter")
@@ -290,6 +291,8 @@ model ConversationMember {
   wasWritten     Boolean      @default(false) // has the other person written to me?
   hiddenUpTo     Int          @default(0) // I do not see messages up to this number
   readUpTo       Int          @default(0) // I have read messages up to this number
+  clearedUpTo    Int          @default(0) // I have deleted the conversation from my list, with the messages up to this number
+  isMuted        Boolean      @default(false)
   seat           Int          @default(autoincrement()) // who came earlier has a smaller one; the smallest is the admin of the group
   conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -309,6 +312,8 @@ model Message {
   storyId        String? // empty also when the story is deleted
   event          GroupEvent? // only for EVENT; the sender is who did it
   targetId       String? // whom he added or removed
+  isForwarded    Boolean           @default(false) // copied from another conversation
+  onceKind       MediaKind? // every person can open its file only once; the kind stays here after the file is removed
   createdAt      DateTime          @default(now())
   conversation   Conversation      @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   sender         User?             @relation("Sender", fields: [senderId], references: [id], onDelete: SetNull)
@@ -317,12 +322,26 @@ model Message {
   story          Story?            @relation(fields: [storyId], references: [id], onDelete: SetNull)
   file           Media?
   reactions      MessageReaction[]
+  onceViews      OnceView[]
 
   @@index([conversationId, number])
   @@index([senderId])
   @@index([postId])
   @@index([storyId])
   @@index([targetId])
+}
+
+/// This person has opened the file that can be opened only once.
+model OnceView {
+  messageId String
+  userId    String
+  openId    String // made by the page: the same page may ask again when the answer is lost
+  openedAt  DateTime @default(now())
+  message   Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([messageId, userId])
+  @@index([userId])
 }
 
 /// One person has one reaction to a message.

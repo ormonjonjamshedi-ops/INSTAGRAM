@@ -1,11 +1,11 @@
 // Conversations: opening, lists, requests and reading.
-import { blockedWith, notBlocked } from '../../core/access.js';
+import { blockedWith, notBlocked, openTalks } from '../../core/access.js';
 import { AppError } from '../../core/errors.js';
 import { mediaUrl } from '../../core/media-url.js';
 import { Prisma, type PrismaClient } from '../../generated/prisma/client.js';
-import { tellChanged } from '../live/live.hub.js';
+import { tellChanged, tellTyping } from '../live/live.hub.js';
 import type { Box } from './conversations.schema.js';
-import { HIDE_ALL, lockMembers, moveToMain, visibleTo, writingOf, type Writing } from './members.js';
+import { HIDE_ALL, lastNumber, lockMembers, moveToMain, visibleTo, writingOf, type Writing } from './members.js';
 import { personFields, toMessageViews, toPerson, type MessageView, type Person } from './messages.service.js';
 
 const PAGE_SIZE = 10;
@@ -17,6 +17,7 @@ export type ConversationView = {
   isRequest: boolean;
   writing: Writing;
   isUnread: boolean;
+  isMuted: boolean; // it is not counted in the menu
   last: MessageView | null;
   seenId: string | null; // my last message that the other person has read; a group does not show it
 };
@@ -67,7 +68,7 @@ export async function listConversations(db: PrismaClient, myId: string, { box, b
 /** The numbers for the menu and for the link "Requests". */
 export async function countConversations(db: PrismaClient, myId: string): Promise<{ unread: number; requests: number }> {
   const [row] = await db.$queryRaw<{ unread: number; requests: number }[]>`
-    SELECT count(*) FILTER (WHERE "state" = 'MAIN' AND "isUnread")::int AS "unread",
+    SELECT count(*) FILTER (WHERE "state" = 'MAIN' AND "isUnread" AND NOT "isMuted")::int AS "unread",
            count(*) FILTER (WHERE "state" = 'REQUEST' AND "lastId" IS NOT NULL)::int AS "requests"
     FROM (${selectRows(myId)} WHERE ${isMine(myId)}) AS mine`;
   return row ?? { unread: 0, requests: 0 };
@@ -96,6 +97,28 @@ export async function declineConversation(db: PrismaClient, myId: string, id: st
   tellChanged(id, [myId]); // only my other windows
 }
 
+/** Muted: messages come as before, but the site does not call me. */
+export async function muteConversation(db: PrismaClient, myId: string, id: string, isMuted: boolean): Promise<void> {
+  await db.$transaction(async (tx) => {
+    await lockMembers(tx, myId, id); // a stranger gets 404
+    await tx.conversationMember.update({ where: { conversationId_userId: { conversationId: id, userId: myId } }, data: { isMuted } });
+  });
+  tellChanged(id, [myId]); // only my other windows
+}
+
+/** Deletes the conversation from my list. A new message brings it back, but the old messages stay hidden from me. */
+export async function clearConversation(db: PrismaClient, myId: string, id: string): Promise<void> {
+  await db.$transaction(async (tx) => {
+    const { me, isGroup } = await lockMembers(tx, myId, id);
+    if (isGroup || me.state !== 'MAIN') throw new AppError(403, 'FORBIDDEN'); // people leave a group and decline a request
+    await tx.conversationMember.update({
+      where: { conversationId_userId: { conversationId: id, userId: myId } },
+      data: { clearedUpTo: await lastNumber(tx, id) },
+    });
+  });
+  tellChanged(id, [myId]);
+}
+
 /** I have read the messages up to this number. */
 export async function readConversation(db: PrismaClient, myId: string, id: string, number: number): Promise<void> {
   const people = await db.$transaction(async (tx) => {
@@ -117,6 +140,19 @@ export async function readConversation(db: PrismaClient, myId: string, id: strin
   tellChanged(id, people);
 }
 
+/** Tells the others that I am writing right now. Nothing is saved. */
+export async function startTyping(db: PrismaClient, myId: string, conversationId: string): Promise<void> {
+  const members = await db.conversationMember.findMany({
+    // In a group the people with a block stay out; the talk of two people is hidden by it as a whole.
+    where: { conversationId, conversation: openTalks(myId), OR: [{ userId: myId }, { user: notBlocked(myId) }] },
+    select: { userId: true, state: true },
+  });
+  if (!members.some((member) => member.userId === myId)) throw new AppError(404, 'NOT_FOUND');
+  // While it is a request, nobody learns that the other person is here. In a group everybody is MAIN.
+  if (members.some((member) => member.state !== 'MAIN')) return;
+  tellTyping(conversationId, myId, members.map((member) => member.userId).filter((id) => id !== myId));
+}
+
 /** I follow this person now, so his conversation is not a request any more. Call it after the follow is saved. */
 export async function openForFollower(db: PrismaClient, myId: string, userId: string): Promise<void> {
   const pairKey = [myId, userId].sort().join(':');
@@ -130,7 +166,7 @@ export async function openForFollower(db: PrismaClient, myId: string, userId: st
   if (isOpened) tellChanged(conversation.id, [myId, userId]);
 }
 
-type Row = { id: string; state: string; lastId: string | null; lastNumber: number | null; isUnread: boolean; seenId: string | null };
+type Row = { id: string; state: string; lastId: string | null; lastNumber: number | null; isUnread: boolean; isMuted: boolean; seenId: string | null };
 
 /** My row of a conversation that no block hides; a block never hides a group. Use it with selectRows. */
 const isMine = (myId: string) => Prisma.sql`me."userId" = ${myId} AND (talk."isGroup" OR NOT EXISTS (
@@ -143,14 +179,15 @@ const isOpen = (myId: string) =>
 
 /** One row for every conversation of mine: its last message, is it unread, and what the other person has read. */
 const selectRows = (myId: string) => Prisma.sql`
-  SELECT me."conversationId" AS "id", me."state"::text AS "state", last."id" AS "lastId", last."number" AS "lastNumber",
+  SELECT me."conversationId" AS "id", me."state"::text AS "state", me."isMuted" AS "isMuted", last."id" AS "lastId", last."number" AS "lastNumber",
     EXISTS (
       SELECT 1 FROM "Message" m
-      WHERE m."conversationId" = me."conversationId" AND m."number" > GREATEST(me."hiddenUpTo", me."readUpTo")
+      WHERE m."conversationId" = me."conversationId" AND m."number" > GREATEST(me."hiddenUpTo", me."clearedUpTo", me."readUpTo")
         AND m."senderId" IS DISTINCT FROM ${myId} AND ${isOpen(myId)}
     ) AS "isUnread",
     (
       -- Only a person who has accepted the conversation shows what he has read. Messages hidden from him do not count.
+      -- "clearedUpTo" is not here on purpose: I must not notice that he has deleted the conversation.
       SELECT m."id" FROM "Message" m
       JOIN "ConversationMember" other ON other."conversationId" = m."conversationId"
         AND other."userId" <> ${myId} AND other."state" = 'MAIN' AND other."readUpTo" >= m."number" AND other."hiddenUpTo" < m."number"
@@ -161,7 +198,7 @@ const selectRows = (myId: string) => Prisma.sql`
   JOIN "Conversation" talk ON talk."id" = me."conversationId"
   LEFT JOIN LATERAL (
     SELECT m."id", m."number" FROM "Message" m
-    WHERE m."conversationId" = me."conversationId" AND m."number" > me."hiddenUpTo" AND ${isOpen(myId)}
+    WHERE m."conversationId" = me."conversationId" AND m."number" > GREATEST(me."hiddenUpTo", me."clearedUpTo") AND ${isOpen(myId)}
     ORDER BY m."number" DESC LIMIT 1
   ) last ON true`;
 
@@ -186,7 +223,7 @@ async function toViews(db: PrismaClient, myId: string, rows: Row[]): Promise<Con
     toMessageViews(db, myId, rows.flatMap((row) => row.lastId ?? [])),
   ]);
 
-  return rows.map(({ id, state, lastId, isUnread, seenId }) => {
+  return rows.map(({ id, state, lastId, isUnread, isMuted, seenId }) => {
     const other = others.find((member) => member.conversationId === id);
     const group = groups.find((one) => one.id === id);
     const last = messages.find((message) => message.id === lastId) ?? null;
@@ -199,6 +236,7 @@ async function toViews(db: PrismaClient, myId: string, rows: Row[]): Promise<Con
       isRequest: state === 'REQUEST' && last !== null,
       writing: group ? 'OPEN' : writingOf(other),
       isUnread,
+      isMuted,
       last,
       seenId,
     };

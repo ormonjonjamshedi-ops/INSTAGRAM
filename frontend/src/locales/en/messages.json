@@ -143,5 +143,39 @@
       "PHOTO_mine": "You changed the photo of the group"
     }
   },
+  "typing": {
+    "one": "is typing…",
+    "named": "{{names}} is typing…",
+    "many": "{{names}} are typing…"
+  },
+  "chatMenu": {
+    "title": "Chat settings",
+    "mute": "Mute",
+    "muted": "Muted",
+    "clear": "Delete chat",
+    "clearQuestion": "Delete the chat from your list? The other person will still have it."
+  },
+  "forward": {
+    "title": "Forward",
+    "mark": "Forwarded",
+    "tooMany": "You can choose up to {{max}} chats",
+    "done": "The message was sent"
+  },
+  "once": {
+    "question": "How many times can it be opened?",
+    "many": "Many times",
+    "one": "Once",
+    "hint": "Everyone can open it only once. A screenshot cannot be blocked.",
+    "photo": "Photo, once",
+    "video": "Video, once",
+    "look": "View",
+    "open": "View: {{name}}",
+    "sent": "Sent",
+    "seen": "Opened",
+    "seenBy": "Opened by {{number}}",
+    "used": "This file has already been opened",
+    "loading": "Opening…",
+    "warning": "It cannot be opened again after closing"
+  },
   "product": "Product"
 }

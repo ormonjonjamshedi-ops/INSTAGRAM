@@ -4,21 +4,24 @@ import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { Avatar } from '../../shared/ui/avatar';
 import { postPath } from '../post/api';
+import { LinkedText } from '../post/linked-text';
 import { usePriceText } from '../shop/price';
 import { reelPath } from '../reels/api';
 import type { Content, Message, PostLook as Look } from './api';
 import { textStyle } from './bubble-style';
+import { OnceName } from './once-look';
 import { StoryLook } from './story-look';
 import { VoicePlayer } from './voice-player';
 
 type MessageContentProps = { content: Content; isMine: boolean };
 
-export function MessageContent({ content: { kind, text, file, post, story }, isMine }: MessageContentProps) {
+export function MessageContent({ content: { kind, text, file, once, post, story }, isMine }: MessageContentProps) {
   const { t } = useTranslation('messages');
   if (kind === 'POST') return post ? (post.isReel ? <ReelLook post={post} /> : <PostLook post={post} />) : <p className={`italic ${textStyle(isMine)}`}>{t('postGone')}</p>;
   if (kind === 'STORY') return <StoryLook story={story} text={text} isMine={isMine} />;
+  if (once) return <div className={textStyle(isMine)}><OnceName kind={once.kind} /></div>;
   if (file) return <FileLook file={file} isMine={isMine} />;
-  return <p className={textStyle(isMine)}>{text}</p>;
+  return <p className={textStyle(isMine)}><LinkedText text={text ?? ''} /></p>;
 }
 
 const frame = 'max-h-80 max-w-full rounded-2xl border border-border bg-surface';

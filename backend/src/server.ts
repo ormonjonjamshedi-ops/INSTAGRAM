@@ -4,6 +4,7 @@ import { loadConfig, loadEnvFile } from './core/config.js';
 import { brevoMail } from './core/mail.js';
 import { prisma } from './core/prisma.js';
 import { startDemo } from './demo/start-demo.js';
+import { startOnceCleaner } from './modules/conversations/once.service.js';
 import { startLive } from './modules/live/live.server.js';
 import { startCleaner } from './modules/media/media.cleaner.js';
 
@@ -26,6 +27,7 @@ try {
 
     console.log(`API listening on port ${config.port}`);
     startCleaner(prisma());
+    startOnceCleaner(prisma());
     if (config.demoPassword) void startDemo(prisma(), config.demoPassword); // the server works while the data is being added
   });
   startLive(server, prisma(), config.appOrigin);

@@ -2,7 +2,7 @@
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { randomUUID } from 'node:crypto';
-import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { WebSocket } from 'ws';
 import { startLive } from '../src/modules/live/live.server.js';
 import { app, db, newUser, ORIGIN, PASSWORD, type TestUser } from './support/people.js';
@@ -49,7 +49,7 @@ const ticketOf = async (user: TestUser) => (await user.post('/api/live/ticket').
 async function listen(user: TestUser) {
   const line = connect(await ticketOf(user));
   await vi.waitFor(() => expect(line.got).toEqual([{ type: 'ready' }]));
-  return { isClosed: () => line.isClosed, changed: () => line.got.slice(1).map((message) => message.conversationId) };
+  return { isClosed: () => line.isClosed, got: () => line.got.slice(1), changed: () => line.got.slice(1).map((message) => message.conversationId) };
 }
 
 const isClosed = (line: { isClosed: boolean }) => vi.waitFor(() => expect(line.isClosed).toBe(true));
@@ -214,4 +214,55 @@ it('[031-AC11] [031-AC6] everybody in a group is told, also the removed person, 
   await heard(3, 3, 3);
   await write(anna, id);
   await heard(4, 4, 3);
+});
+
+describe('writing', () => {
+  const type = (user: TestUser, talk: string) => user.post(`/api/conversations/${talk}/typing`);
+  const block = (user: TestUser, other: TestUser) => user.put(`/api/users/${other.id}/block`).expect(204);
+  /** The signal goes at once, so after a usual message it is already here. */
+  const signals = (line: { got: () => object[] }) => line.got().filter((message) => (message as { type: string }).type === 'typing');
+
+  it('[033-AC1] the other person learns that I am writing, my own windows do not', async () => {
+    await follow(bobur, anna);
+    const talk = await open(anna, bobur);
+    await write(anna, talk);
+    const [a, b, v] = [await listen(anna), await listen(bobur), await listen(vera)];
+    await type(anna, talk).expect(204);
+    // Only the ids: no name and no text.
+    await vi.waitFor(() => expect(b.got()).toEqual([{ type: 'typing', conversationId: talk, userId: anna.id }]));
+    expect([a.got(), v.got()]).toEqual([[], []]);
+  });
+
+  it('[033-AC2] nobody is told while it is a request, on both sides', async () => {
+    const talk = await open(anna, bobur);
+    await write(anna, talk);
+    const [a, b] = [await listen(anna), await listen(bobur)];
+    await type(anna, talk).expect(204);
+    await type(bobur, talk).expect(204);
+    await write(anna, talk);
+    await vi.waitFor(() => expect(b.changed()).toHaveLength(1));
+    expect([signals(a), signals(b)]).toEqual([[], []]);
+  });
+
+  it('[033-AC1] [033-AC2] in a group everybody is told, only not a person with a block', async () => {
+    const { body } = await anna.post('/api/conversations/groups', { id: randomUUID(), name: 'Three', userIds: [bobur.id, vera.id] }).expect(201);
+    const group = body.conversation.id as string;
+    await block(vera, anna);
+    const [b, v] = [await listen(bobur), await listen(vera)];
+    await type(anna, group).expect(204);
+    await vi.waitFor(() => expect(signals(b)).toHaveLength(1));
+    expect(signals(v)).toEqual([]);
+  });
+
+  it('[033-AC2] a stranger and a blocked person get 404', async () => {
+    await follow(bobur, anna);
+    const talk = await open(anna, bobur);
+    await write(anna, talk);
+    const b = await listen(bobur);
+    await type(vera, talk).expect(404);
+    await type(anna, 'missing').expect(404);
+    await block(bobur, anna);
+    await type(anna, talk).expect(404);
+    expect(signals(b)).toEqual([]);
+  });
 });
