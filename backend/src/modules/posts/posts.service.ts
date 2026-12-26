@@ -19,6 +19,7 @@ export type PostView = {
   counts: { likes: number; comments: number; reposts: number };
   viewer: { liked: boolean; saved: boolean; reposted: boolean; canRepost: boolean; isOwner: boolean };
   product?: { title: string; priceCents: number; currency: Currency; isSold: boolean }; // only when it is a thing for sale
+  ad?: { endsAt: string }; // only for the owner, while the post is an ad
 };
 
 /**
@@ -36,11 +37,12 @@ export async function toPostViews(db: PrismaClient, viewerId: string, postIds: s
       media: { orderBy: { position: 'asc' }, select: { id: true, kind: true, width: true, height: true } },
       likes: mine, saves: mine, reposts: mine,
       product: { select: { title: true, priceCents: true, currency: true, soldAt: true } },
+      ad: { select: { endsAt: true } },
       _count: { select: { likes: true, comments: { where: visibleComments(viewerId) }, reposts: true } },
     },
   });
 
-  const views = new Map(rows.map(({ author, media, likes, saves, reposts, product, _count, ...post }) => {
+  const views = new Map(rows.map(({ author, media, likes, saves, reposts, product, ad, _count, ...post }) => {
     const { avatarId, isPrivate, ...person } = author;
     const isOwner = author.id === viewerId;
     const view: PostView = {
@@ -60,6 +62,7 @@ export async function toPostViews(db: PrismaClient, viewerId: string, postIds: s
         isOwner,
       },
       ...(product && { product: { title: product.title, priceCents: product.priceCents, currency: product.currency, isSold: product.soldAt !== null } }),
+      ...(isOwner && ad && ad.endsAt > new Date() && { ad: { endsAt: ad.endsAt.toISOString() } }),
     };
     return [post.id, view];
   }));
