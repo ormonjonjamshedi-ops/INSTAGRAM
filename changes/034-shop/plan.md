@@ -57,8 +57,8 @@ PostLook (дар паём) += product: { title, priceCents, currency } | null
 
 - [x] T1 — База ва сервери мол: фрӯшанда, эҷод, таҳрир, «фрӯхта шуд», нест кардан · AC: 034-AC1, 034-AC2, 034-AC3, 034-AC4, 034-AC5 · files: backend/prisma/, backend/src/modules/products/, backend/tests/products.test.ts
 - [x] T2 — Рӯйхатҳо: таби профил, тавсияҳо, ҷудоӣ аз постҳо, блок, паём · AC: 034-AC6, 034-AC7, 034-AC8, 034-AC9, 034-AC11, 034-AC12 · files: backend/src/core/access.ts, backend/src/modules/, backend/tests/products.test.ts
-- [ ] T3 — Сайт: танзими фрӯшанда, формаи мол, таҳрир, саҳифаи мол · AC: 034-AC1, 034-AC2, 034-AC3, 034-AC4, 034-AC5, 034-AC10, 034-AC11, 034-AC12 · files: frontend/src/features/shop/, frontend/src/app/(site)/shop/, frontend/src/features/post/
-- [ ] T4 — Сайт: таби «Мағоза», мол дар лента ва дар паём · AC: 034-AC6, 034-AC8, 034-AC10, 034-AC12 · files: frontend/src/features/feed/, frontend/src/features/profile/, frontend/src/features/messages/
+- [x] T3 — Сайт: танзими фрӯшанда, формаи мол, таҳрир, саҳифаи мол · AC: 034-AC1, 034-AC2, 034-AC3, 034-AC4, 034-AC5, 034-AC10, 034-AC11, 034-AC12 · files: frontend/src/features/shop/, frontend/src/app/(site)/shop/, frontend/src/features/post/
+- [x] T4 — Сайт: таби «Мағоза», мол дар лента ва дар паём · AC: 034-AC6, 034-AC8, 034-AC10, 034-AC12 · files: frontend/src/features/feed/, frontend/src/features/profile/, frontend/src/features/messages/
 - [ ] T5 — Роҳ дар браузер, README, ADR, evidence · AC: 034-AC13 · files: README.md, docs/adr/0008-product-is-a-post.md, changes/034-shop/evidence.md
 
 ## Coverage matrix

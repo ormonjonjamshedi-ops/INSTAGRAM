@@ -2,6 +2,7 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData, type QueryClient } from '@tanstack/react-query';
 import { api, ApiError } from '../../shared/api/client';
 import type { Card } from '../follow/api';
+import type { Product } from '../post/api';
 import type { LoneStory } from '../stories/api';
 
 export type Message = {
@@ -24,7 +25,7 @@ export type Message = {
 export type Reaction = { user: Card; isMine: boolean; emoji: string };
 
 /** The short look of a post. `isReel`: its only file is a video. */
-export type PostLook = { id: string; author: Card; caption: string; cover: { kind: 'IMAGE' | 'VIDEO'; url: string } | null; isReel: boolean };
+export type PostLook = { id: string; author: Card; caption: string; cover: { kind: 'IMAGE' | 'VIDEO'; url: string } | null; isReel: boolean; product?: Pick<Product, 'title' | 'priceCents' | 'currency'> };
 
 /** What is inside a message, without who has sent it. */
 export type Content = Pick<Message, 'kind' | 'text' | 'file' | 'post' | 'story'>;

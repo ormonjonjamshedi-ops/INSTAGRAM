@@ -142,5 +142,6 @@
       "PHOTO": "{{name}} changed the photo of the group",
       "PHOTO_mine": "You changed the photo of the group"
     }
-  }
+  },
+  "product": "Product"
 }

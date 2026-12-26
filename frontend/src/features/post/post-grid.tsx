@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { quietButton } from '../../shared/ui/button-style';
 import { EmptyState } from '../../shared/ui/empty-state';
 import { reelPath, useUserReels } from '../reels/api';
+import { usePriceText } from '../shop/price';
 import { PrivateAccount } from '../follow/private-account';
 import { isStatus, postDate, postPath, useUserPosts, type PostView, type usePostList } from './api';
 
@@ -70,18 +71,29 @@ export function PostList({ list, icon, empty, showAuthor = false, isReels = fals
 
 function Tile({ post, showAuthor, isReel }: { post: PostView; showAuthor: boolean; isReel: boolean }) {
   const { t } = useTranslation('post');
+  const priceText = usePriceText();
+  const { product } = post;
   const first = post.media[0];
   const picture = 'size-full object-cover';
   return (
     <Link href={isReel ? reelPath(post.id) : postPath(post.id)} className={`relative block ${isReel ? 'aspect-[9/16]' : 'aspect-square'} overflow-hidden bg-surface hover:opacity-85`}>
-      <span className="sr-only">{t('list.open', { date: postDate(post.createdAt) })}</span>
+      <span className="sr-only">{product ? t('shop:item', { title: product.title, price: priceText(product) }) : t('list.open', { date: postDate(post.createdAt) })}</span>
       {first?.kind === 'IMAGE' && <img src={first.url} alt="" loading="lazy" className={picture} />}
       {first?.kind === 'VIDEO' && <video src={first.url} aria-hidden muted playsInline preload="metadata" tabIndex={-1} className={picture} />}
       <span className="absolute top-1.5 right-1.5 flex gap-1">
         {post.media.some((file) => file.kind === 'VIDEO') && <Mark icon={Play} name={t('list.hasVideo')} />}
         {post.media.length > 1 && <Mark icon={Copy} name={t('list.hasMany')} />}
       </span>
-      {showAuthor && <span className="absolute inset-x-1.5 bottom-1.5 flex"><span className="truncate rounded-full bg-bg px-2 py-0.5 text-xs text-text">{post.author.username}</span></span>}
+      {product && (
+        <span className="absolute inset-x-1.5 bottom-1.5 flex flex-col items-start gap-1 text-xs text-text">
+          {product.isSold && <span className="rounded-full bg-bg px-2 py-0.5 font-semibold">{t('shop:sold')}</span>}
+          <span aria-hidden className="max-w-full rounded-lg bg-bg px-2 py-0.5">
+            <span className="block truncate">{product.title}</span>
+            <b className="block truncate">{priceText(product)}</b>
+          </span>
+        </span>
+      )}
+      {showAuthor && !product && <span className="absolute inset-x-1.5 bottom-1.5 flex"><span className="truncate rounded-full bg-bg px-2 py-0.5 text-xs text-text">{post.author.username}</span></span>}
     </Link>
   );
 }

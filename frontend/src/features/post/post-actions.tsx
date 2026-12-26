@@ -24,7 +24,7 @@ export function PostActions({ post, hasComments }: { post: PostView; hasComments
       {hasComments
         ? <Link href={`${postPath(post.id)}#comments`} aria-label={name} title={name} className={commentStyle}>{content}</Link>
         : <button type="button" aria-haspopup="dialog" onClick={() => setIsOpen(true)} aria-label={name} title={name} className={commentStyle}>{content}</button>}
-      <RepostButton post={post} />
+      {!post.product && <RepostButton post={post} />}
       <ShareButton postId={post.id} />
       <div className="ml-auto"><SaveButton postId={post.id} isSaved={post.viewer.saved} /></div>
       {isOpen && <CommentsWindow post={post} onClose={() => setIsOpen(false)} />}
