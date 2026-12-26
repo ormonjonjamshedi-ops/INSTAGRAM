@@ -140,7 +140,11 @@
       "NAMED": "{{name}} changed the name to “{{text}}”",
       "NAMED_mine": "You changed the name to “{{text}}”",
       "PHOTO": "{{name}} changed the photo of the group",
-      "PHOTO_mine": "You changed the photo of the group"
+      "PHOTO_mine": "You changed the photo of the group",
+      "CALL": "Call · {{length}}",
+      "CALL_mine": "Call · {{length}}",
+      "MISSED": "Missed call from {{name}}",
+      "MISSED_mine": "Nobody answered your call"
     }
   },
   "typing": {

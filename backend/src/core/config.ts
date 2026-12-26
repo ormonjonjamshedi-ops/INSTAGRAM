@@ -2,11 +2,15 @@
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 
+/** The keys of LiveKit, which carries the live video (docs/adr/0007). */
+export type LiveKitConfig = { url: string; apiKey: string; apiSecret: string };
+
 export type Config = {
   databaseUrl: string;
   port: number;
   appOrigin: string; // the address of the site, for example http://localhost:5173
   mail?: { apiKey: string; from: string }; // Brevo; without it the registration asks for no email code
+  liveKit?: LiveKitConfig; // without it there are no calls
   demoPassword?: string; // the password of the demo people; without it there are no demo people
 };
 
@@ -22,6 +26,10 @@ const settingsRules = z.object({
   // Both or none of these two: see below.
   BREVO_API_KEY: z.preprocess(emptyIsNothing, z.string().trim().optional()),
   MAIL_FROM: z.preprocess(emptyIsNothing, z.string().trim().pipe(z.email()).optional()),
+  // All three or none: without them only the live video is off.
+  LIVEKIT_URL: z.string().trim().optional(),
+  LIVEKIT_API_KEY: z.string().trim().optional(),
+  LIVEKIT_API_SECRET: z.string().trim().optional(),
   // Its length is checked in demo/fill-demo.ts: a bad value must not stop the server.
   DEMO_PASSWORD: z.string().optional(),
 });
@@ -48,11 +56,26 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     if (BREVO_API_KEY && !MAIL_FROM) throw new Error('Missing required setting: MAIL_FROM');
     if (MAIL_FROM && !BREVO_API_KEY) throw new Error('Missing required setting: BREVO_API_KEY');
     const mail = BREVO_API_KEY && MAIL_FROM ? { apiKey: BREVO_API_KEY, from: MAIL_FROM } : undefined;
-    return { databaseUrl: DATABASE_URL, port: PORT, appOrigin: new URL(APP_ORIGIN).origin, mail, demoPassword: DEMO_PASSWORD || undefined };
+    return {
+      databaseUrl: DATABASE_URL, port: PORT, appOrigin: new URL(APP_ORIGIN).origin, mail, demoPassword: DEMO_PASSWORD || undefined,
+      liveKit: readLiveKit(result.data),
+    };
   }
 
   // Show only the name of the setting. Its value may be a password.
   const name = String(result.error.issues[0]?.path[0]);
   const problem = env[name] ? 'Invalid' : 'Missing required';
   throw new Error(`${problem} setting: ${name}`);
+}
+
+/** A wrong or half-filled group only turns the live video off. The log gets the name of the setting, never its value. */
+function readLiveKit(settings: z.infer<typeof settingsRules>): LiveKitConfig | undefined {
+  const { LIVEKIT_URL: url, LIVEKIT_API_KEY: apiKey, LIVEKIT_API_SECRET: apiSecret } = settings;
+  if (!url && !apiKey && !apiSecret) return undefined;
+  const isUrlRight = url && /^wss?:\/\//.test(url) && URL.canParse(url);
+  if (isUrlRight && apiKey && apiSecret) return { url, apiKey, apiSecret };
+
+  const name = !isUrlRight ? 'LIVEKIT_URL' : !apiKey ? 'LIVEKIT_API_KEY' : 'LIVEKIT_API_SECRET';
+  console.error(`The live video is off. Missing or invalid setting: ${name}`);
+  return undefined;
 }

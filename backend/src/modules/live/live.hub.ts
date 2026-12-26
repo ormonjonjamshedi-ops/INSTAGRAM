@@ -38,6 +38,11 @@ export function tellChanged(conversationId: string, userIds: string[]): void {
   tell(userIds, { type: 'changed', conversationId });
 }
 
+/** Tells them that a call in this conversation has begun, changed or ended. */
+export function tellCall(conversationId: string, userIds: string[]): void {
+  tell(userIds, { type: 'call', conversationId });
+}
+
 /** Tells these people that `userId` is writing in the conversation right now. */
 export function tellTyping(conversationId: string, userId: string, readers: string[]): void {
   tell(readers, { type: 'typing', conversationId, userId });
