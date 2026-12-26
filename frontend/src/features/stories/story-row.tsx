@@ -3,6 +3,7 @@ import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMe } from '../auth/use-me';
+import { LiveCards } from '../lives/live-cards';
 import { useStoryRow, type StoryGroup } from './api';
 import { NewStory } from './new-story';
 import { StoryRing } from './story-ring';
@@ -42,6 +43,7 @@ export function StoryRow() {
             </button>
           )}
         </li>
+        <LiveCards />
         {groups.filter((group) => !group.isMe).map((group) => (
           <li key={group.author.id} className="shrink-0">
             <button type="button" onClick={() => open(group)} className={round}>

@@ -12,8 +12,11 @@ export type StoryView = {
   media: { id: string; kind: MediaKind; url: string; width: number; height: number };
   createdAt: string;
   isSeen: boolean; // my own story is always "seen"
+  isLiked: boolean; // by me
   viewCount: number | null; // only for the owner
 };
+/** A story outside its row, for example in a message. */
+export type LoneStory = StoryView & { author: UserCard };
 export type StoryGroup = { author: UserCard; isMe: boolean; hasUnseen: boolean; stories: StoryView[] };
 
 const notFound = () => new AppError(404, 'NOT_FOUND');
@@ -26,7 +29,7 @@ const toCard = ({ avatarId, ...person }: Omit<UserCard, 'avatarUrl'> & { avatarI
 const storyFields = (viewerId: string) => ({
   id: true, createdAt: true, authorId: true,
   media: { select: { id: true, kind: true, width: true, height: true } },
-  views: { where: { userId: viewerId }, select: { userId: true } }, // have I seen it?
+  views: { where: { userId: viewerId }, select: { likedAt: true } }, // have I seen it, do I like it?
   _count: { select: { views: { where: { user: notBlocked(viewerId) } } } },
 }) satisfies Prisma.StorySelect;
 type StoryRow = Prisma.StoryGetPayload<{ select: ReturnType<typeof storyFields> }>;
@@ -38,6 +41,7 @@ function toView(viewerId: string, { id, createdAt, authorId, media, views, _coun
     media: { ...media, url: `/api/media/${media.id}` },
     createdAt: createdAt.toISOString(),
     isSeen: isMine || views.length > 0,
+    isLiked: views.some(({ likedAt }) => likedAt !== null),
     viewCount: isMine ? _count.views : null,
   };
 }
@@ -49,7 +53,7 @@ export async function createStory(db: PrismaClient, myId: string, mediaId: strin
     // And the cleaner of old files must not remove this one now.
     await tx.$queryRaw`SELECT "id" FROM "Media" WHERE "id" = ${mediaId} AND "ownerId" = ${myId} FOR UPDATE`;
     const file = await tx.media.findFirst({
-      where: { id: mediaId, ownerId: myId, postId: null, messageId: null, avatarOf: null, story: null, kind: { not: 'AUDIO' } },
+      where: { id: mediaId, ownerId: myId, postId: null, messageId: null, commentId: null, avatarOf: null, groupPhotoOf: null, story: null, kind: { not: 'AUDIO' } },
       select: { id: true },
     });
     // We do not say why the file is bad: nobody may learn about the files of others.
@@ -133,7 +137,28 @@ export async function watchStory(db: PrismaClient, myId: string, storyId: string
   }
 }
 
-/** Who has seen my story: the last one first. For others this list does not exist. */
+/** My like on the story of another person. Who likes a story has also seen it. */
+export async function likeStory(db: PrismaClient, myId: string, storyId: string, isLiked: boolean): Promise<void> {
+  if (await isOwner(db, myId, storyId)) throw new AppError(403, 'FORBIDDEN');
+  await watchStory(db, myId, storyId);
+  // The second press on the same button changes nothing.
+  await db.storyView.updateMany({
+    where: { storyId, userId: myId, likedAt: isLiked ? null : { not: null } },
+    data: { likedAt: isLiked ? new Date() : null },
+  });
+}
+
+/** Those of these stories that the viewer may see right now. */
+export async function findStories(db: PrismaClient, viewerId: string, ids: string[]): Promise<Map<string, LoneStory>> {
+  if (ids.length === 0) return new Map();
+  const rows = await db.story.findMany({
+    where: { AND: [{ id: { in: ids } }, visibleStories(viewerId)] },
+    select: { ...storyFields(viewerId), author: { select: cardFields } },
+  });
+  return new Map(rows.map(({ author, ...row }) => [row.id, { ...toView(viewerId, row), author: toCard(author) }]));
+}
+
+/** Who has seen my story and who likes it: the last one first. For others this list does not exist. */
 export async function listViewers(db: PrismaClient, myId: string, storyId: string, { limit, after }: Page) {
   if (!(await isOwner(db, myId, storyId))) throw notFound();
   const rows = await db.storyView.findMany({
@@ -144,12 +169,12 @@ export async function listViewers(db: PrismaClient, myId: string, storyId: strin
     },
     orderBy: [{ createdAt: 'desc' }, { userId: 'desc' }],
     take: limit + 1,
-    select: { createdAt: true, user: { select: cardFields } },
+    select: { createdAt: true, likedAt: true, user: { select: cardFields } },
   });
   const shown = rows.slice(0, limit);
   const last = shown.at(-1);
   return {
-    items: shown.map(({ user }) => toCard(user)),
+    items: shown.map(({ user, likedAt }) => ({ ...toCard(user), hasLiked: likedAt !== null })),
     nextCursor: cursorAfter(rows.length > limit, last && { date: last.createdAt, id: last.user.id }),
   };
 }

@@ -5,6 +5,7 @@ import { fakeCanvas, photo } from '../../test/fake-canvas';
 import { fakeDialog } from '../../test/fake-dialog';
 import { anna, noNetwork, profileOf, refuse, startFakeServer } from '../../test/fake-server';
 import { resetVideo, video, videoFile } from '../../test/fake-video';
+import { chatOf, messageOf } from '../../test/messages';
 import { address, openSite } from '../../test/open-site';
 import type { Story, StoryGroup } from './api';
 
@@ -34,7 +35,7 @@ afterEach(() => {
 const card = (username: string) => ({ id: username, username, fullName: `Name ${username}`, avatarUrl: null });
 const storyOf = (id: string, changes: Partial<Story> = {}): Story => ({
   id, media: { id: `f-${id}`, kind: 'IMAGE', url: `/api/media/f-${id}`, width: 100, height: 80 },
-  createdAt: '2026-12-25T10:00:00.000Z', isSeen: false, viewCount: null, ...changes,
+  createdAt: '2026-12-25T10:00:00.000Z', isSeen: false, isLiked: false, viewCount: null, ...changes,
 });
 const videoStory = (id: string) => storyOf(id, { media: { id: `f-${id}`, kind: 'VIDEO', url: `/api/media/f-${id}`, width: 100, height: 80 } });
 const groupOf = (username: string, stories: Story[]): StoryGroup =>
@@ -285,6 +286,122 @@ describe('watching', () => {
     await userEvent.click(row().getByRole('button', { name: 'Story-и шумо' }));
     load();
     expect(sent()).toHaveLength(1);
+  });
+});
+
+describe('writing to the author', () => {
+  const field = () => viewer().getByRole<HTMLInputElement>('textbox', { name: 'Паём фиристодан' });
+  const written = () => server.sent.filter(({ what }) => what.endsWith('/messages')).map(({ body }) => body as { id: string; text: string; storyId: string });
+  beforeEach(() => {
+    answerRow(groupOf('bobur', [storyOf('1'), storyOf('2')]));
+    server.answers['POST /conversations'] = () => Response.json({ conversation: chatOf({ id: 'c' }) });
+    server.answers['POST /conversations/c/messages'] = () => Response.json({ message: messageOf('x') }, { status: 201 });
+  });
+
+  it('[012-AC30] Enter sends the text to our conversation', async () => {
+    await openStoriesOf(/bobur/);
+    await userEvent.type(field(), '  салом {Enter}');
+    expect(await viewer().findByText('Паём фиристода шуд')).toBeDefined();
+    expect(server.sent.find(({ what }) => what === 'POST /conversations')!.body).toEqual({ userId: 'bobur' });
+    expect(written()).toEqual([{ id: expect.any(String), storyId: '1', text: 'салом' }]);
+    expect(field().value).toBe('');
+  });
+
+  it('[012-AC30] the story waits while I write, the arrows and Space belong to the text', async () => {
+    await openStoriesOf(/bobur/);
+    load();
+    await userEvent.type(field(), 'a b{ArrowLeft}{ArrowRight}');
+    expect(field().value).toBe('a b');
+    vi.useFakeTimers();
+    await act(() => vi.advanceTimersByTimeAsync(20_000));
+    expect(openFile()).toBe('/api/media/f-1');
+  });
+
+  it('[012-AC30] an error keeps the text, the second try is the same message', async () => {
+    const accept = server.answers['POST /conversations/c/messages']!;
+    server.answers['POST /conversations/c/messages'] = noNetwork;
+    await openStoriesOf(/bobur/);
+    await userEvent.type(field(), 'салом{Enter}');
+    expect((await viewer().findByRole('alert')).textContent).toBe('Сервер ҷавоб надод');
+    expect(field().value).toBe('салом');
+    server.answers['POST /conversations/c/messages'] = accept;
+    await press('Фиристодан');
+    await viewer().findByText('Паём фиристода шуд');
+    expect(new Set(written().map(({ id }) => id)).size).toBe(1);
+  });
+
+  it('[012-AC30] nothing to send without a text; my own story has no field', async () => {
+    answerRow(mine('m'), groupOf('bobur', [storyOf('1')]));
+    await openStoriesOf(/bobur/);
+    await userEvent.type(field(), '   {Enter}');
+    expect(sent().filter((what) => what.includes('conversations'))).toEqual([]);
+    await press('Пӯшидан');
+    await userEvent.click(row().getByRole('button', { name: 'Story-и шумо' }));
+    expect(viewer().queryByRole('textbox')).toBeNull();
+  });
+});
+
+describe('a like and sending', () => {
+  const noContent = () => new Response(null, { status: 204 });
+  const saba = { ...card('saba'), followState: 'following' };
+  const share = () => within(screen.getByRole('dialog', { name: 'Мубодила' }));
+  beforeEach(() => {
+    answerRow(groupOf('bobur', [storyOf('1'), storyOf('2')]));
+    server.answers['GET /users/anna/following'] = () => Response.json({ items: [saba], nextCursor: null });
+    server.answers['POST /conversations'] = () => Response.json({ conversation: chatOf({ id: 'c' }) });
+    server.answers['POST /conversations/c/messages'] = () => Response.json({ message: messageOf('x') }, { status: 201 });
+  });
+
+  it('[012-AC31] the heart changes at once, stays when I come back, and is taken away', async () => {
+    server.answers['PUT /stories/1/like'] = noContent;
+    server.answers['DELETE /stories/1/like'] = noContent;
+    await openStoriesOf(/bobur/);
+    await press('Like ба story');
+    await press('Навбатӣ');
+    expect(viewer().getByRole('button', { name: 'Like ба story' })).toBeDefined();
+    await press('Қаблӣ');
+    await press('Like-ро гирифтан');
+    expect(viewer().getByRole('button', { name: 'Like ба story' })).toBeDefined();
+    await waitFor(() => expect(sent().filter((what) => what.endsWith('/like'))).toEqual(['PUT /stories/1/like', 'DELETE /stories/1/like']));
+  });
+
+  it('[012-AC31] a like that did not come goes back and says so', async () => {
+    server.answers['PUT /stories/1/like'] = noNetwork;
+    await openStoriesOf(/bobur/);
+    await press('Like ба story');
+    expect((await viewer().findByRole('alert')).textContent).toContain('Like нарасид');
+    expect(viewer().getByRole('button', { name: 'Like ба story' })).toBeDefined();
+  });
+
+  it('[012-AC31] I see who likes my story', async () => {
+    answerRow(mine('m'));
+    server.answers['GET /stories/m/viewers?limit=10'] = () => Response.json({ items: [{ ...card('bobur'), hasLiked: true }, { ...card('sabo'), hasLiked: false }], nextCursor: null });
+    await openHome();
+    await row().findByRole('button', { name: 'Story-и нав илова кардан' });
+    await userEvent.click(row().getByRole('button', { name: 'Story-и шумо' }));
+    await press('Диданд: 3');
+    const people = await within(viewer().getByRole('region', { name: 'Тамошокунандагон' })).findAllByRole('listitem');
+    expect(people.map((person) => within(person).queryByRole('img', { name: 'Ба ӯ писанд омад' }) !== null)).toEqual([true, false]);
+    expect(viewer().queryByRole('button', { name: /Like|Фиристодани story/ })).toBeNull();
+  });
+
+  it('[012-AC30] the bubble opens the field', async () => {
+    await openStoriesOf(/bobur/);
+    await press('Ба муаллиф навиштан');
+    expect(document.activeElement).toBe(viewer().getByRole('textbox'));
+  });
+
+  it('[012-AC33] the plane sends the story to people; the story waits and the keys do not turn it', async () => {
+    await openStoriesOf(/bobur/);
+    load();
+    await press('Фиристодани story');
+    await userEvent.click(await share().findByRole('checkbox', { name: 'Интихоб: saba' }));
+    await userEvent.keyboard('{ArrowRight}');
+    expect(screen.getByRole('img', { name: /bobur/ }).getAttribute('src')).toBe('/api/media/f-1');
+    await userEvent.click(share().getByRole('button', { name: 'Фиристодан (1)' }));
+    expect(await viewer().findByText('Story фиристода шуд')).toBeDefined();
+    const message = server.sent.find(({ what }) => what === 'POST /conversations/c/messages')!;
+    expect(message.body).toEqual({ id: expect.any(String), storyId: '1' });
   });
 });
 

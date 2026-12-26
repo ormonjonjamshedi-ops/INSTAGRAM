@@ -7,8 +7,10 @@ import { Avatar } from '../../shared/ui/avatar';
 import { quietButton } from '../../shared/ui/button-style';
 import { postDate } from '../post/api';
 import { DeleteQuestion } from '../post/delete-question';
+import { ReelShare } from '../reels/reel-share';
 import { profilePath } from '../profile/use-profile';
 import { useDeleteStory, type Story, type StoryGroup } from './api';
+import { StoryFooter } from './story-footer';
 import { ViewersList } from './viewers-list';
 
 const PHOTO_TIME = 5000; // milliseconds
@@ -23,6 +25,7 @@ type StoryScreenProps = {
   isMuted: boolean;
   onMute: (isMuted: boolean) => void;
   onSeen: () => void; // the file is on the screen
+  onLike: (storyId: string, isLiked: boolean) => void;
   onGo: (step: 1 | -1) => void;
   onDeleted: (storyId: string) => void;
   onClose: () => void;
@@ -30,14 +33,16 @@ type StoryScreenProps = {
 
 const iconButton = 'cursor-pointer rounded-full p-1.5 hover:opacity-70';
 
-export function StoryScreen({ group, story, isFirst, isPaused, onPause, isMuted, onMute, onSeen, onGo, onDeleted, onClose }: StoryScreenProps) {
+export function StoryScreen({ group, story, isFirst, isPaused, onPause, isMuted, onMute, onSeen, onLike, onGo, onDeleted, onClose }: StoryScreenProps) {
   const { t } = useTranslation('stories');
   const [file, setFile] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [attempt, setAttempt] = useState(0); // a new number loads the file again
   const [progress, setProgress] = useState(0); // from 0 to 1
-  const [panel, setPanel] = useState<'viewers' | 'delete' | null>(null);
+  const [panel, setPanel] = useState<'viewers' | 'delete' | 'share' | null>(null);
+  const [isWriting, setIsWriting] = useState(false);
+  const [isSent, setIsSent] = useState(false); // the story has gone to other people
   const isVideo = story.media.kind === 'VIDEO';
-  const isRunning = file === 'ready' && !isPaused && panel === null;
+  const isRunning = file === 'ready' && !isPaused && panel === null && !isWriting;
 
   // The clock of a photo. A video has its own.
   useEffect(() => {
@@ -130,6 +135,11 @@ export function StoryScreen({ group, story, isFirst, isPaused, onPause, isMuted,
         {panel === 'viewers' && <ViewersList storyId={story.id} onClose={() => setPanel(null)} onLeave={onClose} />}
       </div>
 
+      {!group.isMe && (
+        <StoryFooter story={story} authorId={group.author.id} isSent={isSent} isWriting={isWriting} onWriting={setIsWriting}
+          onLike={(isLiked) => onLike(story.id, isLiked)} onShare={() => { setIsSent(false); setPanel('share'); }} />
+      )}
+      {panel === 'share' && <ReelShare what={{ storyId: story.id }} onClose={() => setPanel(null)} onSent={() => { setPanel(null); setIsSent(true); }} />}
       {group.isMe && (panel === 'delete'
         ? <DeleteStory storyId={story.id} onDeleted={onDeleted} onCancel={() => setPanel(null)} />
         : (

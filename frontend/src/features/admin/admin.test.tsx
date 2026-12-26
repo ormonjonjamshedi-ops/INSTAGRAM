@@ -57,7 +57,7 @@ it('[017-AC24] a usual person has no link and no page, and nothing is asked', as
 });
 
 it('[017-AC17] the admin opens the reports from "More" and sees the thing, the owner and the reason', async () => {
-  reports = [reportOf('r1'), reportOf('r2', { kind: 'COMMENT', reason: 'ABUSE', post: null, comment: { id: 'c', text: 'bad comment' } }), reportOf('r3', { kind: 'USER', post: null })];
+  reports = [reportOf('r1'), reportOf('r2', { kind: 'COMMENT', reason: 'ABUSE', post: null, comment: { id: 'c', text: 'bad comment', photo: { url: '/api/media/c', width: 100, height: 80 } } }), reportOf('r3', { kind: 'USER', post: null })];
   await openPage('/');
   await userEvent.click(screen.getByRole('button', { name: 'Бештар' }));
   await userEvent.click(screen.getByRole('link', { name: 'Шикоятҳо' }));
@@ -67,6 +67,7 @@ it('[017-AC17] the admin opens the reports from "More" and sees the thing, the o
   expect(first!.getByText('Спам')).toBeDefined();
   expect(first!.getByRole('link', { name: /bobur/ }).getAttribute('href')).toBe('/u/bobur');
   expect(second!.getByText('bad comment')).toBeDefined();
+  expect(second!.getByRole('img', { name: 'Сурати bobur' }).getAttribute('src')).toBe('/api/media/c'); // [009-AC24]
   expect(second!.getByText('Таҳқир')).toBeDefined();
   expect(third!.queryByRole('button', { name: 'Нест кардан' })).toBeNull(); // an account is only banned
   expect(third!.getByRole('button', { name: 'Аккаунтро манъ кардан' })).toBeDefined();

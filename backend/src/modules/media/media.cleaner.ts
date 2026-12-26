@@ -1,4 +1,4 @@
-// Removes the files that nobody uses: they were uploaded, but no post, message, avatar or story took them.
+// Removes the files that nobody uses: they were uploaded, but no post, message, comment, avatar, story or group took them.
 import type { PrismaClient } from '../../generated/prisma/client.js';
 
 const HOUR = 60 * 60 * 1000;
@@ -6,7 +6,10 @@ const MAX_AGE = 24 * HOUR;
 
 /** Returns how many files were removed. */
 export async function removeForgottenFiles(db: PrismaClient, now = new Date()): Promise<number> {
-  const isForgotten = { postId: null, messageId: null, avatarOf: null, story: null, createdAt: { lt: new Date(now.getTime() - MAX_AGE) } };
+  const isForgotten = {
+    postId: null, messageId: null, commentId: null, avatarOf: null, groupPhotoOf: null, story: null,
+    createdAt: { lt: new Date(now.getTime() - MAX_AGE) },
+  };
   return db.$transaction(async (tx) => {
     const files = await tx.media.findMany({ where: isForgotten, select: { id: true } });
     // Somebody may be taking a file for an avatar or a story at this moment. We lock only the free files, then check again.

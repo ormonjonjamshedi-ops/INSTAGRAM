@@ -5,7 +5,6 @@ import { findKind, limits, type FileKind } from './file-kind';
 import { makeSmall } from './make-small';
 import { makeVideo } from './make-video';
 
-const MAX_FILES = 10;
 const SEND_LIMIT = 5 * 60_000; // 15 MB from a slow phone need some minutes
 
 type Media = { id: string; url: string };
@@ -25,7 +24,8 @@ export type UploadItem = {
 type Job = { file: File; kind: FileKind; previewUrl: string; stop: AbortController; small?: SmallFile };
 type SmallFile = { file: Blob; width: number; height: number; durationSec?: number };
 
-export function useUploadList() {
+/** `onlyPhotos`: a video is refused. `maxFiles`: the next ones wait for a free place. */
+export function useUploadList({ onlyPhotos = false, maxFiles = 10 } = {}) {
   const [items, setItems] = useState<UploadItem[]>([]);
   const [refused, setRefused] = useState<{ name: string; error: string }[]>([]);
   const [isTooMany, setIsTooMany] = useState(false);
@@ -64,6 +64,7 @@ export function useUploadList() {
   async function check(file: File) {
     const kind = await findKind(file).catch(() => null); // the file may be gone already
     if (!isOpen.current) return;
+    if (onlyPhotos && kind !== 'photo') return refuse(file.name, 'NOT_PHOTO');
     if (!kind) return refuse(file.name, 'FILE_TYPE');
     if (file.size > limits[kind].bytes) return refuse(file.name, limits[kind].error);
     line.current.push({ file, kind });
@@ -72,7 +73,7 @@ export function useUploadList() {
 
   /** Takes files from the start of the line while there are free places. */
   function fillPlaces() {
-    while (line.current.length > 0 && jobs.current.size < MAX_FILES) {
+    while (line.current.length > 0 && jobs.current.size < maxFiles) {
       const { file, kind } = line.current.shift()!;
       const key = String((lastKey.current += 1));
       const previewUrl = URL.createObjectURL(file);
@@ -125,6 +126,12 @@ export function useUploadList() {
     drop(key);
   }
 
+  /** The file is not needed here any more: it has gone further or is cancelled. The next one takes its place. */
+  function take(key: string) {
+    drop(key);
+    fillPlaces();
+  }
+
   function drop(key: string) {
     const job = jobs.current.get(key);
     if (job) stopJob(job);
@@ -137,7 +144,7 @@ export function useUploadList() {
     start(key);
   }
 
-  return { items, refused, isTooMany, add, remove, retry };
+  return { items, refused, isTooMany, add, remove, take, retry };
 }
 
 function stopJob(job: Job) {

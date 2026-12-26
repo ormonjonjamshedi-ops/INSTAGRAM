@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-libra
 import userEvent from '@testing-library/user-event';
 import { fakeCanvas, photo } from '../../test/fake-canvas';
 import { recorder, stubPlayers, stubRecorder } from '../../test/fake-recorder';
+import { fakeDialog } from '../../test/fake-dialog';
 import { noNetwork, refuse, startFakeServer } from '../../test/fake-server';
 import { resetVideo, video, videoFile } from '../../test/fake-video';
 import { chatOf, listOf, messageOf, stubScroll } from '../../test/messages';
@@ -62,45 +63,65 @@ async function openChat(messages: Message[] = [], changes: Partial<Conversation>
 }
 
 describe('photos and videos', () => {
-  it('[013-AC9] files are made small, every file is its own message, the text goes after them', async () => {
+  it('[013-AC9] [033-AC11] chosen files go after one press, one after another, and the text stays in the field', async () => {
     await openChat();
-    choose(photo('png', 100, 'one.png'), videoFile('two.mov'));
     await userEvent.type(chat().getByLabelText('Паём нависед'), 'look');
-    await waitFor(() => expect(chat().getAllByText('Тайёр')).toHaveLength(2));
-    await press('Фиристодан');
-    await waitFor(() => expect(bodies()).toHaveLength(3));
+    choose(photo('png', 100, 'one.png'), videoFile('two.mov'));
+    await press('Фиристодан (2)');
+    await waitFor(() => expect(bodies()).toHaveLength(2));
     expect(uploads()).toEqual(['POST /media?width=1440&height=720', 'POST /media?width=1280&height=720&durationSec=12.5']);
     const id = expect.any(String);
-    expect(bodies()).toEqual([{ id, mediaId: 'file1' }, { id, mediaId: 'file2' }, { id, text: 'look' }]);
-    expect(chat().queryByText('Тайёр')).toBeNull();
+    expect(bodies()).toEqual([{ id, mediaId: 'file1' }, { id, mediaId: 'file2' }]);
+    expect(chat().getByLabelText<HTMLTextAreaElement>('Паём нависед').value).toBe('look');
+    await waitFor(() => expect(chat().queryByRole('listitem', { name: 'two.mov' })).toBeNull());
   });
 
-  it('[013-AC9] shows the progress, sending waits for the files', async () => {
+  it('[029-AC2] more than ten files all go', async () => {
+    await openChat();
+    choose(...Array.from({ length: 12 }, (_, i) => photo('png', 100, `${i}.png`)));
+    await press('Фиристодан (12)');
+    await waitFor(() => expect(bodies()).toHaveLength(12));
+    expect(chat().queryByRole('alert')).toBeNull();
+  });
+
+  it('[029-AC2] [033-AC11] shows the progress in the chat after the press and can be cancelled', async () => {
     video.waits = true;
     await openChat();
     choose(videoFile('two.mp4'));
+    await press('Фиристодан (1)');
     expect(await chat().findByText('Омода мешавад: 42%')).toBeDefined();
-    expect(button('Фиристодан')!.disabled).toBe(true);
+    expect(within(chat().getByRole('listitem', { name: 'two.mp4' })).getByRole('status')).toBeDefined();
     await press('Гирифтан: two.mp4');
-    expect(button('Фиристодан')).toBeNull();
+    expect(chat().queryByRole('listitem', { name: 'two.mp4' })).toBeNull();
     expect(bodies()).toEqual([]);
   });
 
-  it('[013-AC9] a wrong file gets its reason, a file that did not load has "again"', async () => {
+  it('[029-AC3] a wrong file gets its reason, a file that did not load has "again"', async () => {
     await openChat();
     choose(photo('gif', 100, 'wrong.gif'));
     expect((await chat().findByRole('alert')).textContent).toBe('wrong.gif: Танҳо JPG, PNG, WebP, MP4, WebM ё MOV');
     const upload = server.answers['POST /media']!;
     server.answers['POST /media'] = noNetwork;
     choose(photo('png', 100, 'one.png'));
+    await press('Фиристодан (1)');
     const again = await chat().findByRole('button', { name: 'Аз нав: one.png' });
+    expect(chat().getByText('Сервер ҷавоб намедиҳад')).toBeDefined();
+    expect(chat().queryByText(/wrong.gif/)).toBeNull();
     server.answers['POST /media'] = upload;
     await userEvent.click(again);
-    expect(await chat().findByText('Тайёр')).toBeDefined();
-    choose(photo('gif', 100, 'wrong.gif'));
-    await chat().findByRole('alert');
-    await press('Фиристодан');
-    await waitFor(() => expect(chat().queryByText(/wrong.gif/)).toBeNull());
+    await waitFor(() => expect(bodies()).toHaveLength(1));
+  });
+
+  it('[029-AC3] a file whose loading has not ended is not sent after I leave the chat', async () => {
+    let answer = (_response: Response) => {};
+    server.answers['POST /media'] = () => new Promise((resolve) => { answer = resolve; });
+    await openChat();
+    choose(photo());
+    await press('Фиристодан (1)');
+    await waitFor(() => expect(uploads()).toHaveLength(1));
+    cleanup();
+    await act(async () => answer(Response.json({ media: { id: 'late', url: '/api/media/late' } }, { status: 201 })));
+    expect(bodies()).toEqual([]);
   });
 
   it('[013-AC9] [013-AC8] a file message that was not sent stays with its picture and "again"', async () => {
@@ -108,8 +129,7 @@ describe('photos and videos', () => {
     server.answers['POST /conversations/c1/messages'] = noNetwork;
     await openChat();
     choose(photo());
-    await chat().findByText('Тайёр');
-    await press('Фиристодан');
+    await press('Фиристодан (1)');
     await chat().findByText('Сервер ҷавоб надод');
     expect(chat().getByRole('img', { name: 'Сурат' }).getAttribute('src')).toBe('/api/media/file1');
     server.answers['POST /conversations/c1/messages'] = accept;
@@ -163,6 +183,28 @@ describe('a post in a message', () => {
     const [message] = chat().getAllByRole('listitem') as [HTMLElement];
     expect(within(message).getByText('Пост дастрас нест')).toBeDefined();
     expect(within(message).queryByRole('link')).toBeNull();
+  });
+});
+
+describe('a story in a message', () => {
+  const story = {
+    id: 's', author: { id: '2', username: 'bobur', fullName: 'Bobur', avatarUrl: null }, createdAt: '2026-12-25T10:00:00.000Z',
+    media: { id: 'f', kind: 'IMAGE' as const, url: '/api/media/f', width: 9, height: 16 }, isSeen: true, isLiked: false, viewCount: null,
+  };
+
+  it('[012-AC32] shows the story and the text, a press opens the story', async () => {
+    fakeDialog();
+    await openChat([messageOf('1', { kind: 'STORY', text: 'зебо', story })]);
+    expect(chat().getByText('зебо')).toBeDefined();
+    await press('Story-и bobur');
+    expect(within(screen.getByRole('dialog')).getByRole('img', { name: /bobur/ }).getAttribute('src')).toBe('/api/media/f');
+  });
+
+  it('[012-AC33] an old, a hidden and a deleted story leave only the text', async () => {
+    await openChat([messageOf('1', { kind: 'STORY', text: 'зебо', story: null })]);
+    expect(chat().getByText('Story дигар дастрас нест')).toBeDefined();
+    expect(chat().getByText('зебо')).toBeDefined();
+    expect(button('Story-и bobur')).toBeNull();
   });
 });
 
@@ -254,6 +296,48 @@ describe('recording a voice', () => {
     await waitFor(() => expect(recorder.usedType).toBe('audio/webm;codecs=opus'));
   });
 
+  it('[029-AC4] shows how loud the sound is while recording', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    recorder.loudness = 0.25;
+    await openChat();
+    await press('Сабти овоз');
+    await wait(1);
+    const meter = await chat().findByRole('meter', { name: 'Баландии садо' });
+    expect(meter.getAttribute('aria-valuenow')).toBe('50');
+    recorder.loudness = 0;
+    await wait(1);
+    expect(meter.getAttribute('aria-valuenow')).toBe('0');
+    await press('Қатъ кардан');
+    expect(chat().queryByRole('alert')).toBeNull(); // there was a sound before
+    expect(button('Фиристодан')!.disabled).toBe(false);
+    expect(recorder.openContexts).toBe(0);
+  });
+
+  it('[029-AC5] a voice without any sound says so and is not sent', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    recorder.loudness = 0;
+    await openChat();
+    await press('Сабти овоз');
+    await wait(2);
+    await press('Қатъ кардан');
+    expect((await chat().findByRole('alert')).textContent).toContain('Микрофон садо намедиҳад');
+    expect(button('Фиристодан')!.disabled).toBe(true);
+    await press('Сабтро бекор кардан');
+    expect(await chat().findByLabelText('Паём нависед')).toBeDefined();
+  });
+
+  it('[029-AC5] a browser that cannot measure the sound still sends', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    recorder.loudness = null;
+    await openChat();
+    await press('Сабти овоз');
+    await wait(1);
+    expect(chat().queryByRole('meter')).toBeNull();
+    await press('Қатъ кардан');
+    await press('Фиристодан');
+    await waitFor(() => expect(bodies()).toHaveLength(1));
+  });
+
   it('[013-AC11] leaving the chat turns the microphone off', async () => {
     await openChat();
     await press('Сабти овоз');
@@ -274,8 +358,7 @@ describe('recording a voice', () => {
     await userEvent.type(chat().getByLabelText('Паём нависед'), 'text only{Enter}');
     await waitFor(() => expect(bodies()).toHaveLength(1));
     choose(photo());
-    expect(await chat().findByText('Тайёр')).toBeDefined();
-    await press('Фиристодан');
+    await press('Фиристодан (1)');
     await waitFor(() => expect(bodies()).toHaveLength(2));
   });
 

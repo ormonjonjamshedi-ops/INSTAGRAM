@@ -19,6 +19,21 @@
   "soundOn": "Turn the sound on",
   "soundOff": "Turn the sound off",
   "fileFailed": "The story did not open. It may not be available any more",
+  "like": {
+    "add": "Like",
+    "remove": "Remove the like",
+    "failed": "The like was not saved. Try again"
+  },
+  "share": {
+    "open": "Send the story",
+    "sent": "Story sent",
+    "onlyStory": "The story has arrived, the text has not"
+  },
+  "reply": {
+    "open": "Write to the author",
+    "field": "Send a message",
+    "sent": "Message sent"
+  },
   "new": {
     "title": "New story",
     "place": "One photo or one video up to 30 seconds. It is visible for 24 hours",
@@ -31,6 +46,7 @@
     "perhaps": "The server did not take this file. The story may be published already, look at the row of stories"
   },
   "viewers": {
+    "liked": "Likes it",
     "open": "Views: {{number}}",
     "title": "Who has watched",
     "close": "Close the list",

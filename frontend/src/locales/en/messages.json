@@ -44,7 +44,7 @@
   "remove": "Remove",
   "seen": "Seen",
   "delete": "Delete the message",
-  "deleteQuestion": "Delete the message? It will disappear for both of you.",
+  "deleteQuestion": "Delete the message? It will disappear for everybody.",
   "deleteYes": "Yes, delete",
   "cancel": "Cancel",
   "failed": {
@@ -59,6 +59,9 @@
   "post": "Post",
   "reel": "Reel",
   "reelOf": "Reel by {{name}}",
+  "story": "Story",
+  "storyOf": "Story: {{name}}",
+  "storyGone": "This story is no longer available",
   "postGone": "The post is not available",
   "attach": "Photo or video",
   "play": "Play",
@@ -70,6 +73,8 @@
   "cancelVoice": "Cancel the recording",
   "voiceFailed": "The voice was not sent. Try again.",
   "voiceRefused": "The server did not take this voice. Record it again.",
+  "loudness": "Loudness",
+  "voiceSilent": "The microphone gives no sound. Check it in the settings of your computer or phone and record again.",
   "record": {
     "start": "Record a voice",
     "noPermission": "The microphone is not allowed. Allow it in the settings of the browser.",
@@ -84,5 +89,93 @@
     "tooMany": "You can choose up to {{max}} people",
     "done": "The post was sent",
     "lost": "These people did not get it:"
-  }
+  },
+  "reactions": {
+    "choose": "React",
+    "more": "More emojis",
+    "show": "Reactions: {{emojis}}",
+    "title": "Reactions",
+    "remove": "Remove",
+    "failed": "The reaction was not sent. Try again."
+  },
+  "group": {
+    "new": "New group",
+    "name": "Group name",
+    "need": "Write a name and choose at least {{number}} people",
+    "make": "Create group",
+    "making": "Creating the group",
+    "unpick": "Remove: {{name}}",
+    "isMember": "Member",
+    "title": "Group",
+    "members": "Members: {{number}}",
+    "admin": "Admin",
+    "save": "Save",
+    "add": "Add people",
+    "addNumber": "Add ({{number}})",
+    "remove": "Remove",
+    "removePerson": "Remove from the group: {{name}}",
+    "removeQuestion": "Remove {{name}} from the group?",
+    "removeYes": "Yes, remove",
+    "leave": "Leave the group",
+    "leaveQuestion": "Leave the group? The others will keep your messages.",
+    "leaveYes": "Yes, leave",
+    "errors": {
+      "full": "A group can have up to 32 people",
+      "gone": "The group or one of the people is no longer available",
+      "photo": "This photo does not fit. Choose a JPG, PNG or WebP up to 10 MB.",
+      "noAnswer": "The server did not answer. Try again.",
+      "failed": "It did not work. Try again."
+    },
+    "events": {
+      "CREATED": "{{name}} created the group “{{text}}”",
+      "CREATED_mine": "You created the group “{{text}}”",
+      "ADDED": "{{name}} added {{target}}",
+      "ADDED_mine": "You added {{target}}",
+      "ADDED_me": "{{name}} added you",
+      "REMOVED": "{{name}} removed {{target}}",
+      "REMOVED_mine": "You removed {{target}}",
+      "REMOVED_me": "{{name}} removed you",
+      "LEFT": "{{name}} left the group",
+      "LEFT_mine": "You left the group",
+      "NAMED": "{{name}} changed the name to “{{text}}”",
+      "NAMED_mine": "You changed the name to “{{text}}”",
+      "PHOTO": "{{name}} changed the photo of the group",
+      "PHOTO_mine": "You changed the photo of the group"
+    }
+  },
+  "typing": {
+    "one": "is typing…",
+    "named": "{{names}} is typing…",
+    "many": "{{names}} are typing…"
+  },
+  "chatMenu": {
+    "title": "Chat settings",
+    "mute": "Mute",
+    "muted": "Muted",
+    "clear": "Delete chat",
+    "clearQuestion": "Delete the chat from your list? The other person will still have it."
+  },
+  "forward": {
+    "title": "Forward",
+    "mark": "Forwarded",
+    "tooMany": "You can choose up to {{max}} chats",
+    "done": "The message was sent"
+  },
+  "once": {
+    "question": "How many times can it be opened?",
+    "many": "Many times",
+    "one": "Once",
+    "hint": "Everyone can open it only once. A screenshot cannot be blocked.",
+    "photo": "Photo, once",
+    "video": "Video, once",
+    "look": "View",
+    "open": "View: {{name}}",
+    "sent": "Sent",
+    "seen": "Opened",
+    "seenBy": "Opened by {{number}}",
+    "used": "This file has already been opened",
+    "loading": "Opening…",
+    "warning": "It cannot be opened again after closing"
+  },
+  "product": "Product"
 }

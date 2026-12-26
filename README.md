@@ -17,6 +17,8 @@
    | `PORT` | не | пешфарз `3000`. Танҳо дар ҳамин файл: сайт онро аз ин ҷо мехонад |
    | `APP_ORIGIN` | не | суроғаи сайт, пешфарз `http://localhost:5173`; дар Render суроғаи сайти Vercel |
    | `DEMO_PASSWORD` | не | пароли корбарони намоишӣ, аз 8 аломат |
+   | `BREVO_API_KEY`, `MAIL_FROM` | не, танҳо ҳарду якҷоя | калиди Brevo ва email-и фиристанда. Бе онҳо бақайдгирӣ рамзи email намепурсад ва линки «Паролро фаромӯш кардед?» намебарояд |
+   | `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` | не, танҳо ҳар се якҷоя | калидҳои LiveKit Cloud барои пахши зинда. Бе онҳо сайт кор мекунад, вале тугмаи «Пахши зинда» намебарояд. Соати компютер бояд дуруст бошад, вагарна LiveKit 401 медиҳад |
 
 4. `npm run dev` — базаро омода мекунад, сервер (3000) ва сайт (<http://localhost:5173>) якҷоя сар мешаванд.
 
@@ -65,7 +67,7 @@
 - **Ҳуқуқи пост:** дидан `canViewPost()`, like ва коммент `canReactToPost()`, рӯйхатҳо `visiblePosts()`, ҳама аз `backend/src/core/access.ts`. Барои like ва коммент `canViewPost()`-ро нагиред: касе, ки постро танҳо аз рӯи захира мебинад, like ва коммент монда наметавонад.
 - **Story:** сервер `backend/src/modules/stories/`, сайт `features/stories/`: қатор `<StoryRow />`, тамошогар `<StoryViewer groups start onClose />`, доира дар профил `<ProfilePhoto />`, архив `/stories/archive`. Ҳуқуқ: `canViewStory()` ва `visibleStories()` аз `core/access.ts`, 24 соат ҳам дар ҳамон ҷост. Story бо файлаш якҷоя нест мешавад: сатри `Media`-ро нест кунед.
 - **Reels:** сервер `backend/src/modules/reels/`, `GET /api/reels?tab=all|friends`, `GET /api/reels/:id`; сайт `features/reels/`. Reel посте аст, ки танҳо як видео дорад, ҷадвали алоҳида надорад. Линк: `reelPath(id)`. Кӣ like монд: `GET /api/posts/:id/likes`.
-- **Коммент:** сервер `backend/src/modules/comments/`, сайт `features/comments/`. Дар саҳифаи пост `<Comments post={post} />`, дар лента `<CommentsWindow post onClose />`: онро тугмаи коммент дар `PostActions` мекушояд. Like ба коммент ҳам дар ҳамин ҷост: `PUT, DELETE /api/comments/:id/like`. Шумораи комментҳо бо ҷавобҳо: `post.counts.comments`.
+- **Коммент:** сервер `backend/src/modules/comments/`, сайт `features/comments/`. Дар саҳифаи пост `<Comments post={post} />`, дар лента `<CommentsWindow post onClose />`: онро тугмаи коммент дар `PostActions` мекушояд. Дар Reels лавҳаи торики `<ReelComments post frame onClose />` (CR-020): рӯйхат ҳамон аст, намуди дигарро коммент аз `ReelLookContext` мегирад, матни навро ҳар ду форма бо `useCommentDraft()` мефиристанд. Like ба коммент ҳам дар ҳамин ҷост: `PUT, DELETE /api/comments/:id/like`. Шумораи комментҳо бо ҷавобҳо: `post.counts.comments`.
 - **Рӯйхат ва захира:** дар сервер `readPage()` ва `makeCursor()` аз `core/page.ts`, дар сайт `PostList` аз `features/post/post-grid.tsx`. Тугмаи захира: `<SaveButton postId isSaved />` аз `features/saves`.
 - **Ҷустуҷӯ:** модули `backend/src/modules/search`, саҳифаҳо дар `features/search`. Дар натиҷаҳои ҷустуҷӯ постро бо `openTo()` филтр кунед, на бо `visiblePosts()`: захира ва репост он ҷо истисно намедиҳанд.
 - **Тугмаҳои зери пост:** `<PostActions post={post} />` аз `features/post/post-actions.tsx`: like, коммент, репост, мубодила ва захира дар як қатор, барои саҳифаи пост ва лента. Like дар сервер: `backend/src/modules/likes/`, `PUT, DELETE /api/posts/:id/like`.
@@ -73,8 +75,11 @@
 - **Репост:** сервер `backend/src/modules/reposts/`, `PUT, DELETE /api/posts/:id/repost`, `GET /api/users/:username/reposts`; сайт `features/reposts/`. Пости репостшудаи аккаунти баъд пӯшидашударо ҳар кас мебинад, ки мӯҳтавои репосткунандаро мебинад: ин дар `core/access.ts` аст.
 - **Сурат:** пеш аз фиристодан `makeSmall(file)` аз `frontend/src/features/media/make-small.ts`, баъд `POST /api/media`.
 - **Паёмҳо:** сервер `backend/src/modules/conversations/` (сӯҳбатҳо, дархостҳо, паёмҳо), сайт `features/messages/`. Тугма дар профил: `<MessageButton />`, мубодилаи пост: `<ShareButton />` аз `features/post/share-button.tsx`. Кӣ ба кӣ навишта метавонад: `members.ts` дар ҳамон папкаи сервер; кӣ файли паёмро мебинад: `canViewMessage()` аз `backend/src/core/access.ts`.
+- **Сӯҳбати гурӯҳӣ:** сервер `groups.service.ts` дар ҳамон папка (сохтан, илова, хориҷ, ном ва сурат), сайт `new-group.tsx`, `group-window.tsx`, `event-line.tsx`. Админ сутуни алоҳида надорад: он аъзоест, ки `seat`-и хурдтарин дорад. Блок дар гурӯҳ танҳо паёмҳоро пинҳон мекунад: `unblockedMessages()` аз `core/access.ts`.
+- **Мағоза:** сервер `modules/products/`, сайт `features/shop/`. Мол постест, ки сатри `Product` дорад ([ADR-0008](docs/adr/0008-product-is-a-post.md)). Ҳар рӯйхати нави постҳо бояд `onlyPosts`-ро аз `core/access.ts` гирад, вагарна мол дар он мебарояд. Нарх дар база ва дар код садяки асъор аст: 12,50 = 1250.
 - **Огоҳиномаҳо:** сервер `backend/src/modules/notifications/`, сайт `features/notifications/`. Ҷадвали алоҳида нест: рӯйхат аз like, коммент ва follow сохта мешавад, `User.notificationsSeenAt` мегӯяд, ки то кадом лаҳза дида шудааст. Рақами меню: `GET /api/me/notifications/count`, дархостҳои интизор ҳам дар он ҳастанд. Баъди амале, ки рақамро иваз мекунад, `["notifications"]`-ро аз нав пурсед.
-- **Пайвасти зинда:** `backend/src/modules/live/`, сайт `features/messages/live.ts`. Сервер танҳо сигнали «чизе дигар шуд» мефиристад, бе матни паём; сайт маълумотро бо дархости оддӣ аз нав мепурсад. Чаро: [ADR-0005](docs/adr/0005-live-connection.md). Сайт ба он аз `SERVER_ADDRESS` (`frontend/server-address.ts`) мепайвандад, сервер танҳо `APP_ORIGIN`-ро қабул мекунад.
+- **Чизҳои нави паёмҳо (033):** ҳама дар ҳамон ду папка. «Менависад…»: `typing.ts`, `typing-line.tsx`; сигнал танҳо id дорад ва дар база навишта намешавад. Хомӯш ва нест кардани сӯҳбат: `chat-menu.tsx`; сӯҳбати нестшуда `clearedUpTo` дорад, паёмҳои то он рақам танҳо барои ҳамон кас пинҳонанд (`hiddenFor()` аз `core/access.ts`). Фиристодан ба дигарӣ: `forward-dialog.tsx`, дар сервер `copyMessage()`; файл нусха мешавад. «1 бор»: `once.service.ts` ва `once-look.tsx`; суроғаи чунин файл ба ҳеҷ кас дода намешавад, танҳо байтҳо бо `POST /api/messages/:id/open`, ва баъди дидани ҳама файл аз база меравад. Акси экранро манъ кардан мумкин нест.
+- **Пайвасти зинда:** `backend/src/modules/live/`, сайт `features/messages/live.ts`. Сервер танҳо сигнали «чизе дигар шуд» ё «ин кас менависад» мефиристад, бе матни паём; сайт маълумотро бо дархости оддӣ аз нав мепурсад. Чаро: [ADR-0005](docs/adr/0005-live-connection.md). Сайт ба он аз `SERVER_ADDRESS` (`frontend/server-address.ts`) мепайвандад, сервер танҳо `APP_ORIGIN`-ро қабул мекунад.
 - **Блок:** сервер `backend/src/modules/blocks/`, сайт `features/blocks/`. Рӯйхати наве, ки одамон ё чизҳои онҳоро нишон медиҳад, бояд `notBlocked(viewerId)` аз `backend/src/core/access.ts` дошта бошад; `openTo()` ва `visiblePosts()` онро аллакай доранд. Дар SQL: `blockedWith()`. Ба одами блокшуда ҳамеша 404 диҳед, на 403.
 - **Шикоят ва админ:** сервер `backend/src/modules/reports/` ва `modules/admin/`, сайт `features/reports/` ва `features/admin/`: `/admin/reports`, `/admin/banned`. Тугма: `<ReportButton />`. Роҳи админро бо `requireAdmin` баъди `requireUser` муҳофизат кунед.
 - **Админ таъин кардан:** танҳо дар база, аз сайт мумкин нест: `UPDATE "User" SET "role" = 'ADMIN' WHERE "username" = '<username>';`. Баъд саҳифаро навсозӣ кунед, дар «Бештар» банди «Шикоятҳо» пайдо мешавад.
@@ -84,6 +89,15 @@
 - **Равзана:** `<FullDialog label onClose />` аз `frontend/src/shared/ui/full-dialog.tsx`, андоза бо `className`.
 - **Саҳифаи холӣ:** `EmptyState` аз `frontend/src/shared/ui/empty-state.tsx`.
 - **Ранг:** танҳо `bg`, `surface`, `border`, `text`, `muted`, `accent`, `on-accent` (матн дар рӯи кабуд). `like` (сурх) танҳо барои дили like аст: `<HeartButton />` аз `features/likes/heart-button.tsx`, барои пост ва коммент.
+
+## Рамзи email ҳангоми бақайдгирӣ
+
+1. Дар [brevo.com](https://www.brevo.com) аккаунти ройгон созед (300 мактуб дар як рӯз) ва дар «Senders» email-и фиристандаро тасдиқ кунед.
+2. Дар «SMTP & API» → «API Keys» калид созед. Онро ба чат ва git нагузоред.
+3. Дар Render → Environment ду танзимро гузоред: `BREVO_API_KEY` ва `MAIL_FROM` (ҳамон email-и тасдиқшуда), баъд «Manual Deploy». Агар танҳо яке бошад, сервер сар намешавад ва номи дигарашро менависад.
+4. Агар мактубҳо нарасанд, ҳардуро гиред ва сайтро аз нав кушоед: бақайдгирӣ боз бе рамз мешавад.
+
+**Пароли фаромӯшшуда** ҳамон ду танзим ва ҳамон рамзи 6-рақамаро истифода мебарад: email → рамз → пароли нав, саҳифаи `/forgot-password`. Код: `backend/src/modules/auth/reset.*.ts`, қадамҳо `features/auth/code-steps.tsx`.
 
 ## Нашр
 

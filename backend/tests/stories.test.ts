@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import request from 'supertest';
 import { removeForgottenFiles } from '../src/modules/media/media.cleaner.js';
+import { box, messages, open, send } from './support/talk.js';
 import { app, db, newUser, ORIGIN, png, setAvatar, upload, uploadVideo, type TestUser } from './support/people.js';
 
 const HOUR = 60 * 60 * 1000;
@@ -39,7 +40,7 @@ describe('publishing', () => {
     const photo = await newFile(anna);
     const { body } = await anna.post('/api/stories', { mediaId: photo }).expect(201);
     expect(body.story).toEqual({
-      id: expect.any(String), createdAt: expect.any(String), isSeen: true, viewCount: 0,
+      id: expect.any(String), createdAt: expect.any(String), isSeen: true, isLiked: false, viewCount: 0,
       media: { id: photo, kind: 'IMAGE', url: `/api/media/${photo}`, width: 100, height: 80 },
     });
     const video = (await uploadVideo(anna)).body.media.id;
@@ -193,6 +194,8 @@ describe('who may see', () => {
     await guest.get(`/api/stories/${id}/viewers`).expect(401);
     await guest.post('/api/stories').set('Origin', ORIGIN).send({ mediaId: NOBODY }).expect(401);
     await guest.put(`/api/stories/${id}/view`).set('Origin', ORIGIN).expect(401);
+    await guest.put(`/api/stories/${id}/like`).set('Origin', ORIGIN).expect(401);
+    await guest.delete(`/api/stories/${id}/like`).set('Origin', ORIGIN).expect(401);
     await guest.delete(`/api/stories/${id}`).set('Origin', ORIGIN).expect(401);
     expect(await db.story.count()).toBe(1);
   });
@@ -274,7 +277,7 @@ describe('viewers', () => {
     const all = [...first.items, ...second.items].map((person: { username: string }) => person.username);
     expect(all).toEqual(Array.from({ length: 12 }, (_, i) => `viewer${21 - i}`));
     expect([first.items.length, second.nextCursor]).toEqual([10, null]);
-    expect(Object.keys(first.items[0]).sort()).toEqual(['avatarUrl', 'fullName', 'id', 'username']);
+    expect(Object.keys(first.items[0]).sort()).toEqual(['avatarUrl', 'fullName', 'hasLiked', 'id', 'username']);
     const archive = (await anna.get('/api/me/stories/archive').expect(200)).body;
     expect(archive.items[0].viewCount).toBe(12);
   });
@@ -284,5 +287,78 @@ describe('viewers', () => {
     await bobur.put(`/api/stories/${story.id}/view`).expect(204);
     await bobur.get(`/api/stories/${story.id}/viewers`).expect(404);
     expect((await profile(bobur, 'anna')).stories[0].viewCount).toBeNull();
+  });
+});
+
+describe('likes', () => {
+  const like = (user: TestUser, id: string) => user.put(`/api/stories/${id}/like`);
+  const viewers = async (id: string) => (await anna.get(`/api/stories/${id}/viewers`).expect(200)).body.items;
+
+  it('[012-AC31] one like from a person, it can be taken back, the owner sees it', async () => {
+    const story = await newStory(anna);
+    await Promise.all([1, 2, 3].map(() => like(bobur, story.id).expect(204)));
+    expect((await profile(bobur, 'anna')).stories[0]).toMatchObject({ isLiked: true, isSeen: true });
+    expect(await viewers(story.id)).toMatchObject([{ username: 'bobur', hasLiked: true }]);
+    await bobur.delete(`/api/stories/${story.id}/like`).expect(204);
+    expect((await profile(bobur, 'anna')).stories[0].isLiked).toBe(false);
+    expect(await viewers(story.id)).toMatchObject([{ username: 'bobur', hasLiked: false }]);
+  });
+
+  it('[012-AC31] not on my own story, not on a hidden, an old or a missing one', async () => {
+    const story = await newStory(anna);
+    await like(anna, story.id).expect(403);
+    await like(bobur, (await newStory(anna, 25)).id).expect(404);
+    await like(bobur, NOBODY).expect(404);
+    await close(anna);
+    await like(bobur, story.id).expect(404);
+    await bobur.delete(`/api/stories/${story.id}/like`).expect(404);
+    expect(await db.storyView.count()).toBe(0);
+  });
+});
+
+describe('a story in a message', () => {
+  const last = async (user: TestUser, talk: string) => (await messages(user, talk)).items[0];
+  beforeEach(async () => { await db.conversation.deleteMany(); });
+
+  it('[012-AC32] an answer shows the author the story and the text', async () => {
+    const story = await newStory(anna);
+    const talk = await open(bobur, anna);
+    await send(bobur, talk, { storyId: story.id, text: ' nice ' }).expect(201);
+    expect(await last(anna, talk)).toMatchObject({ kind: 'STORY', text: 'nice', story: { id: story.id, author: { username: 'anna' }, media: { url: story.media.url } } });
+    expect((await box(anna, 'requests')).items[0].last).toMatchObject({ kind: 'STORY', text: 'nice' });
+  });
+
+  it('[012-AC33] a story is sent to another person; who may not see it does not', async () => {
+    const vera = await newUser('vera');
+    const story = await newStory(anna);
+    const talk = await open(bobur, vera);
+    await send(bobur, talk, { storyId: story.id }).expect(201);
+    expect(await last(vera, talk)).toMatchObject({ kind: 'STORY', text: null, story: { id: story.id, viewCount: null } });
+    await close(anna);
+    expect(await last(vera, talk)).toMatchObject({ kind: 'STORY', story: null });
+    await vera.get(story.media.url).expect(404);
+  });
+
+  it('[012-AC33] after 24 hours only its author sees it, a deleted one nobody', async () => {
+    const story = await newStory(anna);
+    const talk = await open(bobur, anna);
+    await send(bobur, talk, { storyId: story.id, text: 'hi' }).expect(201);
+    await db.story.update({ where: { id: story.id }, data: { createdAt: new Date(Date.now() - 25 * HOUR) } });
+    expect((await last(bobur, talk)).story).toBeNull();
+    expect((await last(anna, talk)).story.id).toBe(story.id);
+    await anna.delete(`/api/stories/${story.id}`).expect(204);
+    expect(await last(anna, talk)).toMatchObject({ kind: 'STORY', text: 'hi', story: null });
+  });
+
+  it('[012-AC33] I cannot send a story that I do not see', async () => {
+    const hidden = await newStory(anna);
+    const old = await newStory(anna, 25);
+    await close(anna);
+    const talk = await open(bobur, await newUser('vera'));
+    for (const storyId of [hidden.id, old.id, NOBODY]) {
+      expect((await send(bobur, talk, { storyId }).expect(400)).body.error.fields).toEqual({ storyId: 'INVALID' });
+    }
+    await send(bobur, talk, { storyId: hidden.id, text: '  ' }).expect(400);
+    expect(await db.message.count()).toBe(0);
   });
 });

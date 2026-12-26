@@ -8,7 +8,7 @@ import { readPage } from '../../core/page.js';
 import { hasNoZero } from '../../core/user-rules.js';
 import type { PrismaClient } from '../../generated/prisma/client.js';
 import { storyRules } from './stories.schema.js';
-import { createStory, deleteStory, getStoriesOf, listArchive, listRow, listViewers, watchStory } from './stories.service.js';
+import { createStory, deleteStory, getStoriesOf, likeStory, listArchive, listRow, listViewers, watchStory } from './stories.service.js';
 
 export function storyRoutes(db: PrismaClient): Router {
   const router = Router();
@@ -28,6 +28,18 @@ export function storyRoutes(db: PrismaClient): Router {
   router.put('/:id/view', async (req, res) => {
     const { id: myId } = res.locals.user as Me;
     await watchStory(db, myId, readId(req.params.id));
+    res.status(204).end();
+  });
+
+  router.put('/:id/like', async (req, res) => {
+    const { id: myId } = res.locals.user as Me;
+    await likeStory(db, myId, readId(req.params.id), true);
+    res.status(204).end();
+  });
+
+  router.delete('/:id/like', async (req, res) => {
+    const { id: myId } = res.locals.user as Me;
+    await likeStory(db, myId, readId(req.params.id), false);
     res.status(204).end();
   });
 

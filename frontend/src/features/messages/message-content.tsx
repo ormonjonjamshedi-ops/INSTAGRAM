@@ -1,21 +1,27 @@
-// What is inside a message: a text, a photo, a video, a voice or a post.
+// What is inside a message: a text, a photo, a video, a voice, a post or a story.
 import { Clapperboard, Play } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { Avatar } from '../../shared/ui/avatar';
 import { postPath } from '../post/api';
+import { LinkedText } from '../post/linked-text';
+import { usePriceText } from '../shop/price';
 import { reelPath } from '../reels/api';
 import type { Content, Message, PostLook as Look } from './api';
 import { textStyle } from './bubble-style';
+import { OnceName } from './once-look';
+import { StoryLook } from './story-look';
 import { VoicePlayer } from './voice-player';
 
 type MessageContentProps = { content: Content; isMine: boolean };
 
-export function MessageContent({ content: { kind, text, file, post }, isMine }: MessageContentProps) {
+export function MessageContent({ content: { kind, text, file, once, post, story }, isMine }: MessageContentProps) {
   const { t } = useTranslation('messages');
   if (kind === 'POST') return post ? (post.isReel ? <ReelLook post={post} /> : <PostLook post={post} />) : <p className={`italic ${textStyle(isMine)}`}>{t('postGone')}</p>;
+  if (kind === 'STORY') return <StoryLook story={story} text={text} isMine={isMine} />;
+  if (once) return <div className={textStyle(isMine)}><OnceName kind={once.kind} /></div>;
   if (file) return <FileLook file={file} isMine={isMine} />;
-  return <p className={textStyle(isMine)}>{text}</p>;
+  return <p className={textStyle(isMine)}><LinkedText text={text ?? ''} /></p>;
 }
 
 const frame = 'max-h-80 max-w-full rounded-2xl border border-border bg-surface';
@@ -35,7 +41,8 @@ function FileLook({ file: { kind, url, width, height, durationSec }, isMine }: {
 }
 
 /** The short look of a post. The whole post is one press away. */
-function PostLook({ post: { id, author, caption, cover } }: { post: Look }) {
+function PostLook({ post: { id, author, caption, cover, product } }: { post: Look }) {
+  const priceText = usePriceText();
   return (
     <Link href={postPath(id)} className="block w-60 max-w-[75%] overflow-hidden rounded-2xl border border-border bg-surface text-sm hover:opacity-80">
       <span className="flex items-center gap-2 p-3">
@@ -44,6 +51,12 @@ function PostLook({ post: { id, author, caption, cover } }: { post: Look }) {
       </span>
       {cover?.kind === 'IMAGE' && <img src={cover.url} alt="" className="aspect-square w-full object-cover" />}
       {cover?.kind === 'VIDEO' && <video src={cover.url} aria-hidden muted playsInline preload="metadata" className="aspect-square w-full object-cover" />}
+      {product && (
+        <span className="block px-3 pt-3 last:pb-3">
+          <span className="line-clamp-2 wrap-anywhere">{product.title}</span>
+          <b className="block">{priceText(product)}</b>
+        </span>
+      )}
       {caption && <span className="m-3 line-clamp-2 wrap-anywhere">{caption}</span>}
     </Link>
   );

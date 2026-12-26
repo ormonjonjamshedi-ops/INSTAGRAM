@@ -47,6 +47,9 @@ export const visiblePosts = (viewerId: string): Prisma.PostWhereInput => ({
   ],
 });
 
+/** A list of usual posts. A product of the shop has its own places: the profile and the feed (034). */
+export const onlyPosts = { product: { is: null } } satisfies Prisma.PostWhereInput;
+
 /** May I see this post? A missing post is also false: a stranger does not learn that a hidden post exists. */
 export async function canViewPost(db: PrismaClient, viewerId: string, postId: string): Promise<boolean> {
   const post = await db.post.findFirst({ where: { AND: [{ id: postId }, visiblePosts(viewerId)] }, select: { id: true } });
@@ -59,17 +62,38 @@ export const visibleComments = (viewerId: string): Prisma.CommentWhereInput => (
   OR: [{ parentId: null }, { parent: { author: notBlocked(viewerId) } }],
 });
 
-/** The conversations I may open: a block hides them with everything inside. */
-export const openTalks = (viewerId: string): Prisma.ConversationWhereInput => ({ members: { every: { user: notBlocked(viewerId) } } });
+/** May I see this comment? Both the comment and its post must be open to me. */
+export async function canViewComment(db: PrismaClient, viewerId: string, commentId: string): Promise<boolean> {
+  const count = await db.comment.count({ where: { AND: [{ id: commentId, post: visiblePosts(viewerId) }, visibleComments(viewerId)] } });
+  return count > 0;
+}
 
-/** May I see this message? Only the two people of the conversation, and not what was hidden after "decline". */
-export async function canViewMessage(db: PrismaClient, viewerId: string, messageId: string): Promise<boolean> {
+/** The conversations I may open: a block hides the talk of two people with everything inside. A group stays (Q-172). */
+export const openTalks = (viewerId: string): Prisma.ConversationWhereInput =>
+  ({ OR: [{ isGroup: true }, { members: { every: { user: notBlocked(viewerId) } } }] });
+
+/** In a group a block hides the messages of the other person and the lines about him. A deleted account has no id. */
+export const unblockedMessages = (viewerId: string): Prisma.MessageWhereInput => ({
+  AND: [
+    { OR: [{ senderId: null }, { sender: notBlocked(viewerId) }] },
+    { OR: [{ targetId: null }, { target: notBlocked(viewerId) }] },
+  ],
+});
+
+/**
+ * A member does not see the messages up to this number. `hiddenUpTo`: what was hidden after "decline" or was written
+ * before he came to the group. `clearedUpTo`: what he has deleted from his list himself.
+ */
+export const hiddenFor = (member: { hiddenUpTo: number; clearedUpTo: number }): number => Math.max(member.hiddenUpTo, member.clearedUpTo);
+
+/** May I see this message? Only a member, and only what is not hidden for him. */
+export async function canViewMessage(db: Prisma.TransactionClient, viewerId: string, messageId: string): Promise<boolean> {
   const message = await db.message.findFirst({
-    where: { id: messageId, conversation: openTalks(viewerId) },
-    select: { number: true, conversation: { select: { members: { where: { userId: viewerId }, select: { hiddenUpTo: true } } } } },
+    where: { AND: [{ id: messageId, conversation: openTalks(viewerId) }, unblockedMessages(viewerId)] },
+    select: { number: true, conversation: { select: { members: { where: { userId: viewerId }, select: { hiddenUpTo: true, clearedUpTo: true } } } } },
   });
   const me = message?.conversation.members[0];
-  return me !== undefined && message!.number > me.hiddenUpTo;
+  return me !== undefined && message!.number > hiddenFor(me);
 }
 
 /**

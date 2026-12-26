@@ -11,6 +11,9 @@ export class FakeRoom {
   connected: string[] = [];
   published: string[] = [];
   isLeft = false;
+  remoteParticipants = new Map<string, object>();
+  canPlaybackAudio = true;
+  startAudio = vi.fn();
   localParticipant = { publishTrack: async (_track: unknown, { source }: { source: string }) => void this.published.push(source) };
 
   constructor() { FakeRoom.rooms.push(this); }
@@ -21,13 +24,24 @@ export class FakeRoom {
     this.connected = [url, token];
   }
   async disconnect() { this.isLeft = true; }
+  /** В комнате стало столько других людей. */
+  fill(count: number) {
+    this.remoteParticipants = new Map(Array.from({ length: count }, (_, index) => [String(index), {}]));
+    this.say('participantConnected');
+  }
+  /** Наш сервер через LiveKit послал всем комментарий или сердце. */
+  tell(message: object) { this.say('dataReceived', new TextEncoder().encode(JSON.stringify(message))); }
   /** LiveKit что-то сообщает сайту. */
   say(name: string, ...args: unknown[]) { act(() => this.listeners.get(name)?.forEach((listener) => listener(...args))); }
 }
 
 export const library = {
   Room: FakeRoom,
-  RoomEvent: { Disconnected: 'disconnected', TrackSubscribed: 'trackSubscribed', TrackUnsubscribed: 'trackUnsubscribed' },
+  RoomEvent: {
+    Disconnected: 'disconnected', TrackSubscribed: 'trackSubscribed', TrackUnsubscribed: 'trackUnsubscribed', DataReceived: 'dataReceived',
+    ParticipantConnected: 'participantConnected', ParticipantDisconnected: 'participantDisconnected', AudioPlaybackStatusChanged: 'audioPlaybackChanged',
+  },
+  DisconnectReason: { DUPLICATE_IDENTITY: 2, PARTICIPANT_REMOVED: 4, ROOM_DELETED: 5 },
   Track: { Source: { Camera: 'camera', Microphone: 'microphone' } },
 };
 

@@ -97,7 +97,7 @@ readPreference(key, allowed, fallback), writePreference(key, value)         // s
 - [x] T8 — Меню ва «Бештар», ҷойгирии се андоза, «Асосӣ», «Тавсияҳо», «Саҳифа дастрас нест», сарлавҳаи варақа · AC: 001-AC1, 001-AC2, 001-AC3, 001-AC4, 001-AC5, 001-AC6, 001-AC7, 001-AC8, 001-AC9, 001-AC23, 001-AC34 · files: frontend/src/main.tsx, frontend/src/app/router.tsx, frontend/src/app/layout.tsx, frontend/src/app/menu.ts, frontend/src/app/more-menu.tsx, frontend/src/app/suggestions.tsx, frontend/src/app/home-page.tsx, frontend/src/app/not-found-page.tsx, frontend/src/app/shell.test.tsx, frontend/src/app/brand.test.ts
 - [x] T9 — Санҷиши сервер ва паёмҳои ҳолат · AC: 001-AC10, 001-AC11, 001-AC12, 001-AC13 · files: frontend/src/shared/server-status/use-server-status.ts, frontend/src/shared/server-status/server-status-banner.tsx, frontend/src/shared/server-status/server-status.test.tsx, frontend/src/app/layout.tsx, frontend/vite.config.ts
 - [x] T10 — `npm run dev` бо як фармон ва `README.md`: насб, ду базаи маҳаллӣ, танзимҳо, фармонҳо, тартиби илова кардани модул, матн ва банди меню · AC: 001-AC24 · files: package.json, backend/package.json, README.md
-- [ ] T11 — Нашр: `render.yaml` (танҳо `plan: free`), `vercel.json`, пайвасти хидматҳо ва санҷиши линки ҷамъиятӣ, аз ҷумла гузаштани 15 МБ · AC: 001-AC9, 001-AC32, 001-AC33 · files: render.yaml, frontend/vercel.json, README.md
+- [x] T11 — Нашр: `render.yaml` (танҳо `plan: free`), `vercel.json`, пайвасти хидматҳо ва санҷиши линки ҷамъиятӣ, аз ҷумла гузаштани 15 МБ · AC: 001-AC9, 001-AC32, 001-AC33 · files: render.yaml, frontend/vercel.json, README.md
 
 ## Coverage matrix
 

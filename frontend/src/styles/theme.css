@@ -3,7 +3,8 @@
 /*
   Only these colours exist in the site (R-049): white, black, grey, one blue,
   one red that only the heart of a like uses (CR-011),
-  and the colours of our logo in the ring of a new story (CR-017).
+  the colours of our logo in the ring of a new story (CR-017),
+  and the purple of my own messages (CR-028).
   Use them as classes: bg-surface, text-muted, border-border, text-accent ...
 */
 @theme {
@@ -22,10 +23,27 @@
   /* From the bottom left to the top right: yellow, orange, pink, purple. The same in light and dark. */
   --background-image-story-ring: linear-gradient(45deg, #fbb034, #f4622e 35%, #dc2a72 65%, #8a35c4);
 
+  /* My message (CR-028): from purple to blue. White text can be read on both ends. The same in light and dark. */
+  --background-image-my-message: linear-gradient(160deg, #a033ff, #3b5bff);
+
   /* A pressed heart grows a little and comes back. */
   --animate-like: like 0.3s ease-out;
   @keyframes like {
     50% { transform: scale(1.25); }
+  }
+
+  /* A heart of the live broadcast goes up and disappears. */
+  --animate-live-heart: live-heart 2.2s ease-out forwards;
+  @keyframes live-heart {
+    0% { transform: translateY(0) scale(0.6); opacity: 0; }
+    15% { transform: translateY(-10%) scale(1.1); opacity: 1; }
+    100% { transform: translateY(-34dvh) scale(1); opacity: 0; }
+  }
+
+  /* The comments of a reel come from the bottom. */
+  --animate-sheet: sheet 0.25s ease-out;
+  @keyframes sheet {
+    from { transform: translateY(100%); }
   }
 
   /* The big heart after two presses on a reel. */
@@ -67,6 +85,8 @@
   These names are the ones that the classes read (--color-text), not --text.
 */
 .always-dark { --color-bg: #000000; --color-surface: #1c1c1c; --color-border: #2b2b2b; --color-text: #f5f5f5; --color-muted: #a8a8a8; }
+/* The sheet with the comments of a reel. It is a little lighter than the black place around the video. */
+.dark-sheet { color-scheme: dark; --color-bg: #1c1c1c; --color-surface: #2b2b2b; --color-border: #3d3d3d; --color-text: #f5f5f5; --color-muted: #a8a8a8; }
 @media (width < 48rem) {
   .dark-on-phone { --color-bg: #000000; --color-surface: #1c1c1c; --color-border: #2b2b2b; --color-text: #f5f5f5; --color-muted: #a8a8a8; }
   .dark-on-phone .on-video { filter: drop-shadow(0 1px 2px black); }

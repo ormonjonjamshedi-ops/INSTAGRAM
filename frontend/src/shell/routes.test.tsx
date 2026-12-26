@@ -15,6 +15,7 @@ const pages = {
   '/live': 'Пахши зинда',
   '/profile': 'anna',
   '/settings/profile': 'Таҳрири профил',
+  '/shop/new': 'Барои гузоштани мол аввал «Ман фрӯшанда»-ро дар танзимот фаъол кунед.',
   '/stories/archive': 'Архиви story',
   '/admin/reports': 'Саҳифа дастрас нест', // anna is not an admin
   '/admin/banned': 'Саҳифа дастрас нест',
@@ -31,7 +32,7 @@ afterEach(() => {
 });
 
 it('[025-AC2] every address has its page', () => {
-  expect(addresses.sort()).toEqual([...Object.keys(pages), '/login', '/register', '/welcome/photo', '/welcome/friends'].sort());
+  expect(addresses.sort()).toEqual([...Object.keys(pages), '/login', '/register', '/forgot-password', '/welcome/photo', '/welcome/friends'].sort());
 });
 
 it.each(Object.entries(pages))('[025-AC2] %s opens its own page inside the menu', async (path, text) => {

@@ -93,7 +93,7 @@ describe('the list', () => {
     const row = { id: expect.any(String), reason: 'ABUSE', status: 'NEW', createdAt: expect.any(String), accused, post: null, comment: null };
     expect(items).toEqual([
       { ...row, kind: 'POST', post: expect.objectContaining({ id: post.id, caption: 'bad post' }) },
-      { ...row, kind: 'COMMENT', comment: { id: commentId, text: 'bad comment' } },
+      { ...row, kind: 'COMMENT', comment: { id: commentId, text: 'bad comment', photo: null } },
       { ...row, kind: 'USER' },
     ]);
     const text = JSON.stringify(items);

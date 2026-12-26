@@ -1,10 +1,10 @@
 // One reel: the video, the author and the text over it, the buttons beside it.
 import { Heart } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Avatar } from '../../shared/ui/avatar';
-import { CommentsWindow } from '../comments/comments-window';
+import { ReelComments } from '../comments/reel-comments';
 import { useFollow, type FollowState } from '../follow/api';
 import { isStatus } from '../post/api';
 import { useLike } from '../likes/api';
@@ -21,6 +21,10 @@ import { ReelVideo } from './reel-video';
 export type ReelWindow = 'comments' | 'likers' | 'share' | 'menu';
 
 const NOTE_TIME = 3000; // ms
+
+// The whole video above the sheet with the comments, which is 60dvh high. On a computer the reel has 1rem above and below it.
+// `data-small` hides the buttons that would lie over the small video.
+const smallVideo = 'absolute top-3 left-1/2 h-[calc(40dvh-1.5rem)] max-w-full -translate-x-1/2 overflow-hidden rounded-xl md:h-[calc(40dvh-3.5rem)]';
 
 type ReelProps = {
   reel: ReelView;
@@ -40,6 +44,8 @@ export function Reel({ reel, loadedAt, isCurrent, isMuted, onMute, playback, onP
   const like = useLike(post);
   const [open, setOpen] = useState<ReelWindow | null>(null);
   const close = () => setOpen(null);
+  const frame = useRef<HTMLDivElement>(null);
+  const isSmall = open === 'comments'; // the comments take the lower part of the screen
   const [isSent, setIsSent] = useState(false); // a short note after sending to people
   useEffect(() => {
     if (!isSent) return;
@@ -53,11 +59,13 @@ export function Reel({ reel, loadedAt, isCurrent, isMuted, onMute, playback, onP
   return (
     <article aria-label={t('reels:one', { name: author.username })} aria-hidden={!isCurrent} inert={!isCurrent}
       className="relative flex h-full justify-center md:items-end md:gap-4 md:py-4 md:pl-17">
-      <div className="always-dark relative h-full w-full overflow-hidden bg-bg text-text md:aspect-[9/16] md:w-auto md:max-w-[calc(100%-5rem)] md:rounded-xl">
-        <ReelVideo file={file} label={t('reels:video', { name: author.username })} isCurrent={isCurrent}
-          isMuted={isMuted} onMute={onMute} speed={playback.speed}
-          isLoop={!playback.goesOn || open !== null} onEnd={onEnd} // an open window keeps its reel
-          onLike={() => { if (!post.viewer.liked) like.press(); }} />
+      <div ref={frame} className="always-dark relative h-full w-full overflow-hidden bg-bg text-text md:aspect-[9/16] md:w-auto md:max-w-[calc(100%-5rem)] md:rounded-xl">
+        <div data-small={isSmall || undefined} className={isSmall ? smallVideo : 'absolute inset-0'} style={isSmall ? { aspectRatio: file.width / file.height } : undefined}>
+          <ReelVideo file={file} label={t('reels:video', { name: author.username })} isCurrent={isCurrent}
+            isMuted={isMuted} onMute={onMute} speed={playback.speed}
+            isLoop={!playback.goesOn || open !== null} onEnd={onEnd} // an open window keeps its reel
+            onLike={() => { if (!post.viewer.liked) like.press(); }} />
+        </div>
 
         <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-linear-to-t from-bg/70 to-transparent px-3 pt-16 pr-16 pb-5 text-sm md:pr-3">
           <div className="on-video flex flex-col items-start gap-2 *:pointer-events-auto">
@@ -83,9 +91,9 @@ export function Reel({ reel, loadedAt, isCurrent, isMuted, onMute, playback, onP
 
       <ReelActions post={post} isSent={isSent} onLike={like.press} onOpen={setOpen} />
 
-      {open === 'comments' && <CommentsWindow post={post} onClose={close} isOverReel />}
+      {open === 'comments' && <ReelComments post={post} frame={frame} onClose={close} />}
       {open === 'likers' && <LikersWindow postId={post.id} onClose={close} />}
-      {open === 'share' && <ReelShare postId={post.id} onClose={close} onSent={() => { close(); setIsSent(true); }} />}
+      {open === 'share' && <ReelShare what={{ postId: post.id }} onClose={close} onSent={() => { close(); setIsSent(true); }} />}
       {open === 'menu' && <ReelMenu reel={reel} post={post} interest={interest} playback={playback} onPlayback={onPlayback} onClose={close} />}
     </article>
   );

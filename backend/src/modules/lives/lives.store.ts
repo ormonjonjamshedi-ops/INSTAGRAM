@@ -2,11 +2,20 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { hostname } from 'node:os';
 
+/** Человек, который получил токен. */
+export type Person = {
+  name: string; // случайное имя в комнате: LiveKit пишет имена в свои логи, поэтому там не userId
+  tokenHash: string; // его сессия на нашем сайте
+  tokenAt: number; // когда дали последний токен
+  seenAt?: number; // когда его последний раз видели в комнате
+};
+
 export type Live = {
   id: string;
   ownerId: string;
   room: string; // имя комнаты в LiveKit
-  people: Map<string, string>; // userId → случайное имя в комнате
+  owner: Person;
+  viewers: Map<string, Person>; // userId → зритель
 };
 
 export type LiveStore = ReturnType<typeof createStore>;
@@ -26,11 +35,13 @@ export function siteMark(appOrigin: string, computer = hostname()): string {
 export function createStore(site: string) {
   const lives = new Map<string, Live>();
   return {
+    roomStart: `${site}/`,
+    all: () => [...lives.values()],
     get: (id: string) => lives.get(id),
     ofOwner: (ownerId: string) => [...lives.values()].find((live) => live.ownerId === ownerId),
-    add(ownerId: string): Live {
+    add(ownerId: string, tokenHash: string, now: number): Live {
       const id = randomUUID();
-      const live = { id, ownerId, room: `${site}/${id}`, people: new Map() };
+      const live: Live = { id, ownerId, room: `${site}/${id}`, owner: newPerson(tokenHash, now), viewers: new Map() };
       lives.set(id, live);
       return live;
     },
@@ -38,9 +49,4 @@ export function createStore(site: string) {
   };
 }
 
-/** Имя человека в комнате. LiveKit пишет его в свои логи, поэтому там не userId, а случайные буквы. */
-export function nameInRoom(live: Live, userId: string): string {
-  const name = live.people.get(userId) ?? randomUUID();
-  live.people.set(userId, name);
-  return name;
-}
+export const newPerson = (tokenHash: string, now: number): Person => ({ name: randomUUID(), tokenHash, tokenAt: now });

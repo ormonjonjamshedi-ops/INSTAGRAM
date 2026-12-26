@@ -35,6 +35,17 @@ enum MessageKind {
   TEXT
   FILE
   POST
+  STORY // about a story; its text may be empty
+  EVENT // a line about the group, for example "Anna added Ivan"
+}
+
+enum GroupEvent {
+  CREATED
+  ADDED
+  REMOVED
+  LEFT
+  NAMED
+  PHOTO
 }
 
 enum ReportKind {
@@ -68,6 +79,7 @@ model User {
   phoneVisible        Boolean   @default(false)
   isPrivate           Boolean   @default(false)
   role                Role      @default(USER)
+  isSeller            Boolean   @default(false) // may put goods into the shop
   bannedAt            DateTime?
   failedLoginCount    Int       @default(0)
   lockedUntil         DateTime?
@@ -90,7 +102,10 @@ model User {
   following     Follow[]             @relation("Follower")
   followers     Follow[]             @relation("Target")
   conversations ConversationMember[]
-  messages      Message[]
+  messages      Message[]            @relation("Sender")
+  groupEvents   Message[]            @relation("EventTarget") // the lines about me
+  reactions     MessageReaction[]
+  onceViews     OnceView[]
   blocked       Block[]              @relation("Blocker")
   blockedBy     Block[]              @relation("Blocked")
   reportsMade   Report[]             @relation("Reporter")
@@ -135,30 +150,34 @@ model Post {
   reposts  Repost[]
   messages Message[]
   reports  Report[]
+  product  Product? // then this post is a thing for sale
 
   @@index([authorId, createdAt])
   @@index([createdAt, id])
 }
 
 model Media {
-  id          String     @id @default(uuid())
-  ownerId     String? // empty only in a message of a deleted account
-  postId      String?
-  messageId   String?    @unique
-  position    Int        @default(0)
-  kind        MediaKind
-  mimeType    String
-  sizeBytes   Int
-  width       Int
-  height      Int
-  durationSec Float?
-  createdAt   DateTime   @default(now())
-  owner       User?      @relation("MediaOwner", fields: [ownerId], references: [id], onDelete: Cascade)
-  post        Post?      @relation(fields: [postId], references: [id], onDelete: Cascade)
-  message     Message?   @relation(fields: [messageId], references: [id], onDelete: Cascade)
-  avatarOf    User?      @relation("Avatar")
-  story       Story?
-  blob        MediaBlob?
+  id           String        @id @default(uuid())
+  ownerId      String? // empty only in a message or a group photo of a deleted account
+  postId       String?
+  messageId    String?       @unique
+  commentId    String?       @unique
+  position     Int           @default(0)
+  kind         MediaKind
+  mimeType     String
+  sizeBytes    Int
+  width        Int
+  height       Int
+  durationSec  Float?
+  createdAt    DateTime      @default(now())
+  owner        User?         @relation("MediaOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  post         Post?         @relation(fields: [postId], references: [id], onDelete: Cascade)
+  message      Message?      @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  comment      Comment?      @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  avatarOf     User?         @relation("Avatar")
+  groupPhotoOf Conversation? @relation("GroupPhoto")
+  story        Story?
+  blob         MediaBlob?
 
   @@index([postId, position])
   @@index([ownerId])
@@ -197,6 +216,7 @@ model Comment {
   author    User          @relation(fields: [authorId], references: [id], onDelete: Cascade)
   parent    Comment?      @relation("Replies", fields: [parentId], references: [id], onDelete: Cascade)
   replies   Comment[]     @relation("Replies")
+  photo     Media?
   likes     CommentLike[]
   reports   Report[]
 
@@ -253,7 +273,11 @@ model Repost {
 
 model Conversation {
   id        String   @id @default(uuid())
-  pairKey   String?  @unique // the ids of the two people; empty for a group (later)
+  pairKey   String?  @unique // the ids of the two people; empty for a group
+  isGroup   Boolean  @default(false)
+  name      String? // only a group has it
+  photoId   String?  @unique
+  photo     Media?   @relation("GroupPhoto", fields: [photoId], references: [id], onDelete: SetNull)
   createdAt DateTime @default(now())
 
   members  ConversationMember[]
@@ -267,6 +291,9 @@ model ConversationMember {
   wasWritten     Boolean      @default(false) // has the other person written to me?
   hiddenUpTo     Int          @default(0) // I do not see messages up to this number
   readUpTo       Int          @default(0) // I have read messages up to this number
+  clearedUpTo    Int          @default(0) // I have deleted the conversation from my list, with the messages up to this number
+  isMuted        Boolean      @default(false)
+  seat           Int          @default(autoincrement()) // who came earlier has a smaller one; the smallest is the admin of the group
   conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -275,22 +302,59 @@ model ConversationMember {
 }
 
 model Message {
-  id             String       @id @default(uuid())
-  number         Int          @unique @default(autoincrement()) // a newer message has a bigger number
+  id             String            @id @default(uuid())
+  number         Int               @unique @default(autoincrement()) // a newer message has a bigger number
   conversationId String
   senderId       String? // empty when the account is deleted
   kind           MessageKind
   text           String?
   postId         String?
-  createdAt      DateTime     @default(now())
-  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
-  sender         User?        @relation(fields: [senderId], references: [id], onDelete: SetNull)
-  post           Post?        @relation(fields: [postId], references: [id], onDelete: SetNull)
+  storyId        String? // empty also when the story is deleted
+  event          GroupEvent? // only for EVENT; the sender is who did it
+  targetId       String? // whom he added or removed
+  isForwarded    Boolean           @default(false) // copied from another conversation
+  onceKind       MediaKind? // every person can open its file only once; the kind stays here after the file is removed
+  createdAt      DateTime          @default(now())
+  conversation   Conversation      @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender         User?             @relation("Sender", fields: [senderId], references: [id], onDelete: SetNull)
+  target         User?             @relation("EventTarget", fields: [targetId], references: [id], onDelete: SetNull)
+  post           Post?             @relation(fields: [postId], references: [id], onDelete: SetNull)
+  story          Story?            @relation(fields: [storyId], references: [id], onDelete: SetNull)
   file           Media?
+  reactions      MessageReaction[]
+  onceViews      OnceView[]
 
   @@index([conversationId, number])
   @@index([senderId])
   @@index([postId])
+  @@index([storyId])
+  @@index([targetId])
+}
+
+/// This person has opened the file that can be opened only once.
+model OnceView {
+  messageId String
+  userId    String
+  openId    String // made by the page: the same page may ask again when the answer is lost
+  openedAt  DateTime @default(now())
+  message   Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([messageId, userId])
+  @@index([userId])
+}
+
+/// One person has one reaction to a message.
+model MessageReaction {
+  messageId String
+  userId    String
+  emoji     String
+  createdAt DateTime @default(now())
+  message   Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([messageId, userId])
+  @@index([userId])
 }
 
 model Story {
@@ -301,7 +365,8 @@ model Story {
   author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
   media     Media    @relation(fields: [mediaId], references: [id], onDelete: Cascade)
 
-  views StoryView[]
+  views    StoryView[]
+  messages Message[]
 
   @@index([authorId, createdAt])
 }
@@ -309,9 +374,10 @@ model Story {
 model StoryView {
   storyId   String
   userId    String
-  createdAt DateTime @default(now())
-  story     Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime  @default(now())
+  likedAt   DateTime? // empty: no like
+  story     Story     @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([storyId, userId])
   @@index([storyId, createdAt])
@@ -350,4 +416,32 @@ model Report {
   @@index([postId])
   @@index([commentId])
   @@index([accusedId])
+}
+
+/// The code that proves an email. One row for one email: a new code replaces the old one.
+/// For the forgotten password the key is "reset:<email>".
+model EmailCode {
+  email      String   @id
+  codeHash   String
+  sentAt     DateTime
+  expiresAt  DateTime // 10 minutes; after the right code 30 more to fill in the last step
+  tries      Int      @default(0)
+  hourStart  DateTime // the count of letters started here
+  sentInHour Int      @default(1)
+}
+
+enum Currency {
+  TJS
+  RUB
+  USD
+}
+
+/// A post with this row is a product of the shop. Its photos and description are in the post.
+model Product {
+  postId     String    @id
+  title      String
+  priceCents Int // 12.50 is 1250
+  currency   Currency
+  soldAt     DateTime? // empty: it is still for sale
+  post       Post      @relation(fields: [postId], references: [id], onDelete: Cascade)
 }

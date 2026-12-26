@@ -166,4 +166,6 @@ Must NOT:
 - 2026-12-25 — T1 иҷро шуд: `Story`, `StoryView`, migration ва се тест.
 - 2026-12-25 — T2–T8 иҷро шуданд. PR 1 дар `main` аст (PR 8). ↔ Дар сайт файлҳои иловагӣ: `story-screen.tsx` (як story-и кушода), `full-dialog.tsx`, `profile-photo.tsx`. ↔ `useList`-и `follow/api.ts` ва `StateText`-и `post/file-tile.tsx` export шуданд. ↔ `pages.test.tsx` `[024-AC11]`: тугмаи «Story-и шумо» акнун кор мекунад; `routes.test.tsx` `[025-AC2]`: суроғаи `/stories/archive` илова шуд.
 - 2026-12-25 — рақами CR иваз шуд: CR-010 → CR-012 (CR-010 рақами паёмҳо аст). Ормон онро тасдиқ кард, 2026-12-25.
-- 2026-12-25 — бо хоҳиши Муҳаммадалӣ доираи story-и нав ранга шуд, бо рангҳои логотип (AC7, AC8), story-и фаъоли худам ҳам. [CR-017](../../tz/changes/CR-017.md) тасдиқи Ормонро интизор аст.
+- 2026-12-25 — бо хоҳиши Муҳаммадалӣ доираи story-и нав ранга шуд, бо рангҳои логотип (AC7, AC8), story-и фаъоли худам ҳам. [CR-017](../../tz/changes/CR-017.md) — тасдиқи Ормон, 2026-12-25.
+- 2026-12-25 — AC30: `story-reply.tsx`, аз роҳи мавҷудаи паёмҳо (`openConversation`, `sendMessage`). Сервер ва база тағйир намеёбанд.
+- 2026-12-25 — AC31–AC33 (CR-023): миграцияи `20261225220000_story_reactions` (`MessageKind.STORY`, `Message.storyId`, `StoryView.likedAt`); `PUT/DELETE /stories/:id/like`; `findStories` дар `stories.service` барои паёмҳо; дар сайт `story-footer.tsx`, `story-look.tsx`, равзанаи мубодилаи Reels барои story ҳам.

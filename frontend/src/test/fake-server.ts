@@ -32,11 +32,13 @@ export function startFakeServer(me: Me | null = anna) {
     const what = `${init.method ?? 'GET'} ${url.replace('/api', '')}`;
     const body = typeof init.body === 'string' ? JSON.parse(init.body) : init.body;
     const own = state.answers[what] ?? state.answers[what.split('?')[0]!];
-    const isLive = what === 'POST /live/ticket' && !own; // every page asks for it, the usual tests do not count it
+    // Every page asks for the ticket and every letter in a chat says "I am writing": the usual tests do not count them.
+    const isLive = /^POST \/(live\/ticket|conversations\/[^/]+\/typing)$/.test(what) && !own;
     if (init.method && init.method !== 'GET' && !isLive) state.sent.push({ what, body });
     if (own) return own();
 
     if (what === 'GET /health') return Response.json({ status: 'ok', database: 'ok' });
+    if (what === 'GET /auth/options') return Response.json({ emailCode: false });
     if (what === 'POST /auth/register') state.me = anna;
     if (!state.me) return refuse(401, 'UNAUTHENTICATED');
     if (what === 'GET /me' || what === 'POST /auth/register') return saved();
@@ -50,13 +52,16 @@ export function startFakeServer(me: Me | null = anna) {
     if (path === 'GET /me/privacy') return Response.json({ isPrivate: false });
     if (/^GET \/search\//.test(path)) return Response.json({ items: [], nextCursor: null });
     if (path === 'POST /live/ticket') return new Promise(() => {}); // no live connection in the usual tests
+    if (/^POST \/conversations\/[^/]+\/typing$/.test(path)) return new Response(null, { status: 204 });
     if (path === 'GET /conversations/counts') return Response.json({ unread: 0, requests: 0 });
     if (path === 'GET /conversations') return Response.json({ items: [], nextCursor: null });
     if (path === 'GET /stories' || path === 'GET /me/stories/archive') return Response.json({ items: [], nextCursor: null });
     if (/^GET \/users\/[^/]+\/stories$/.test(path)) return Response.json({ group: null });
     if (path === 'GET /reels' || path === 'GET /me/liked-reels' || /^GET \/(users|posts)\/[^/]+\/(reels|likes)$/.test(path)) return Response.json({ items: [], nextCursor: null });
+    if (path === 'GET /lives') return Response.json({ enabled: false, items: [] });
     if (path === 'GET /feed') return Response.json({ items: [], nextCursor: null });
     if (/^GET \/users\/[^/]+\/reposts$/.test(path)) return Response.json({ items: [], nextCursor: null });
+    if (path === 'GET /products/suggested') return Response.json({ items: [], nextCursor: null });
     if (path === 'GET /me/blocked') return Response.json({ items: [], nextCursor: null });
     if (path === 'GET /me/saved') return Response.json({ items: [], nextCursor: null });
     if (what === 'PATCH /me') Object.assign((state.me = { ...state.me }), body);

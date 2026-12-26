@@ -9,7 +9,8 @@
     "newPassword": "New password",
     "bio": "Bio",
     "birthDate": "Birthday",
-    "phoneVisible": "Show the phone in the profile"
+    "phoneVisible": "Show the phone in the profile",
+    "code": "Code from the letter"
   },
   "fieldErrors": {
     "REQUIRED": "Fill in this field",
@@ -40,6 +41,10 @@
     },
     "password": {
       "WRONG_PASSWORD": "Wrong password"
+    },
+    "code": {
+      "REQUIRED": "Enter the code",
+      "INVALID": "The code has 6 digits"
     }
   },
   "errors": {
@@ -47,7 +52,10 @@
     "ACCOUNT_BANNED": "Your account is banned. You cannot log in.",
     "ACCOUNT_LOCKED": "The account is locked after 5 mistakes. Try again in 15 minutes.",
     "NO_ANSWER": "The server does not answer. Try again.",
-    "UNKNOWN": "Something went wrong. Try again."
+    "UNKNOWN": "Something went wrong. Try again.",
+    "WRONG_CODE": "Wrong code",
+    "CODE_EXPIRED": "This code no longer works. Get a new one.",
+    "MAIL_FAILED": "The letter was not sent. Try again."
   },
   "showPassword": "Show password",
   "hidePassword": "Hide password"
