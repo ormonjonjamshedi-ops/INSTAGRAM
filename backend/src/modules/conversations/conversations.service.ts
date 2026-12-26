@@ -16,6 +16,7 @@ export type ConversationView = {
   group: { name: string; photoUrl: string | null; memberCount: number; isAdmin: boolean } | null; // null: a talk of two people
   isRequest: boolean;
   writing: Writing;
+  canCall: boolean; // both have accepted the talk; in a group always
   isUnread: boolean;
   isMuted: boolean; // it is not counted in the menu
   last: MessageView | null;
@@ -184,6 +185,7 @@ const selectRows = (myId: string) => Prisma.sql`
       SELECT 1 FROM "Message" m
       WHERE m."conversationId" = me."conversationId" AND m."number" > GREATEST(me."hiddenUpTo", me."clearedUpTo", me."readUpTo")
         AND m."senderId" IS DISTINCT FROM ${myId} AND ${isOpen(myId)}
+        AND m."event" IS DISTINCT FROM 'CALL' -- only a missed call is news
     ) AS "isUnread",
     (
       -- Only a person who has accepted the conversation shows what he has read. Messages hidden from him do not count.
@@ -234,6 +236,7 @@ async function toViews(db: PrismaClient, myId: string, rows: Row[]): Promise<Con
         name: group.name ?? '', photoUrl: mediaUrl(group.photoId), memberCount: group._count.members, isAdmin: group.members[0]?.userId === myId,
       } : null,
       isRequest: state === 'REQUEST' && last !== null,
+      canCall: group !== undefined || (state === 'MAIN' && other?.state === 'MAIN'),
       writing: group ? 'OPEN' : writingOf(other),
       isUnread,
       isMuted,

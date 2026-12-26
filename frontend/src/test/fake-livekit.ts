@@ -1,60 +1,98 @@
-// Подделка livekit-client и камеры для тестов. `rooms` это все комнаты, к которым подключался сайт.
+// A small fake of LiveKit for the tests: no internet, no camera. `fake.rooms` are all rooms the site has entered.
 import { act } from '@testing-library/react';
 import { vi } from 'vitest';
 
-type Listener = (...args: unknown[]) => void;
+type Listener = (value?: unknown) => void;
+const refusal = (name: string) => Object.assign(new Error('refused'), { name });
 
-export class FakeRoom {
-  static rooms: FakeRoom[] = [];
-  static problem: Error | null = null;
-  listeners = new Map<string, Set<Listener>>();
-  connected: string[] = [];
-  published: string[] = [];
-  isLeft = false;
-  remoteParticipants = new Map<string, object>();
-  canPlaybackAudio = true;
-  startAudio = vi.fn();
-  localParticipant = { publishTrack: async (_track: unknown, { source }: { source: string }) => void this.published.push(source) };
-
-  constructor() { FakeRoom.rooms.push(this); }
-  on(name: string, listener: Listener) { this.listeners.set(name, (this.listeners.get(name) ?? new Set()).add(listener)); return this; }
-  off(name: string, listener: Listener) { this.listeners.get(name)?.delete(listener); return this; }
-  async connect(url: string, token: string) {
-    if (FakeRoom.problem) throw FakeRoom.problem;
-    this.connected = [url, token];
-  }
-  async disconnect() { this.isLeft = true; }
-  /** В комнате стало столько других людей. */
-  fill(count: number) {
-    this.remoteParticipants = new Map(Array.from({ length: count }, (_, index) => [String(index), {}]));
-    this.say('participantConnected');
-  }
-  /** Наш сервер через LiveKit послал всем комментарий или сердце. */
-  tell(message: object) { this.say('dataReceived', new TextEncoder().encode(JSON.stringify(message))); }
-  /** LiveKit что-то сообщает сайту. */
-  say(name: string, ...args: unknown[]) { act(() => this.listeners.get(name)?.forEach((listener) => listener(...args))); }
+class FakeTrack {
+  isStopped = false;
+  attach = vi.fn();
+  detach = vi.fn();
+  constructor(readonly kind: 'audio' | 'video') { fake.tracks.push(this); }
+  stop() { this.isStopped = true; }
 }
 
-export const library = {
-  Room: FakeRoom,
-  RoomEvent: {
-    Disconnected: 'disconnected', TrackSubscribed: 'trackSubscribed', TrackUnsubscribed: 'trackUnsubscribed', DataReceived: 'dataReceived',
-    ParticipantConnected: 'participantConnected', ParticipantDisconnected: 'participantDisconnected', AudioPlaybackStatusChanged: 'audioPlaybackChanged',
-  },
-  DisconnectReason: { DUPLICATE_IDENTITY: 2, PARTICIPANT_REMOVED: 4, ROOM_DELETED: 5 },
-  Track: { Source: { Camera: 'camera', Microphone: 'microphone' } },
+class FakePerson {
+  isMicrophoneEnabled = true;
+  isSpeaking = false;
+  camera: FakeTrack | null = null;
+  constructor(public identity: string) {}
+  get isCameraEnabled() { return this.camera !== null; }
+  getTrackPublication() { return { videoTrack: this.camera ?? undefined }; }
+}
+
+class FakeMe extends FakePerson {
+  constructor(private room: FakeRoom) { super('me'); }
+  async publishTrack(track: FakeTrack) { if (track.kind === 'video') this.camera = track; }
+  async setMicrophoneEnabled(isOn: boolean) {
+    this.isMicrophoneEnabled = isOn;
+    this.room.emit(isOn ? 'trackUnmuted' : 'trackMuted');
+  }
+  async setCameraEnabled(isOn: boolean) {
+    if (isOn && fake.cameraError) throw refusal(fake.cameraError);
+    this.camera?.stop();
+    this.camera = isOn ? new FakeTrack('video') : null;
+    this.room.emit(isOn ? 'trackUnmuted' : 'trackMuted');
+  }
+}
+
+class FakeRoom {
+  state = 'disconnected';
+  token = '';
+  localParticipant = new FakeMe(this);
+  remoteParticipants = new Map<string, FakePerson>();
+  private listeners: Record<string, Listener[]> = {};
+  constructor() { fake.rooms.push(this); }
+  on(event: string, listener: Listener) { (this.listeners[event] ??= []).push(listener); }
+  emit(event: string, value?: unknown) { act(() => this.listeners[event]?.forEach((listener) => listener(value))); }
+  async connect(_url: string, token: string) {
+    if (fake.isBroken) throw new Error('no answer');
+    this.token = token;
+    this.state = 'connected';
+  }
+  async disconnect() {
+    this.state = 'disconnected';
+    this.emit('disconnected', 1);
+  }
+  /** Another person comes in. */
+  enter(identity: string) {
+    const person = new FakePerson(identity);
+    this.remoteParticipants.set(identity, person);
+    this.emit('participantConnected');
+    return person;
+  }
+}
+
+export const fake = {
+  rooms: [] as FakeRoom[],
+  tracks: [] as FakeTrack[],
+  isLoaded: false, // has the site asked for the library?
+  isBroken: false,
+  microphoneError: '',
+  cameraError: '',
+  reset() { Object.assign(fake, { rooms: [], tracks: [], isBroken: false, microphoneError: '', cameraError: '' }); },
 };
 
-/** Камера с двумя дорожками. `error` это ответ браузера, например new DOMException('', 'NotAllowedError'). */
-export function fakeCamera() {
-  const tracks = ['video', 'audio'].map((kind) => ({ kind, stop: vi.fn() }));
-  const camera = { tracks, error: null as Error | null, asked: 0 };
-  Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: {
-    getUserMedia: async () => {
-      camera.asked += 1;
-      if (camera.error) throw camera.error;
-      return { getTracks: () => tracks };
+export const makeLiveKit = () => {
+  fake.isLoaded = true;
+  return {
+    Room: FakeRoom,
+    Track: { Kind: { Audio: 'audio' }, Source: { Camera: 'camera' } },
+    DisconnectReason: { DUPLICATE_IDENTITY: 2, PARTICIPANT_REMOVED: 4, ROOM_DELETED: 5 },
+    RoomEvent: {
+      ParticipantConnected: 'participantConnected', ParticipantDisconnected: 'participantDisconnected', TrackMuted: 'trackMuted', TrackUnmuted: 'trackUnmuted',
+      LocalTrackPublished: 'localTrackPublished', LocalTrackUnpublished: 'localTrackUnpublished', ActiveSpeakersChanged: 'activeSpeakersChanged',
+      TrackSubscribed: 'trackSubscribed', TrackUnsubscribed: 'trackUnsubscribed', Reconnecting: 'reconnecting', SignalReconnecting: 'signalReconnecting',
+      Reconnected: 'reconnected', Disconnected: 'disconnected',
     },
-  } });
-  return camera;
-}
+    async createLocalAudioTrack() {
+      if (fake.microphoneError) throw refusal(fake.microphoneError);
+      return new FakeTrack('audio');
+    },
+    async createLocalVideoTrack() {
+      if (fake.cameraError) throw refusal(fake.cameraError);
+      return new FakeTrack('video');
+    },
+  };
+};

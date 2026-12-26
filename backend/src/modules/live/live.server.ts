@@ -1,7 +1,7 @@
 // The live connection (WebSocket) at /api/live:
 //   1. the site gets a ticket with a usual request
 //   2. it opens the connection and sends the ticket as the first message
-//   3. the server answers { type: 'ready' }, and later { type: 'changed', conversationId } or { type: 'typing', conversationId, userId }
+//   3. the server answers { type: 'ready' }, and later { type: 'changed' or 'call', conversationId } or { type: 'typing', conversationId, userId }
 import type { IncomingMessage, Server } from 'node:http';
 import type { Duplex } from 'node:stream';
 import { WebSocketServer, type WebSocket } from 'ws';

@@ -2,10 +2,10 @@ import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { refuse, startFakeServer } from '../../test/fake-server';
-import { FakeRoom, fakeCamera } from '../../test/fake-livekit';
+import { FakeRoom, fakeCamera } from '../../test/fake-live-room';
 import { openSite } from '../../test/open-site';
 
-vi.mock('livekit-client', async () => (await import('../../test/fake-livekit')).library);
+vi.mock('livekit-client', async () => (await import('../../test/fake-live-room')).library);
 
 const author = { id: '2', username: 'bobur', fullName: 'Bobur', avatarUrl: null };
 const mine = { id: 'live1', author: { ...author, id: '1', username: 'anna' }, isMine: true };

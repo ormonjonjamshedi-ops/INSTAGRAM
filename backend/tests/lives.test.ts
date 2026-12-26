@@ -41,7 +41,7 @@ beforeEach(async () => {
   told = [];
   problem = undefined;
   lives = createLives(db, ORIGIN, rooms);
-  app = createApp(db, ORIGIN, undefined, lives);
+  app = createApp(db, ORIGIN, undefined, undefined, lives);
   await db.user.deleteMany();
   [anna, bobur] = [await newUser('anna'), await newUser('bobur')];
 });

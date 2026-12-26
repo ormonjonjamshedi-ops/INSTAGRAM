@@ -7,6 +7,8 @@ import type { PostView } from '../post/api';
 /** Посты, чей like сейчас отправляется. wanted: что человек нажал последним. saved: что уже знает сервер. */
 const sending = new Map<string, { wanted: boolean; saved: boolean }>();
 
+export type Like = ReturnType<typeof useLike>;
+
 /** Ставит like, а если он уже стоит, забирает его. */
 export function useLike({ id, viewer: { liked } }: PostView) {
   const client = useQueryClient();

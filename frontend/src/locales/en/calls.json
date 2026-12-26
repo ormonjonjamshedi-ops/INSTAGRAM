@@ -1,0 +1,48 @@
+{
+  "call": "Call",
+  "close": "Close",
+  "incoming": "Incoming call",
+  "incomingVoice": "voice call",
+  "incomingVideo": "video call",
+  "accept": "Accept",
+  "decline": "Decline",
+  "startVoice": "Voice call",
+  "startVideo": "Video call",
+  "goesOn": "Call in progress · people: {{number}}",
+  "join": "Join",
+  "connecting": "Connecting…",
+  "ringing": "Calling…",
+  "reconnecting": "The connection was lost. Connecting again…",
+  "makeSmall": "Minimize",
+  "open": "Open the call",
+  "leave": "Leave the call",
+  "soundOn": "Turn the microphone on",
+  "soundOff": "Turn the microphone off",
+  "cameraOn": "Turn the camera on",
+  "cameraOff": "Turn the camera off",
+  "noSound": "The microphone is off",
+  "people": "People in the call",
+  "me": "You",
+  "camera": {
+    "denied": "The browser did not allow the camera. People can hear you but not see you.",
+    "missing": "No camera was found. People can hear you but not see you.",
+    "busy": "The camera did not start. Maybe another program is using it.",
+    "unsupported": "This browser does not give access to the camera."
+  },
+  "problems": {
+    "busy": "This person is busy now.",
+    "inCall": "You are already in a call.",
+    "full": "The call is full: up to 10 people.",
+    "over": "This call has ended or is not available.",
+    "notAllowed": "You can call only after the chat is accepted.",
+    "moved": "The call was opened in another window.",
+    "lost": "The connection was lost. Check the internet and call again.",
+    "failed": "The call did not connect. Try again.",
+    "microphone": {
+      "denied": "The browser did not allow the microphone. Allow it in the browser settings and call again.",
+      "missing": "No microphone was found.",
+      "busy": "The microphone did not start. Maybe another program is using it.",
+      "unsupported": "This browser does not give access to the microphone."
+    }
+  }
+}

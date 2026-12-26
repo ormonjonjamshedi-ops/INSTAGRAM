@@ -2,7 +2,7 @@
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 
-/** The keys of LiveKit, which carries the live video (docs/adr/0006). */
+/** The keys of LiveKit, which carries the live video (docs/adr/0006, docs/adr/0007). */
 export type LiveKitConfig = { url: string; apiKey: string; apiSecret: string };
 
 export type Config = {
@@ -10,8 +10,8 @@ export type Config = {
   port: number;
   appOrigin: string; // the address of the site, for example http://localhost:5173
   mail?: { apiKey: string; from: string }; // Brevo; without it the registration asks for no email code
+  liveKit?: LiveKitConfig; // without it there are no calls and no live broadcasts
   demoPassword?: string; // the password of the demo people; without it there are no demo people
-  liveKit?: LiveKitConfig; // without it there is no button of the live broadcast
 };
 
 const emptyIsNothing = (value: unknown) => (typeof value === 'string' && value.trim() === '' ? undefined : value);
@@ -26,12 +26,12 @@ const settingsRules = z.object({
   // Both or none of these two: see below.
   BREVO_API_KEY: z.preprocess(emptyIsNothing, z.string().trim().optional()),
   MAIL_FROM: z.preprocess(emptyIsNothing, z.string().trim().pipe(z.email()).optional()),
-  // Its length is checked in demo/fill-demo.ts: a bad value must not stop the server.
-  DEMO_PASSWORD: z.string().optional(),
-  // All three or none: without them only the live broadcast is off.
+  // All three or none: without them only the live video is off.
   LIVEKIT_URL: z.string().trim().optional(),
   LIVEKIT_API_KEY: z.string().trim().optional(),
   LIVEKIT_API_SECRET: z.string().trim().optional(),
+  // Its length is checked in demo/fill-demo.ts: a bad value must not stop the server.
+  DEMO_PASSWORD: z.string().optional(),
 });
 
 /** Copies the settings from backend/.env into process.env. */
@@ -68,7 +68,7 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
   throw new Error(`${problem} setting: ${name}`);
 }
 
-/** A wrong or half-filled group only turns the broadcast off. The log gets the name of the setting, never its value. */
+/** A wrong or half-filled group only turns the live video off. The log gets the name of the setting, never its value. */
 function readLiveKit(settings: z.infer<typeof settingsRules>): LiveKitConfig | undefined {
   const { LIVEKIT_URL: url, LIVEKIT_API_KEY: apiKey, LIVEKIT_API_SECRET: apiSecret } = settings;
   if (!url && !apiKey && !apiSecret) return undefined;
@@ -76,6 +76,6 @@ function readLiveKit(settings: z.infer<typeof settingsRules>): LiveKitConfig | u
   if (isUrlRight && apiKey && apiSecret) return { url, apiKey, apiSecret };
 
   const name = !isUrlRight ? 'LIVEKIT_URL' : !apiKey ? 'LIVEKIT_API_KEY' : 'LIVEKIT_API_SECRET';
-  console.error(`The live broadcast is off. Missing or invalid setting: ${name}`);
+  console.error(`The live video is off. Missing or invalid setting: ${name}`);
   return undefined;
 }

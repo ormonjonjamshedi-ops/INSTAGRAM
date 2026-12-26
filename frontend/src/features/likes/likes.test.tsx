@@ -150,3 +150,66 @@ describe('the like button', () => {
     await unlike(3);
   });
 });
+
+describe('two presses on the photo or the video', () => {
+  const withFiles = (media: PostView['media'], liked = false): PostView => ({ ...postOf(liked, liked ? 3 : 2), media });
+  const photo = { id: 'photo', kind: 'IMAGE' as const, url: '/api/media/photo', width: 100, height: 80 };
+  const heart = () => document.querySelector('.animate-big-heart');
+
+  it('[008-AC10] in the feed they like the post and show a big heart', async () => {
+    const state = rememberLikes();
+    server.answers['GET /feed?limit=10'] = () => Response.json({
+      items: [{ key: '7', section: 'following', repostedBy: null, post: postOf(state.liked, state.liked ? 3 : 2) }], nextCursor: null,
+    });
+    openSite('/');
+    await userEvent.dblClick(await screen.findByRole('img', { name: /Сурат/ }));
+    expect(heart()).not.toBeNull();
+    expect((await unlike(3)).textContent).toBe('3');
+    await waitFor(() => expect(sent()).toContain('PUT /posts/7/like'));
+  });
+
+  it('[008-AC10] two more never take the like away, one press does nothing', async () => {
+    server.answers['GET /posts/7'] = () => Response.json({ post: withFiles([photo], true) });
+    openSite('/p/7');
+    const image = await screen.findByRole('img', { name: /Сурат/ });
+    await userEvent.click(image);
+    expect(heart()).toBeNull();
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    await userEvent.dblClick(image);
+    expect(heart()).not.toBeNull();
+    await unlike(3);
+    expect(sent().filter((what) => what.endsWith('/like'))).toEqual([]);
+  });
+
+  it('[008-AC10] they work on a video, but not on the buttons of its player', async () => {
+    const state = rememberLikes();
+    server.answers['GET /posts/7'] = () => Response.json({ post: withFiles([{ ...photo, kind: 'VIDEO' }], state.liked) });
+    openSite('/p/7');
+    const video = await screen.findByLabelText(/Видео/);
+    video.getBoundingClientRect = () => new DOMRect(0, 0, 400, 400);
+    const press = (clientY: number) => userEvent.pointer([{ target: video, coords: { clientX: 200, clientY }, keys: '[MouseLeft][MouseLeft]' }]);
+    await press(380);
+    expect(heart()).toBeNull();
+    await press(100);
+    expect(heart()).not.toBeNull();
+    await waitFor(() => expect(sent()).toContain('PUT /posts/7/like'));
+  });
+
+  it('[008-AC10] fast presses on the arrow only turn the photos', async () => {
+    server.answers['GET /posts/7'] = () => Response.json({ post: withFiles([photo, { ...photo, id: 'b' }, { ...photo, id: 'c' }]) });
+    openSite('/p/7');
+    await userEvent.dblClick(await screen.findByRole('button', { name: 'Файли баъд' }));
+    expect(screen.getByText('3 аз 3')).toBeDefined();
+    expect(heart()).toBeNull();
+    expect(sent().filter((what) => what.endsWith('/like'))).toEqual([]);
+  });
+
+  it('[008-AC11] an error is said under the post', async () => {
+    rememberLikes();
+    server.answers['PUT /posts/7/like'] = noNetwork;
+    openSite('/p/7');
+    await userEvent.dblClick(await screen.findByRole('img', { name: /Сурат/ }));
+    expect((await screen.findByRole('alert')).textContent).toBe('Нашуд. Аз нав кӯшиш кунед.');
+    await like(2);
+  });
+});
