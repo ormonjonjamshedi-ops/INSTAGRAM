@@ -1,13 +1,14 @@
 'use client';
 
-// The live connection of the site (docs/adr/0005). It brings only "something has changed",
-// then we ask the server with usual requests. If the connection breaks, it comes back by itself.
+// The live connection of the site (docs/adr/0005). It brings only "something has changed"
+// and "this person is writing", then we ask the server with usual requests. If the connection breaks, it comes back by itself.
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { api, ApiError } from '../../shared/api/client';
 import { endSession } from '../../shared/api/query-client';
 import { refreshCalls } from '../calls/api';
 import { refreshConversation } from './api';
+import { forgetWriters, showWriter } from './typing';
 
 const FIRST_WAIT = 1_000;
 const LONGEST_WAIT = 30_000;
@@ -43,13 +44,18 @@ function keepConnected(client: QueryClient): () => void {
     socket = new WebSocket(liveAddress());
     socket.onopen = () => socket?.send(ticket); // not in the address: addresses are kept in logs
     socket.onmessage = ({ data }) => {
-      const message = JSON.parse(data as string) as { type: string; conversationId?: string };
+      const message = JSON.parse(data as string) as { type: string; conversationId?: string; userId?: string };
       if (message.type === 'ready') {
         wait = FIRST_WAIT;
         refreshAll(client); // something could come while there was no connection
       }
-      if (message.type === 'changed' && message.conversationId) refreshConversation(client, message.conversationId);
-      if (message.type === 'call') void refreshCalls(client);
+      const { type, conversationId, userId } = message;
+      if (type === 'typing' && conversationId && userId) showWriter(client, conversationId, userId);
+      if (type === 'changed' && conversationId) {
+        forgetWriters(client, conversationId);
+        refreshConversation(client, conversationId);
+      }
+      if (type === 'call') void refreshCalls(client);
     };
     socket.onclose = () => {
       socket = undefined;

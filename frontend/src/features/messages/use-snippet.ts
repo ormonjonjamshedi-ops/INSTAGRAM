@@ -14,7 +14,8 @@ export function useSnippet() {
   };
 }
 
-function nameOf({ kind, file, post }: Message) {
+function nameOf({ kind, file, once, post }: Message) {
+  if (once) return once.kind === 'VIDEO' ? 'once.video' : 'once.photo';
   if (kind === 'POST' && post?.product) return 'product';
   if (kind === 'POST') return post?.isReel ? 'reel' : 'post';
   if (kind === 'STORY') return 'story';

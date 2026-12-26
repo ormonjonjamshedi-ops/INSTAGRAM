@@ -6,6 +6,7 @@ import { prisma } from './core/prisma.js';
 import { startDemo } from './demo/start-demo.js';
 import { createCallRooms } from './modules/calls/call-rooms.js';
 import { createCalls, startCalls } from './modules/calls/calls.service.js';
+import { startOnceCleaner } from './modules/conversations/once.service.js';
 import { startLive } from './modules/live/live.server.js';
 import { startCleaner } from './modules/media/media.cleaner.js';
 
@@ -30,6 +31,7 @@ try {
     console.log(`API listening on port ${config.port}`);
     startCleaner(prisma());
     if (calls) startCalls(calls);
+    startOnceCleaner(prisma());
     if (config.demoPassword) void startDemo(prisma(), config.demoPassword); // the server works while the data is being added
   });
   startLive(server, prisma(), config.appOrigin);

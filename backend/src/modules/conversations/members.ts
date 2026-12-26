@@ -4,7 +4,7 @@
 //   DECLINED  I have refused the request
 // The other person never learns my state. He only learns whether he may write (see writingOf).
 // In a group everybody is MAIN from the start.
-import { openTalks, unblockedMessages } from '../../core/access.js';
+import { hiddenFor, openTalks, unblockedMessages } from '../../core/access.js';
 import { AppError } from '../../core/errors.js';
 import { Prisma, type ConversationMember } from '../../generated/prisma/client.js';
 
@@ -33,12 +33,12 @@ export async function lockMembers(tx: Tx, myId: string, conversationId: string) 
 }
 
 /** The messages that this person sees. */
-export const visibleTo = ({ conversationId, hiddenUpTo, userId }: ConversationMember): Prisma.MessageWhereInput =>
-  ({ conversationId, number: { gt: hiddenUpTo }, ...unblockedMessages(userId) });
+export const visibleTo = (member: ConversationMember): Prisma.MessageWhereInput =>
+  ({ conversationId: member.conversationId, number: { gt: hiddenFor(member) }, ...unblockedMessages(member.userId) });
 
-/** Who must hear about my message? I myself (my other windows) and the others, except a person who has declined the request. */
+/** Who must hear about my message? I myself (my other windows) and the others, except a person from whom it is hidden. */
 export const whoHears = (number: number, myId: string, others: ConversationMember[]): string[] =>
-  [myId, ...others.filter((other) => number > other.hiddenUpTo).map((other) => other.userId)];
+  [myId, ...others.filter((other) => number > hiddenFor(other)).map((other) => other.userId)];
 
 /** Makes it a usual conversation for this person. What came while it was declined stays hidden forever. */
 export async function moveToMain(tx: Tx, member: ConversationMember): Promise<void> {

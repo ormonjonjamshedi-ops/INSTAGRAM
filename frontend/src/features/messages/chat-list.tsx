@@ -1,5 +1,5 @@
 // The list of conversations: the usual ones or the requests.
-import { ArrowLeft, CircleAlert, LoaderCircle, SquarePen } from 'lucide-react';
+import { ArrowLeft, BellOff, CircleAlert, LoaderCircle, SquarePen } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -80,7 +80,8 @@ function Rows({ box, openId }: { box: Box; openId?: string }) {
 function Row({ conversation, isOpen }: { conversation: Conversation; isOpen: boolean }) {
   const { t } = useTranslation('messages');
   const snippet = useSnippet();
-  const { id, person, group, last, isUnread } = conversation;
+  const { id, person, group, last, isMuted } = conversation;
+  const isUnread = conversation.isUnread && !isMuted; // a muted chat does not call me
   return (
     <li>
       <Link href={chatPath(id)} aria-current={isOpen ? 'page' : undefined}
@@ -95,6 +96,7 @@ function Row({ conversation, isOpen }: { conversation: Conversation; isOpen: boo
             </span>
           )}
         </span>
+        {isMuted && <span className="shrink-0 text-muted"><BellOff aria-hidden className="size-4" /><span className="sr-only">{t('chatMenu.muted')}</span></span>}
         {isUnread && <span className="size-2 shrink-0 rounded-full bg-accent"><span className="sr-only">{t('unread')}</span></span>}
       </Link>
     </li>

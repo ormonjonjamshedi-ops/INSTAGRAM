@@ -5,7 +5,6 @@ import { findKind, limits, type FileKind } from './file-kind';
 import { makeSmall } from './make-small';
 import { makeVideo } from './make-video';
 
-const MAX_FILES = 10;
 const SEND_LIMIT = 5 * 60_000; // 15 MB from a slow phone need some minutes
 
 type Media = { id: string; url: string };
@@ -25,8 +24,8 @@ export type UploadItem = {
 type Job = { file: File; kind: FileKind; previewUrl: string; stop: AbortController; small?: SmallFile };
 type SmallFile = { file: Blob; width: number; height: number; durationSec?: number };
 
-/** `onlyPhotos`: a video is refused. */
-export function useUploadList({ onlyPhotos = false } = {}) {
+/** `onlyPhotos`: a video is refused. `maxFiles`: the next ones wait for a free place. */
+export function useUploadList({ onlyPhotos = false, maxFiles = 10 } = {}) {
   const [items, setItems] = useState<UploadItem[]>([]);
   const [refused, setRefused] = useState<{ name: string; error: string }[]>([]);
   const [isTooMany, setIsTooMany] = useState(false);
@@ -74,7 +73,7 @@ export function useUploadList({ onlyPhotos = false } = {}) {
 
   /** Takes files from the start of the line while there are free places. */
   function fillPlaces() {
-    while (line.current.length > 0 && jobs.current.size < MAX_FILES) {
+    while (line.current.length > 0 && jobs.current.size < maxFiles) {
       const { file, kind } = line.current.shift()!;
       const key = String((lastKey.current += 1));
       const previewUrl = URL.createObjectURL(file);

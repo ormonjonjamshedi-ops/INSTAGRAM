@@ -9,6 +9,7 @@ import { MessageBubble } from './message-bubble';
 import { useOutbox, type Outgoing } from './outbox';
 import { OutgoingBubble } from './outgoing-bubble';
 import { fullTime, isLongPause } from './time';
+import { TypingLine } from './typing-line';
 import { UploadingFile } from './uploading-file';
 import type { FileSending } from './use-file-sending';
 import { useReading } from './use-reading';
@@ -49,13 +50,13 @@ export function MessageList({ conversation, files, frame }: MessageListProps) {
             <button type="button" className={quietButton} onClick={() => void (data ? fetchNextPage() : refetch())}>{t('retry')}</button>
           </div>
         )}
-        {data && messages.length + outgoing.length + files.items.length === 0 && <p className="m-auto text-sm text-muted">{t('noMessages')}</p>}
+        {data && messages.length + outgoing.length + files.leaving.length === 0 && <p className="m-auto text-sm text-muted">{t('noMessages')}</p>}
         <ol className="flex flex-col gap-1">
           {messages.map((message, i) => (
             <li key={message.id}>
               <TimeBefore message={message} before={messages[i - 1]} />
               {message.kind === 'EVENT' ? <EventLine message={message} /> : (
-                <MessageBubble conversationId={id} person={group ? message.sender ?? null : person} message={message}
+                <MessageBubble conversationId={id} isGroup={Boolean(group)} person={group ? message.sender ?? null : person} message={message}
                   canReact={(group || person !== null) && !conversation.isRequest}
                   hasName={Boolean(group) && !isSameSide(messages[i - 1], message)} isLastOfGroup={!isSameSide(message, messages[i + 1])} />
               )}
@@ -65,8 +66,9 @@ export function MessageList({ conversation, files, frame }: MessageListProps) {
           {outgoing.map((item) => (
             <li key={item.id}><OutgoingBubble item={item} onRetry={() => outbox.retry(item)} onRemove={() => outbox.remove(item.id)} /></li>
           ))}
-          {files.items.map((item) => <UploadingFile key={item.key} item={item} onCancel={() => files.take(item.key)} onRetry={() => files.retry(item.key)} />)}
+          {files.leaving.map((item) => <UploadingFile key={item.key} item={item} onCancel={() => files.take(item.key)} onRetry={() => files.retry(item.key)} />)}
         </ol>
+        <TypingLine conversationId={id} isGroup={Boolean(group)} />
       </div>
     </div>
   );

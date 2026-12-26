@@ -17,10 +17,15 @@ export type Message = {
   kind: 'TEXT' | 'FILE' | 'POST' | 'STORY' | 'EVENT';
   text: string | null;
   file: { id: string; kind: 'IMAGE' | 'VIDEO' | 'AUDIO'; url: string; width: number; height: number; durationSec: number | null } | null;
+  once?: OnceState | null; // everybody can open the file only once; `file` is null then. An older server does not send it
   post: PostLook | null; // null = I may not see it
   story: LoneStory | null; // null = I may not see it, or it is older than 24 hours
+  isForwarded?: boolean; // copied from another chat
   reactions?: Reaction[]; // the site can be newer than the server for some minutes, then it is missing
 };
+
+/** `isOpened`: I have opened it. `viewCount`: how many people have opened my file. */
+export type OnceState = { kind: 'IMAGE' | 'VIDEO' | 'AUDIO'; isOpened: boolean; viewCount: number };
 
 /** One person has one reaction to a message. */
 export type Reaction = { user: Card; isMine: boolean; emoji: string };
@@ -29,7 +34,7 @@ export type Reaction = { user: Card; isMine: boolean; emoji: string };
 export type PostLook = { id: string; author: Card; caption: string; cover: { kind: 'IMAGE' | 'VIDEO'; url: string } | null; isReel: boolean; product?: Pick<Product, 'title' | 'priceCents' | 'currency'> };
 
 /** What is inside a message, without who has sent it. */
-export type Content = Pick<Message, 'kind' | 'text' | 'file' | 'post' | 'story'>;
+export type Content = Pick<Message, 'kind' | 'text' | 'file' | 'once' | 'post' | 'story'>;
 
 export type Group = { name: string; photoUrl: string | null; memberCount: number; isAdmin: boolean };
 
@@ -41,6 +46,7 @@ export type Conversation = {
   canCall?: boolean; // both have accepted the talk. An older server does not send it
   writing: 'OPEN' | 'WAIT' | 'GONE'; // WAIT = a private account has not accepted my first message yet
   isUnread: boolean;
+  isMuted?: boolean; // an older server does not send it
   last: Message | null;
   seenId: string | null; // my last message that the other person has read
 };
@@ -130,6 +136,31 @@ export function useAnswerChat(id: string, onAnswered: (answer: 'accept' | 'decli
   });
 }
 
+/** Muted: messages come as before, but the menu does not count them. */
+export function useMute(id: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (isMuted: boolean) => api(`/conversations/${id}/mute`, { method: isMuted ? 'PUT' : 'DELETE' }),
+    onSuccess: async (_nothing, isMuted) => {
+      client.setQueryData<Conversation>(['conversation', id], (old) => old && { ...old, isMuted });
+      await client.invalidateQueries({ queryKey: ['conversations'] });
+    },
+  });
+}
+
+/** Deletes the conversation from my list, the other person keeps it. */
+export function useClearChat(id: string, onCleared: () => void) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => api(`/conversations/${id}`, { method: 'DELETE' }),
+    onSuccess: () => {
+      onCleared();
+      client.removeQueries({ queryKey: ['messages', id] }); // the old messages must not appear for a moment later
+      refreshConversation(client, id);
+    },
+  });
+}
+
 /** Tells the server that I have seen the messages up to this number. */
 export function useMarkRead(id: string) {
   const client = useQueryClient();
@@ -159,6 +190,10 @@ export function useDeleteMessage(conversationId: string, id: string) {
     },
   });
 }
+
+/** Gets a file that can be opened only once. With the same `openId` the server answers again for 2 minutes. */
+export const openOnce = (id: string, openId: string, signal: AbortSignal) =>
+  api<Blob>(`/messages/${id}/open`, { method: 'POST', body: { openId }, signal, timeLimit: 5 * 60_000, wantsFile: true });
 
 /** Changes the newest part of the list that is on the screen now, before the server is asked again. */
 export async function changeMessages(client: QueryClient, conversationId: string, change: (messages: Message[], part: number) => Message[]) {

@@ -13,14 +13,17 @@ const text = z.string()
   .transform((typed) => typed.replaceAll('\r\n', '\n').trim()) // forms send a new line as two characters
   .pipe(z.string().min(1).max(MAX_TEXT).refine(hasNoZero));
 
-/** A message is a text, a file, a post, or a story with or without a text. */
+/** A message is a text, a file, a post, a story with or without a text, or a copy of another message. */
 export const messageRules = z.union([
   z.strictObject({ id, text }),
-  z.strictObject({ id, mediaId: z.uuid() }),
+  z.strictObject({ id, mediaId: z.uuid(), isOnce: z.boolean().optional() }), // isOnce: every person can open it only once
   z.strictObject({ id, postId: z.uuid() }),
   z.strictObject({ id, storyId: z.uuid(), text: text.optional() }),
+  z.strictObject({ id, forwardId: z.uuid() }),
 ]);
 export type NewMessage = z.infer<typeof messageRules>;
+
+export const openOnceRules = z.strictObject({ openId: z.uuid() });
 
 /** Exactly one emoji, also a long one like 👨‍👩‍👧. */
 export const reactionRules = z.strictObject({ emoji: z.string().regex(/^\p{RGI_Emoji}$/v) });
