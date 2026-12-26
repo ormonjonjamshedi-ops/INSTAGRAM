@@ -7,6 +7,9 @@ import { fakeDialog } from '../../test/fake-dialog';
 import { noNetwork, refuse, startFakeServer } from '../../test/fake-server';
 import { chatOf, listOf, messageOf, noContent, stubScroll } from '../../test/messages';
 import { openSite } from '../../test/open-site';
+import en from '../../locales/en/messages.json';
+import ru from '../../locales/ru/messages.json';
+import tg from '../../locales/tg/messages.json';
 import type { Conversation, Message } from './api';
 
 let server: ReturnType<typeof startFakeServer>;
@@ -172,4 +175,26 @@ it('[033-AC12] the list names it without opening', async () => {
   server.answers['GET /conversations?box=main'] = listOf([chatOf({ last: once('m1', {}, { kind: 'VIDEO' }) })]);
   openSite('/messages');
   expect(await screen.findByText('Видео, 1 бор')).toBeDefined();
+});
+
+describe('without a mouse and in three languages', () => {
+  it('[033-AC17] "once" can be chosen and sent from the keyboard', async () => {
+    await openChat();
+    choose(photo());
+    (await chat().findByRole('radio', { name: 'Бисёр бор' })).focus();
+    await userEvent.keyboard('{ArrowRight}');
+    expect(radio('1 бор').checked).toBe(true);
+    await userEvent.tab();
+    expect(document.activeElement?.textContent).toBe('Фиристодан (1)');
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(bodies()).toEqual([{ id: expect.any(String), mediaId: 'file1', isOnce: true }]));
+  });
+
+  it.each(['typing', 'chatMenu', 'forward', 'once'] as const)('[033-AC17] "%s" has its own words in every language', (part) => {
+    const [first, ...others] = [tg, ru, en].map((language) => language[part] as Record<string, string>);
+    for (const other of others) {
+      expect(Object.keys(other)).toEqual(Object.keys(first!));
+      for (const [key, text] of Object.entries(other)) expect(text, key).not.toBe(first![key]);
+    }
+  });
 });
