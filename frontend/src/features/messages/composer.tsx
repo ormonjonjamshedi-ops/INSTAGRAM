@@ -1,11 +1,12 @@
 // The place for a new message: a text, photos and videos, or a voice. Enter sends, Shift+Enter makes a new line.
-// Chosen files go by themselves (use-file-sending.ts).
+// Chosen files stand above the field and have their own "send".
 import { Image, Mic } from 'lucide-react';
 import { useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { countLetters } from '../post/count-letters';
 import { FileInput, Problems } from '../post/file-list';
 import type { Content } from './api';
+import { ChosenFiles } from './chosen-files';
 import { useOutbox } from './outbox';
 import { useTellTyping } from './typing';
 import type { FileSending } from './use-file-sending';
@@ -61,15 +62,13 @@ export function Composer({ conversationId, files, onSend }: ComposerProps) {
   return (
     <div className="pt-2 md:p-4">
       <Problems files={[]} refused={files.refused} isTooMany={false} />
+      {files.chosen.length > 0 && <ChosenFiles files={files} onSend={onSend} />}
       {recorder.state.error && <p role="alert" className="pb-2 pl-4 text-xs">{t(`record.${recorder.state.error}`)}</p>}
       <div className="flex items-end gap-2 rounded-3xl border border-border px-3 py-2 has-[textarea:focus-visible]:border-accent">
         <label title={t('attach')} className="cursor-pointer rounded-full p-1.5 hover:bg-surface has-focus-visible:outline-2">
           <Image aria-hidden className="size-5" />
           <span className="sr-only">{t('attach')}</span>
-          <FileInput onChoose={(chosen) => {
-            files.add(chosen);
-            onSend();
-          }} />
+          <FileInput onChoose={files.add} />
         </label>
         <textarea rows={1} value={text} onChange={(event) => {
             setText(event.target.value);

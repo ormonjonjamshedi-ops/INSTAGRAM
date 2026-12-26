@@ -15,11 +15,15 @@ export type Message = {
   kind: 'TEXT' | 'FILE' | 'POST' | 'STORY' | 'EVENT';
   text: string | null;
   file: { id: string; kind: 'IMAGE' | 'VIDEO' | 'AUDIO'; url: string; width: number; height: number; durationSec: number | null } | null;
+  once?: OnceState | null; // everybody can open the file only once; `file` is null then. An older server does not send it
   post: PostLook | null; // null = I may not see it
   story: LoneStory | null; // null = I may not see it, or it is older than 24 hours
   isForwarded?: boolean; // copied from another chat
   reactions?: Reaction[]; // the site can be newer than the server for some minutes, then it is missing
 };
+
+/** `isOpened`: I have opened it. `viewCount`: how many people have opened my file. */
+export type OnceState = { kind: 'IMAGE' | 'VIDEO' | 'AUDIO'; isOpened: boolean; viewCount: number };
 
 /** One person has one reaction to a message. */
 export type Reaction = { user: Card; isMine: boolean; emoji: string };
@@ -28,7 +32,7 @@ export type Reaction = { user: Card; isMine: boolean; emoji: string };
 export type PostLook = { id: string; author: Card; caption: string; cover: { kind: 'IMAGE' | 'VIDEO'; url: string } | null; isReel: boolean };
 
 /** What is inside a message, without who has sent it. */
-export type Content = Pick<Message, 'kind' | 'text' | 'file' | 'post' | 'story'>;
+export type Content = Pick<Message, 'kind' | 'text' | 'file' | 'once' | 'post' | 'story'>;
 
 export type Group = { name: string; photoUrl: string | null; memberCount: number; isAdmin: boolean };
 
@@ -183,6 +187,10 @@ export function useDeleteMessage(conversationId: string, id: string) {
     },
   });
 }
+
+/** Gets a file that can be opened only once. With the same `openId` the server answers again for 2 minutes. */
+export const openOnce = (id: string, openId: string, signal: AbortSignal) =>
+  api<Blob>(`/messages/${id}/open`, { method: 'POST', body: { openId }, signal, timeLimit: 5 * 60_000, wantsFile: true });
 
 /** Changes the newest part of the list that is on the screen now, before the server is asked again. */
 export async function changeMessages(client: QueryClient, conversationId: string, change: (messages: Message[], part: number) => Message[]) {

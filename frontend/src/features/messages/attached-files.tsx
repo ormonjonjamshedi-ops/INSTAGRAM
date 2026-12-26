@@ -1,4 +1,4 @@
-// The photos of a comment that I have chosen but not sent yet. In a chat files go at once (uploading-file.tsx).
+// The photos of a comment that I have chosen but not sent yet. In a chat it is chosen-files.tsx.
 import { X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { UploadItem, useUploadList } from '../media/use-upload-list';
@@ -10,14 +10,19 @@ export function AttachedFiles({ list }: { list: ReturnType<typeof useUploadList>
   return (
     <>
       <Problems files={items} refused={refused} isTooMany={isTooMany} />
-      {items.length > 0 && (
-        <ul className="flex gap-3 overflow-x-auto py-2">
-          {items.map((item) => <Tile key={item.key} item={item} onRemove={() => remove(item.key)} onRetry={() => retry(item.key)} />)}
-        </ul>
-      )}
+      {items.length > 0 && <FileTiles items={items} onRemove={remove} onRetry={retry} />}
     </>
   );
 }
+
+type FileTilesProps = { items: UploadItem[]; onRemove: (key: string) => void; onRetry: (key: string) => void };
+
+/** Small pictures in one line. */
+export const FileTiles = ({ items, onRemove, onRetry }: FileTilesProps) => (
+  <ul className="flex gap-3 overflow-x-auto py-2">
+    {items.map((item) => <Tile key={item.key} item={item} onRemove={() => onRemove(item.key)} onRetry={() => onRetry(item.key)} />)}
+  </ul>
+);
 
 function Tile({ item, onRemove, onRetry }: { item: UploadItem; onRemove: () => void; onRetry: () => void }) {
   const { t } = useTranslation('media');

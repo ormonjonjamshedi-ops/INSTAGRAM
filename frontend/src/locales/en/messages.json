@@ -160,5 +160,21 @@
     "mark": "Forwarded",
     "tooMany": "You can choose up to {{max}} chats",
     "done": "The message was sent"
+  },
+  "once": {
+    "question": "How many times can it be opened?",
+    "many": "Many times",
+    "one": "Once",
+    "hint": "Everyone can open it only once. A screenshot cannot be blocked.",
+    "photo": "Photo, once",
+    "video": "Video, once",
+    "look": "View",
+    "open": "View: {{name}}",
+    "sent": "Sent",
+    "seen": "Opened",
+    "seenBy": "Opened by {{number}}",
+    "used": "This file has already been opened",
+    "loading": "Opening…",
+    "warning": "It cannot be opened again after closing"
   }
 }

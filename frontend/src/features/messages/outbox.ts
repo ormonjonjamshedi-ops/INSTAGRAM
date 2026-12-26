@@ -5,8 +5,8 @@ import { api, ApiError } from '../../shared/api/client';
 import { changeMessages, refreshConversation, type Content, type Message } from './api';
 
 /** What the server needs to write a message. */
-type Draft = { text: string | null } | { mediaId: string } | { postId: string } | { storyId: string; text?: string } | { forwardId: string };
-const draftOf = ({ text, file }: Content): Draft => (file ? { mediaId: file.id } : { text });
+type Draft = { text: string | null } | { mediaId: string; isOnce?: true } | { postId: string } | { storyId: string; text?: string } | { forwardId: string };
+const draftOf = ({ text, file, once }: Content): Draft => (file ? { mediaId: file.id, ...(once && { isOnce: true }) } : { text });
 
 export type Outgoing = {
   id: string; // the message keeps this id on the server, so sending it twice writes it once

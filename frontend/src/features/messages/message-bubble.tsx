@@ -10,6 +10,7 @@ import { useDeleteMessage, type Message } from './api';
 import { rowStyle } from './bubble-style';
 import { ForwardDialog } from './forward-dialog';
 import { MessageContent } from './message-content';
+import { OnceMessage } from './once-look';
 import { ReactionBar } from './reaction-bar';
 import { Reactions } from './reactions';
 import { useReact } from './use-react';
@@ -17,6 +18,7 @@ import { useTouch } from './use-touch';
 
 type MessageBubbleProps = {
   conversationId: string;
+  isGroup: boolean;
   person: Card | null;
   message: Message;
   canReact: boolean;
@@ -24,15 +26,15 @@ type MessageBubbleProps = {
   isLastOfGroup: boolean; // the small photo stands only at the last message of a person
 };
 
-export function MessageBubble({ conversationId, person, message, canReact, hasName, isLastOfGroup }: MessageBubbleProps) {
+export function MessageBubble({ conversationId, isGroup, person, message, canReact, hasName, isLastOfGroup }: MessageBubbleProps) {
   const { t } = useTranslation('messages');
   const [isAsking, setIsAsking] = useState(false); // "delete it?"
   const [isForwarding, setIsForwarding] = useState(false);
   const [place, setPlace] = useState<DOMRect | null>(null); // where the row of emojis stands, null = it is closed
   const content = useRef<HTMLDivElement>(null);
   const { mine, hasFailed, press } = useReact(conversationId, message);
-  const { isMine, kind, file, reactions = [], isForwarded } = message;
-  const isGone = (kind === 'POST' && !message.post) || (kind === 'STORY' && !message.story);
+  const { isMine, kind, file, reactions = [], isForwarded, once } = message;
+  const canForward = !once && !(kind === 'POST' && !message.post) && !(kind === 'STORY' && !message.story);
 
   const openBar = () => setPlace(content.current!.firstElementChild!.getBoundingClientRect());
   const touch = useTouch({
@@ -54,7 +56,9 @@ export function MessageBubble({ conversationId, person, message, canReact, hasNa
         <span className="sr-only">{isMine ? t('you') : person?.fullName ?? t('deletedUser')}</span>
         {/* contents: this box only hears the presses, it takes no place in the row */}
         <div ref={content} {...(canReact && touch)} className={`contents ${canReact ? 'max-md:select-none max-md:[-webkit-touch-callout:none]' : ''}`}>
-          <MessageContent content={message} isMine={isMine} />
+          {once
+            ? <OnceMessage conversationId={conversationId} message={message} once={once} isGroup={isGroup} />
+            : <MessageContent content={message} isMine={isMine} />}
         </div>
         {canReact && (
           // On a phone a long press opens the row, so the button is only for screen readers there.
@@ -64,7 +68,7 @@ export function MessageBubble({ conversationId, person, message, canReact, hasNa
           </button>
         )}
         {/* A computer shows these two buttons under the mouse, a phone shows them always. */}
-        {!isGone && (
+        {canForward && (
           <button type="button" aria-haspopup="dialog" aria-label={t('forward.title')} title={t('forward.title')} onClick={() => setIsForwarding(true)}
             className="cursor-pointer self-center rounded-full p-1.5 text-muted hover:text-text focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100">
             <Forward aria-hidden className="size-4" />
