@@ -66,6 +66,7 @@ describe('the edit screen', () => {
     expect(text().value).toBe('Матни кӯҳна');
     expect(tiles()).toEqual(['Сурати 1', 'Видеои 2', 'Сурати 3']);
     expect(screen.getByRole('main').querySelector('img')?.getAttribute('src')).toBe('/api/media/a');
+    await userEvent.click(button('Дидан: Видеои 2'));
     expect(main().getByLabelText('Видео: Видеои 2').getAttribute('src')).toBe('/api/media/b');
   });
 

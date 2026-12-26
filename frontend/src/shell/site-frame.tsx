@@ -24,14 +24,15 @@ export function SiteFrame({ children }: { children: ReactNode }) {
     );
   }
 
-  // Messages need the whole width: a list and a chat side by side.
-  const isWide = pathname.startsWith('/messages');
+  // Messages need the whole width: a list and a chat side by side. The form of a post has the picture and the text side by side.
+  const isForm = /^\/(create(\/reel)?|p\/[^/]+\/edit)$/.test(pathname);
+  const isWide = isForm || pathname.startsWith('/messages');
   return (
     <div className="min-h-dvh md:flex">
       <SideMenu />
 
       <div className="flex min-w-0 flex-1 justify-center gap-16 px-4 pt-4 pb-20 md:pt-8 md:pb-8">
-        <main className={`w-full min-w-0 ${isWide ? 'max-w-[1100px]' : 'max-w-[630px]'}`}>
+        <main className={`w-full min-w-0 ${isForm ? 'max-w-[900px]' : isWide ? 'max-w-[1100px]' : 'max-w-[630px]'}`}>
           <ServerStatusBanner />
           {children}
         </main>

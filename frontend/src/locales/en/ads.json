@@ -13,5 +13,6 @@
     "isPrivate": "Your account is private. Make it public to promote a post.",
     "already": "This post is already an ad.",
     "failed": "It did not work. Try again."
-  }
+  },
+  "choose": "Choose the post that you want to show to more people."
 }

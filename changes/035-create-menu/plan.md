@@ -22,10 +22,10 @@ created: 2026-12-26
 
 ## Tasks
 
-- [ ] T1 — Менюи «Сохтан» · AC: 035-AC1, 035-AC2, 035-AC3 · files: frontend/src/shell/, frontend/src/features/create/, frontend/src/locales/
-- [ ] T2 — Формаи нави пост: холӣ, кашидан, ду сутун, саволи партофтан · AC: 035-AC4, 035-AC5, 035-AC6, 035-AC7 · files: frontend/src/features/post/, frontend/src/features/create/, frontend/src/locales/
-- [ ] T3 — Reels: танҳо як видео · AC: 035-AC8 · files: frontend/src/features/create/, frontend/src/features/post/
-- [ ] T4 — Реклама аз меню: интихоби пости худ · AC: 035-AC9 · files: frontend/src/features/ads/, frontend/src/app/(site)/create/
+- [x] T1 — Менюи «Сохтан» · AC: 035-AC1, 035-AC2, 035-AC3 · files: frontend/src/shell/, frontend/src/features/create/, frontend/src/locales/
+- [x] T2 — Формаи нави пост: холӣ, кашидан, ду сутун, саволи партофтан · AC: 035-AC4, 035-AC5, 035-AC6, 035-AC7 · files: frontend/src/features/post/, frontend/src/features/create/, frontend/src/locales/
+- [x] T3 — Reels: танҳо як видео · AC: 035-AC8 · files: frontend/src/features/create/, frontend/src/features/post/
+- [x] T4 — Реклама аз меню: интихоби пости худ · AC: 035-AC9 · files: frontend/src/features/ads/, frontend/src/app/(site)/create/
 - [ ] T5 — Роҳ дар браузер, README, evidence · AC: 035-AC10 · files: README.md, changes/035-create-menu/evidence.md
 
 ## Coverage matrix
@@ -53,3 +53,5 @@ Must NOT: ҳамаи тестҳои 004 ва 005 мегузаранд; онҳо�
 ## Log
 - 2026-12-26 — сохта шуд.
 - 2026-12-26 — Ормон тасдиқ кард («утверждаю»), бо ҳамаи пешниҳодҳои `[ASSUMPTION]`.
+- 2026-12-26 — фарқ аз D1 ва D2: Reels дар `/create/reel` (на `?type=reel`), меню мисли «Бештар» кушода мешавад, на `FullDialog`.
+- 2026-12-26 — 005-AC19: матн баъди интихоби файли аввал навишта мешавад (қадами 1 дар расми тасдиқшуда танҳо файл дорад). Матни навишташуда бо гирифтани файлҳо гум намешавад.

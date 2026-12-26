@@ -15,7 +15,7 @@ export function FileList({ list }: { list: ReturnType<typeof usePostFiles> }) {
       {files.length === 0 ? (
         <div className="flex min-h-[45dvh] items-center justify-center px-4">
           <EmptyState icon={Images} heading="h2" title={t('create.place')}>
-            <ChooseFiles onChoose={add} />
+            <ChooseFiles onChoose={add} look={mainButton} />
           </EmptyState>
         </div>
       ) : (
@@ -26,27 +26,30 @@ export function FileList({ list }: { list: ReturnType<typeof usePostFiles> }) {
                 onMove={(step) => move(item.key, step)} onRemove={() => remove(item.key)} onRetry={() => retry(item.key)} />
             ))}
           </ul>
-          <ChooseFiles onChoose={add} />
+          <ChooseFiles onChoose={add} look={mainButton} />
         </div>
       )}
     </>
   );
 }
 
-function ChooseFiles({ onChoose }: { onChoose: (files: File[]) => void }) {
+type ChooseFilesProps = { onChoose: (files: File[]) => void; look: string; onlyVideo?: boolean };
+
+export function ChooseFiles({ onChoose, look, onlyVideo }: ChooseFilesProps) {
   const { t } = useTranslation('media');
   return (
-    <label className={`${mainButton} has-disabled:cursor-not-allowed has-disabled:opacity-50 has-focus-visible:outline-2 has-focus-visible:outline-offset-2`}>
+    <label className={`${look} has-disabled:cursor-not-allowed has-disabled:opacity-50 has-focus-visible:outline-2 has-focus-visible:outline-offset-2`}>
       {t('choose')}
-      <FileInput onChoose={onChoose} />
+      <FileInput onChoose={onChoose} onlyVideo={onlyVideo} />
     </label>
   );
 }
 
 /** It is not seen itself: put it into a <label> that looks like a button. */
-export function FileInput({ onChoose }: { onChoose: (files: File[]) => void }) {
+export function FileInput({ onChoose, onlyVideo = false }: { onChoose: (files: File[]) => void; onlyVideo?: boolean }) {
+  const videos = 'video/mp4,video/webm,video/quicktime,.mov';
   return (
-    <input type="file" multiple accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime,.mov" className="sr-only"
+    <input type="file" multiple={!onlyVideo} accept={onlyVideo ? videos : `image/jpeg,image/png,image/webp,${videos}`} className="sr-only"
       onChange={(event) => {
         onChoose([...(event.target.files ?? [])]);
         event.target.value = ''; // the same file can be chosen again
@@ -54,10 +57,10 @@ export function FileInput({ onChoose }: { onChoose: (files: File[]) => void }) {
   );
 }
 
-type ProblemsProps = Pick<ReturnType<typeof usePostFiles>, 'files' | 'refused' | 'isTooMany'>;
+type ProblemsProps = Pick<ReturnType<typeof usePostFiles>, 'files' | 'refused' | 'isTooMany'> & { isReel?: boolean };
 
 /** Why some files were not taken. */
-export function Problems({ files, refused, isTooMany }: ProblemsProps) {
+export function Problems({ files, refused, isTooMany, isReel = false }: ProblemsProps) {
   const { t, i18n } = useTranslation('media');
   const extra = files.length - MAX_FILES; // possible only in an edit: old and new files together
   if (refused.length === 0 && !isTooMany && extra <= 0) return null;
@@ -66,7 +69,7 @@ export function Problems({ files, refused, isTooMany }: ProblemsProps) {
       <CircleAlert aria-hidden className="size-5 shrink-0" />
       <div className="min-w-0 space-y-1 wrap-anywhere">
         {extra > 0 && <p>{t('post:form.tooMany', { max: MAX_FILES, extra })}</p>}
-        {isTooMany && <p>{t('tooMany')}</p>}
+        {isTooMany && <p>{t(isReel ? 'tooManyReel' : 'tooMany')}</p>}
         {refused.map(({ name, error }, i) => (
           <p key={i}>{name}: {t(i18n.exists(`media:errors.${error}`) ? `errors.${error}` : 'errors.UNKNOWN')}</p>
         ))}

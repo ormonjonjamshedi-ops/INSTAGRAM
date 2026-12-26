@@ -81,9 +81,10 @@ describe('the menu', () => {
   ])('[035-AC2] %s opens %s', async (name, path, title) => {
     await open('/');
     await userEvent.click(opener());
-    await userEvent.click(await screen.findByRole('link', { name }));
+    await userEvent.click(await items().findByRole('link', { name }));
     expect(address()).toBe(path);
     expect(isOpen()).toBe(false);
+    expect(opener().getAttribute('aria-current')).toBe(path.startsWith('/create') ? 'page' : null);
     expect(await main().findByRole('heading', { level: 1, name: title })).toBeDefined();
   });
 

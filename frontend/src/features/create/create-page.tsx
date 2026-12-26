@@ -1,15 +1,23 @@
 'use client';
 
-// /create: a new post.
+// /create: a new post. /create/reel: a new reel, that is a post with one video.
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StartLiveLink } from '../lives/start-link';
 import { postPath, useCreatePost } from '../post/api';
 import { PostForm } from '../post/post-form';
 import { reasonOf } from '../post/send-error';
 
-export function CreatePage() {
+export function CreatePage({ isReel = false }: { isReel?: boolean }) {
+  const [number, setNumber] = useState(0);
+  // A new key is a new empty form: the files stop and the text is gone.
+  return <NewPost key={number} isReel={isReel} onDiscard={() => setNumber(number + 1)} />;
+}
+
+export const CreateReelPage = () => <CreatePage isReel />;
+
+function NewPost({ isReel, onDiscard }: { isReel: boolean; onDiscard: () => void }) {
   const { t } = useTranslation('post');
   const router = useRouter();
   const { mutate, isPending, isSuccess, error } = useCreatePost((post) => router.push(postPath(post.id)));
@@ -20,11 +28,9 @@ export function CreatePage() {
   if (isPending || isSuccess) button = t('creating.sending');
 
   return (
-    <>
-      <StartLiveLink />
-      <PostForm title={t('pages:create.title')} button={button} isSending={isPending || isSuccess} onSend={mutate}
-        error={reason === 'badFiles' ? <PerhapsPublished /> : reason && t(`form.${reason}`)} />
-    </>
+    <PostForm title={isReel ? t('creating.reelTitle') : t('pages:create.title')} isReel={isReel} onDiscard={onDiscard}
+      button={button} isSending={isPending || isSuccess} onSend={mutate}
+      error={reason === 'badFiles' ? <PerhapsPublished /> : reason && t(`form.${reason}`)} />
   );
 }
 

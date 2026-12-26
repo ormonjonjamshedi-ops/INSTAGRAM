@@ -24,8 +24,8 @@ export type UploadItem = {
 type Job = { file: File; kind: FileKind; previewUrl: string; stop: AbortController; small?: SmallFile };
 type SmallFile = { file: Blob; width: number; height: number; durationSec?: number };
 
-/** `onlyPhotos`: a video is refused. `maxFiles`: the next ones wait for a free place. */
-export function useUploadList({ onlyPhotos = false, maxFiles = 10 } = {}) {
+/** `onlyPhotos`: a video is refused. `onlyVideos`: a photo is refused. `maxFiles`: the next ones wait for a free place. */
+export function useUploadList({ onlyPhotos = false, onlyVideos = false, maxFiles = 10 } = {}) {
   const [items, setItems] = useState<UploadItem[]>([]);
   const [refused, setRefused] = useState<{ name: string; error: string }[]>([]);
   const [isTooMany, setIsTooMany] = useState(false);
@@ -65,6 +65,7 @@ export function useUploadList({ onlyPhotos = false, maxFiles = 10 } = {}) {
     const kind = await findKind(file).catch(() => null); // the file may be gone already
     if (!isOpen.current) return;
     if (onlyPhotos && kind !== 'photo') return refuse(file.name, 'NOT_PHOTO');
+    if (onlyVideos && kind !== 'video') return refuse(file.name, 'NOT_VIDEO');
     if (!kind) return refuse(file.name, 'FILE_TYPE');
     if (file.size > limits[kind].bytes) return refuse(file.name, limits[kind].error);
     line.current.push({ file, kind });

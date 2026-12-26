@@ -1,6 +1,6 @@
 // All items of the menu, in the order of the computer. Every item has its own page (see src/app/).
 import type { ComponentType } from 'react';
-import { CreateIcon, HeartIcon, HomeIcon, MessagesIcon, ReelsIcon, SearchIcon, type IconProps } from '../shared/ui/icons';
+import { HeartIcon, HomeIcon, MessagesIcon, ReelsIcon, SearchIcon, type IconProps } from '../shared/ui/icons';
 import { ProfileIcon } from './profile-icon';
 
 export type MenuKey =
@@ -15,8 +15,8 @@ export type MenuKey =
 
 export type MenuItem = {
   key: MenuKey; // the name of the text in locales/*/shell.json
-  to?: string; // the address of the page. "More" has no page, it opens a small window
-  icon?: ComponentType<IconProps>; // "More" draws its own icon
+  to?: string; // the address of the page. "Create" and "More" open a small window instead
+  icon?: ComponentType<IconProps>; // those two draw their own icons
 };
 
 export const menuItems: MenuItem[] = [
@@ -25,7 +25,7 @@ export const menuItems: MenuItem[] = [
   { key: 'messages', to: '/messages', icon: MessagesIcon },
   { key: 'search', to: '/search', icon: SearchIcon },
   { key: 'notifications', to: '/notifications', icon: HeartIcon },
-  { key: 'create', to: '/create', icon: CreateIcon },
+  { key: 'create' },
   { key: 'profile', to: '/profile', icon: ProfileIcon },
   { key: 'more' },
 ];

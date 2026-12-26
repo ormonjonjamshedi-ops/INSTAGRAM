@@ -9,6 +9,7 @@ import { useMe } from '../features/auth/use-me';
 import { useMessageCounts } from '../features/messages/api';
 import { useNewCount } from '../features/notifications/api';
 import { profilePath } from '../features/profile/use-profile';
+import { CreateMenu } from './create-menu';
 import { iconStyle, itemStyle, nameStyle } from './item-style';
 import { MenuLogo } from './logo';
 import { menuItems, phoneBottom, type MenuItem, type MenuKey } from './menu';
@@ -34,7 +35,9 @@ export function SideMenu() {
         <ul className="flex md:min-h-0 md:flex-1 md:flex-col">
           {menuItems.map((item) => (
             <li key={item.key} className={`md:max-h-14 md:flex-1 md:py-1 ${placeOf(item.key)}`}>
-              {item.key === 'more' ? <MoreMenu /> : <MenuLink item={item} />}
+              {item.key === 'more' && <MoreMenu />}
+              {item.key === 'create' && <CreateMenu />}
+              {item.to && <MenuLink item={item} />}
             </li>
           ))}
         </ul>
