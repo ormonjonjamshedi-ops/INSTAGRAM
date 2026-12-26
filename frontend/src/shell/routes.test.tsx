@@ -12,6 +12,7 @@ const pages = {
   '/notifications': 'Ҳоло огоҳинома нест',
   '/notifications/requests': 'Ҳоло дархост нест',
   '/create': 'Пости нав',
+  '/live': 'Пахши зинда',
   '/profile': 'anna',
   '/settings/profile': 'Таҳрири профил',
   '/shop/new': 'Барои гузоштани мол аввал «Ман фрӯшанда»-ро дар танзимот фаъол кунед.',

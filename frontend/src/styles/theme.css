@@ -32,6 +32,14 @@
     50% { transform: scale(1.25); }
   }
 
+  /* A heart of the live broadcast goes up and disappears. */
+  --animate-live-heart: live-heart 2.2s ease-out forwards;
+  @keyframes live-heart {
+    0% { transform: translateY(0) scale(0.6); opacity: 0; }
+    15% { transform: translateY(-10%) scale(1.1); opacity: 1; }
+    100% { transform: translateY(-34dvh) scale(1); opacity: 0; }
+  }
+
   /* The comments of a reel come from the bottom. */
   --animate-sheet: sheet 0.25s ease-out;
   @keyframes sheet {

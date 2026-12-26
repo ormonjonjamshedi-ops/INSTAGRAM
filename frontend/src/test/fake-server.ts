@@ -59,6 +59,7 @@ export function startFakeServer(me: Me | null = anna) {
     if (path === 'GET /stories' || path === 'GET /me/stories/archive') return Response.json({ items: [], nextCursor: null });
     if (/^GET \/users\/[^/]+\/stories$/.test(path)) return Response.json({ group: null });
     if (path === 'GET /reels' || path === 'GET /me/liked-reels' || /^GET \/(users|posts)\/[^/]+\/(reels|likes)$/.test(path)) return Response.json({ items: [], nextCursor: null });
+    if (path === 'GET /lives') return Response.json({ enabled: false, items: [] });
     if (path === 'GET /feed') return Response.json({ items: [], nextCursor: null });
     if (/^GET \/users\/[^/]+\/reposts$/.test(path)) return Response.json({ items: [], nextCursor: null });
     if (path === 'GET /products/suggested') return Response.json({ items: [], nextCursor: null });

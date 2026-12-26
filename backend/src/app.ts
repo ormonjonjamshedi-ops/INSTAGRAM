@@ -18,6 +18,8 @@ import { feedRoutes } from './modules/feed/feed.routes.js';
 import { healthRoutes } from './modules/health/health.routes.js';
 import { likeRoutes } from './modules/likes/likes.routes.js';
 import { liveRoutes } from './modules/live/live.routes.js';
+import { livesRoutes } from './modules/lives/lives.routes.js';
+import { createLives } from './modules/lives/lives.service.js';
 import { mediaRoutes } from './modules/media/media.routes.js';
 import { notificationRoutes } from './modules/notifications/notifications.routes.js';
 import { postRoutes, userPostRoutes } from './modules/posts/posts.routes.js';
@@ -31,8 +33,13 @@ import { myStoryRoutes, storyRoutes, userStoryRoutes } from './modules/stories/s
 import { searchRoutes } from './modules/search/search.routes.js';
 import { usersRoutes } from './modules/users/users.routes.js';
 
-/** Without `sendMail` the registration works without the code from the email, and there is no "Forgot password?". Without `calls` there are no calls. */
-export function createApp(db = prisma(), appOrigin = 'http://localhost:5173', sendMail?: SendMail, calls?: Calls): Express {
+/**
+ * Without `sendMail` the registration works without the code from the email, and there is no "Forgot password?".
+ * Without the keys of LiveKit there are no `calls`, and `lives` is off: the site shows no button of the live broadcast.
+ */
+export function createApp(
+  db = prisma(), appOrigin = 'http://localhost:5173', sendMail?: SendMail, calls?: Calls, lives = createLives(db, appOrigin),
+): Express {
   const app = express();
   app.disable('x-powered-by'); // do not tell visitors which framework we use
   app.use('/api', checkOrigin(appOrigin));
@@ -73,6 +80,7 @@ export function createApp(db = prisma(), appOrigin = 'http://localhost:5173', se
   app.use('/api/calls', callRoutes(db, calls));
   app.use('/api/messages', messageRoutes(db));
   app.use('/api/live', liveRoutes(db));
+  app.use('/api/lives', livesRoutes(db, lives));
   app.use('/api/reels', reelRoutes(db));
   app.use('/api/users', userReelRoutes(db));
   app.use('/api/stories', storyRoutes(db));

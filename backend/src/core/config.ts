@@ -2,7 +2,7 @@
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 
-/** The keys of LiveKit, which carries the live video (docs/adr/0007). */
+/** The keys of LiveKit, which carries the live video (docs/adr/0006, docs/adr/0007). */
 export type LiveKitConfig = { url: string; apiKey: string; apiSecret: string };
 
 export type Config = {
@@ -10,7 +10,7 @@ export type Config = {
   port: number;
   appOrigin: string; // the address of the site, for example http://localhost:5173
   mail?: { apiKey: string; from: string }; // Brevo; without it the registration asks for no email code
-  liveKit?: LiveKitConfig; // without it there are no calls
+  liveKit?: LiveKitConfig; // without it there are no calls and no live broadcasts
   demoPassword?: string; // the password of the demo people; without it there are no demo people
 };
 

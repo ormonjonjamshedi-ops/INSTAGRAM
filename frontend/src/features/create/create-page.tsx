@@ -4,6 +4,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
+import { StartLiveLink } from '../lives/start-link';
 import { postPath, useCreatePost } from '../post/api';
 import { PostForm } from '../post/post-form';
 import { reasonOf } from '../post/send-error';
@@ -19,8 +20,11 @@ export function CreatePage() {
   if (isPending || isSuccess) button = t('creating.sending');
 
   return (
-    <PostForm title={t('pages:create.title')} button={button} isSending={isPending || isSuccess} onSend={mutate}
-      error={reason === 'badFiles' ? <PerhapsPublished /> : reason && t(`form.${reason}`)} />
+    <>
+      <StartLiveLink />
+      <PostForm title={t('pages:create.title')} button={button} isSending={isPending || isSuccess} onSend={mutate}
+        error={reason === 'badFiles' ? <PerhapsPublished /> : reason && t(`form.${reason}`)} />
+    </>
   );
 }
 

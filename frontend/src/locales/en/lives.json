@@ -1,0 +1,43 @@
+{
+  "title": "Live video",
+  "live": "LIVE",
+  "me": "My picture",
+  "of": "Live video of {{name}}",
+  "start": "Start",
+  "starting": "Starting…",
+  "end": "End",
+  "ended": "The live video has ended",
+  "again": "New live video",
+  "endOld": "End the previous one",
+  "link": "Link to watch:",
+  "connecting": "Connecting…",
+  "own": "This is your own live video.",
+  "retry": "Try again",
+  "camera": {
+    "asking": "Allow the camera and the microphone",
+    "unsupported": "This browser cannot open the camera. Open the site with https in a new browser.",
+    "denied": "The camera or the microphone is not allowed. Allow it in the browser settings and try again.",
+    "missing": "No camera or microphone was found.",
+    "busy": "The camera did not open. Another program may be using it."
+  },
+  "errors": {
+    "failed": "Could not connect. Check the internet and try again.",
+    "already": "You already have a live video.",
+    "endFailed": "The live video did not end. Try again.",
+    "full": "No free seats: 5 people are already watching.",
+    "unavailable": "The video service does not answer now. Try a little later.",
+    "timeout": "The video did not open. The network may block it. Try another internet connection.",
+    "lost": "The connection was lost, and the live video has ended."
+  },
+  "viewers": "Viewers:",
+  "heart": "Send a heart",
+  "sound": "Turn the sound on",
+  "elsewhere": "You opened this live video in another place.",
+  "chat": {
+    "title": "Comments of the live video",
+    "empty": "No comments yet",
+    "field": "Write a comment",
+    "send": "Send",
+    "failed": "The comment was not sent. Try again."
+  }
+}

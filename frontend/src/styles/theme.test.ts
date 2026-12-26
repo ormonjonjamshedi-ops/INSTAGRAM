@@ -50,7 +50,8 @@ describe('colours', () => {
     const src = join(import.meta.dirname, '..');
     const files = readdirSync(src, { recursive: true, encoding: 'utf8' }).filter((f) => /(?<!\.test)\.tsx?$/.test(f));
     const red = files.filter((f) => /-like\b(?!-)|--like/.test(readFileSync(join(src, f), 'utf8').replaceAll('animate-like', '')));
-    expect(red.map((f) => f.replaceAll('\\', '/'))).toEqual(['features/likes/heart-button.tsx']);
+    // The flying hearts of a live broadcast (018-AC17) are likes too.
+    expect(red.map((f) => f.replaceAll('\\', '/'))).toEqual(['features/likes/heart-button.tsx', 'features/lives/live-frame.tsx']);
   });
 
   it('[001-AC21] components use only the tokens, never their own colours', () => {

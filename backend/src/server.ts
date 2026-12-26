@@ -8,13 +8,17 @@ import { createCallRooms } from './modules/calls/call-rooms.js';
 import { createCalls, startCalls } from './modules/calls/calls.service.js';
 import { startOnceCleaner } from './modules/conversations/once.service.js';
 import { startLive } from './modules/live/live.server.js';
+import { createLives } from './modules/lives/lives.service.js';
+import { startSweeper } from './modules/lives/lives.sweeper.js';
+import { createVideoRooms } from './modules/lives/video-rooms.js';
 import { startCleaner } from './modules/media/media.cleaner.js';
 
 try {
   loadEnvFile();
   const config = loadConfig(process.env);
   const calls = config.liveKit && createCalls(prisma(), createCallRooms(config.liveKit, config.appOrigin));
-  const app = createApp(prisma(), config.appOrigin, config.mail && brevoMail(config.mail), calls);
+  const lives = createLives(prisma(), config.appOrigin, config.liveKit && createVideoRooms(config.liveKit));
+  const app = createApp(prisma(), config.appOrigin, config.mail && brevoMail(config.mail), calls, lives);
 
   const server = app.listen(config.port, (error) => {
     // Express also calls this function when the server could not start.
@@ -32,6 +36,7 @@ try {
     startCleaner(prisma());
     if (calls) startCalls(calls);
     startOnceCleaner(prisma());
+    startSweeper(lives);
     if (config.demoPassword) void startDemo(prisma(), config.demoPassword); // the server works while the data is being added
   });
   startLive(server, prisma(), config.appOrigin);
