@@ -2,7 +2,7 @@
 import { Heart } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 
-/** The big heart that appears for a moment after two presses on a reel. */
+/** The big heart that appears for a moment after two presses on a post or a reel. */
 export const BigHeart = () => <Heart className="size-28 animate-big-heart fill-current text-like" />;
 
 /** Beside a person who likes my story. */

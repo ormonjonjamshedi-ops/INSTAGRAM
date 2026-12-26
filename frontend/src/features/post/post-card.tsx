@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Avatar } from '../../shared/ui/avatar';
+import { useLike } from '../likes/api';
 import { profilePath } from '../profile/use-profile';
 import { postDate, postPath, type PostView } from './api';
 import { Carousel } from './carousel';
@@ -19,6 +20,7 @@ type PostCardProps = {
 
 export function PostCard({ post, children, footer, hasComments = false }: PostCardProps) {
   const { author } = post;
+  const like = useLike(post);
   return (
     <article className="mx-auto w-full max-w-[470px]">
       {children}
@@ -32,8 +34,9 @@ export function PostCard({ post, children, footer, hasComments = false }: PostCa
         </Link>
         {!post.viewer.isOwner && <ReportButton postId={post.id} />}
       </header>
-      <Carousel files={post.media} />
-      <PostActions post={post} hasComments={hasComments} />
+      {/* Two presses never take the like away: only the heart button does. */}
+      <Carousel files={post.media} onLike={() => { if (!post.viewer.liked) like.press(); }} />
+      <PostActions post={post} like={like} hasComments={hasComments} />
       {post.product && <ProductInfo post={post} product={post.product} />}
       {post.caption && <p className="text-sm wrap-anywhere whitespace-pre-line"><LinkedText text={post.caption} hashtags={post.hashtags} /></p>}
       {footer}
