@@ -64,7 +64,7 @@ WebSocket        + { type: 'typing', conversationId, userId }
 - [x] T3 — Фиристодан ба дигарӣ · AC: 033-AC8, 033-AC9, 033-AC10, 033-AC16 · files: backend/prisma/, backend/src/modules/conversations/, backend/tests/messages-more.test.ts, frontend/src/features/messages/, frontend/src/locales/
 - [x] T4 — «1 бор», сервер: фиристодан, кушодан, нест кардани файл · AC: 033-AC9, 033-AC12, 033-AC13, 033-AC14, 033-AC15 · files: backend/prisma/, backend/src/modules/conversations/, backend/src/modules/media/, backend/tests/once.test.ts
 - [x] T5 — «1 бор», сайт: интихоб, «Дидан», «Дида шуд» · AC: 033-AC11, 033-AC12, 033-AC13, 033-AC15, 033-AC16 · files: frontend/src/features/messages/, frontend/src/locales/
-- [ ] T6 — Роҳ дар браузер бо се корбар, се забон, равшан ва торик, 360 px; README ва evidence · AC: 033-AC1, 033-AC4, 033-AC6, 033-AC8, 033-AC13, 033-AC17 · files: README.md, changes/033-messages-more/evidence.md
+- [x] T6 — Роҳ дар браузер бо се корбар, се забон, равшан ва торик, 360 px; README ва evidence · AC: 033-AC1, 033-AC4, 033-AC6, 033-AC8, 033-AC13, 033-AC17 · files: README.md, changes/033-messages-more/evidence.md
 
 ## Coverage matrix
 

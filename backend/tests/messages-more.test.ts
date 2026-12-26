@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { db, newUser, png, upload, uploadVideo, type TestUser } from './support/people.js';
 import { box, counts, follow, messages, open, see, send, setPrivate, write } from './support/talk.js';
+import { sound, uploadVoice } from './support/voice.js';
 
 let anna: TestUser;
 let bobur: TestUser;
@@ -171,6 +172,15 @@ describe('forwarding', () => {
     await send(anna, from, { storyId: story.id, text: 'nice' }).expect(201);
     await forward(anna, to, (await newest(anna, from)).id).expect(201);
     expect(await newest(vera, to)).toMatchObject({ kind: 'STORY', text: 'nice', story: { id: story.id }, isForwarded: true });
+  });
+
+  it('[033-AC8] a voice', async () => {
+    const { from, to } = await twoTalks();
+    const source = await file(bobur, from, (await uploadVoice(bobur, await sound('webm', 2)).expect(201)).body.media.id);
+    await forward(anna, to, source.id).expect(201);
+    const got = await newest(vera, to);
+    expect(got.file).toMatchObject({ kind: 'AUDIO', durationSec: source.file.durationSec });
+    await vera.get(got.file.url).expect(200);
   });
 
   it('[033-AC8] works in a group, and the same request sent twice writes one message', async () => {
