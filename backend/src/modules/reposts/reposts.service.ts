@@ -19,6 +19,7 @@ export async function repostPost(db: PrismaClient, myId: string, postId: string)
       WHERE "Post"."id" = ${postId} FOR SHARE`;
     if (!author) throw new AppError(404, 'NOT_FOUND'); // пост удалили только что
     if (author.id === myId || author.isPrivate) throw new AppError(403, 'CANNOT_REPOST');
+    if ((await tx.product.count({ where: { postId } })) > 0) throw new AppError(403, 'CANNOT_REPOST'); // товар живёт только у продавца
     // skipDuplicates: два нажатия в один момент дают один репост.
     await tx.repost.createMany({ data: { userId: myId, postId }, skipDuplicates: true });
   });

@@ -3,6 +3,8 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type QueryClie
 import { api, ApiError } from '../../shared/api/client';
 
 export type PostFile = { id: string; kind: 'IMAGE' | 'VIDEO'; url: string; width: number; height: number };
+/** The price is in hundredths: 12.50 is 1250. */
+export type Product = { title: string; priceCents: number; currency: 'TJS' | 'RUB' | 'USD'; isSold: boolean };
 export type PostView = {
   id: string;
   author: { id: string; username: string; fullName: string; avatarUrl: string | null };
@@ -13,6 +15,7 @@ export type PostView = {
   editedAt: string | null;
   counts: { likes: number; comments: number; reposts: number };
   viewer: { liked: boolean; saved: boolean; reposted: boolean; canRepost: boolean; isOwner: boolean };
+  product?: Product; // only when it is a thing for sale
 };
 
 export const postPath = (id: string) => `/p/${id}`;
@@ -45,7 +48,7 @@ export function usePostToEdit(id: string) {
   });
 }
 
-type Page = { items: PostView[]; nextCursor: string | null };
+export type PostPart = { items: PostView[]; nextCursor: string | null };
 
 /** The posts of a person. */
 export const useUserPosts = (username: string) => usePostList(['user', username, 'posts'], `/users/${username}/posts`);
@@ -54,7 +57,7 @@ export const useUserPosts = (username: string) => usePostList(['user', username,
 export function usePostList(queryKey: string[], path: string) {
   return useInfiniteQuery({
     queryKey,
-    queryFn: ({ pageParam }) => api<Page>(`${path}?limit=10${pageParam && `&cursor=${pageParam}`}`),
+    queryFn: ({ pageParam }) => api<PostPart>(`${path}?limit=10${pageParam && `&cursor=${pageParam}`}`),
     initialPageParam: '',
     getNextPageParam: (page) => page.nextCursor,
     retry: false,
@@ -88,7 +91,7 @@ export function useSavePost(id: string, onSaved: () => void) {
 }
 
 /** The answer of the server is the newest look of the post. Lists that contain it are asked again. */
-function showPost(client: QueryClient, post: PostView) {
+export function showPost(client: QueryClient, post: PostView) {
   client.setQueryData(['post', post.id], post);
   void client.invalidateQueries({ queryKey: ['user'] });
   void client.invalidateQueries({ queryKey: ['feed'] });

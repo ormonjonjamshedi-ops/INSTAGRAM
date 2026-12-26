@@ -20,6 +20,7 @@ import { notificationRoutes } from './modules/notifications/notifications.routes
 import { postRoutes, userPostRoutes } from './modules/posts/posts.routes.js';
 import { meRoutes } from './modules/users/me.routes.js';
 import { likedReelRoutes, reelRoutes, userReelRoutes } from './modules/reels/reels.routes.js';
+import { productRoutes, sellerRoutes, userProductRoutes } from './modules/products/products.routes.js';
 import { reportRoutes } from './modules/reports/reports.routes.js';
 import { repostRoutes, userRepostRoutes } from './modules/reposts/reposts.routes.js';
 import { mySavedRoutes, saveRoutes } from './modules/saves/saves.routes.js';
@@ -46,6 +47,7 @@ export function createApp(db = prisma(), appOrigin = 'http://localhost:5173', se
   app.use('/api/me/notifications', notificationRoutes(db));
   app.use('/api/me/privacy', privacyRoutes(db));
   app.use('/api/me/liked-reels', likedReelRoutes(db));
+  app.use('/api/me/seller', sellerRoutes(db));
   app.use('/api/me/saved', mySavedRoutes(db));
   app.use('/api/users', followRoutes(db)); // стоит раньше usersRoutes: suggestions здесь не имя человека
   app.use('/api/users', blockRoutes(db));
@@ -56,6 +58,8 @@ export function createApp(db = prisma(), appOrigin = 'http://localhost:5173', se
   app.use('/api/posts', saveRoutes(db));
   app.use('/api/posts', postCommentRoutes(db));
   app.use('/api/posts', postRoutes(db));
+  app.use('/api/products', productRoutes(db));
+  app.use('/api/users', userProductRoutes(db));
   app.use('/api/comments', commentRoutes(db));
   app.use('/api/users', userPostRoutes(db));
   app.use('/api/search', searchRoutes(db));

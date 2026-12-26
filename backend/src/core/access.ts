@@ -47,6 +47,9 @@ export const visiblePosts = (viewerId: string): Prisma.PostWhereInput => ({
   ],
 });
 
+/** A list of usual posts. A product of the shop has its own places: the profile and the feed (034). */
+export const onlyPosts = { product: { is: null } } satisfies Prisma.PostWhereInput;
+
 /** May I see this post? A missing post is also false: a stranger does not learn that a hidden post exists. */
 export async function canViewPost(db: PrismaClient, viewerId: string, postId: string): Promise<boolean> {
   const post = await db.post.findFirst({ where: { AND: [{ id: postId }, visiblePosts(viewerId)] }, select: { id: true } });

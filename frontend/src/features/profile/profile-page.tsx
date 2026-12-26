@@ -1,7 +1,7 @@
 'use client';
 
 // /u/<username>: the profile of any person. My own one also has "Edit profile" and the saved posts.
-import { Bookmark, CircleAlert, Clapperboard, Grid3x3, Heart, LoaderCircle, Lock, Repeat2 } from 'lucide-react';
+import { Bookmark, CircleAlert, Clapperboard, Grid3x3, Heart, LoaderCircle, Lock, Repeat2, Store } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
@@ -15,6 +15,7 @@ import { PrivateAccount } from '../follow/private-account';
 import { PostGrid, ReelGrid } from '../post/post-grid';
 import { LikedReels } from '../reels/liked-reels';
 import { RepostedPosts } from '../reposts/reposted-posts';
+import { ProductGrid } from '../shop/product-grid';
 import { MessageButton } from '../messages/message-button';
 import { ProfilePhoto } from '../stories/profile-photo';
 import { SavedPosts } from '../saves/saved-posts';
@@ -86,7 +87,7 @@ function ProfileView({ profile }: { profile: Profile }) {
           )}
         </div>
       </header>
-      {profile.canViewContent ? <ProfileTabs username={profile.username} isMe={profile.isMe} /> : <PrivateAccount />}
+      {profile.canViewContent ? <ProfileTabs username={profile.username} isMe={profile.isMe} isSeller={profile.isSeller ?? false} /> : <PrivateAccount />}
     </>
   );
 }
@@ -94,14 +95,16 @@ function ProfileView({ profile }: { profile: Profile }) {
 const allTabs = [
   { key: 'posts', icon: Grid3x3 },
   { key: 'reels', icon: Clapperboard },
+  { key: 'shop', icon: Store },
   { key: 'reposts', icon: Repeat2 },
   { key: 'saved', icon: Bookmark },
   { key: 'liked', icon: Heart },
 ] as const;
 
-function ProfileTabs({ username, isMe }: { username: string; isMe: boolean }) {
+function ProfileTabs({ username, isMe, isSeller }: { username: string; isMe: boolean; isSeller: boolean }) {
   const { t } = useTranslation('profile');
-  const tabs = allTabs.filter((tab) => (tab.key !== 'saved' && tab.key !== 'liked') || isMe); // only I see what I have saved and liked
+  const isShown = { posts: true, reels: true, shop: isSeller, reposts: true, saved: isMe, liked: isMe }; // only I see what I have saved and liked
+  const tabs = allTabs.filter((tab) => isShown[tab.key]);
   const [openTab, setOpenTab] = useState<(typeof allTabs)[number]>(allTabs[0]);
 
   return (
@@ -115,7 +118,7 @@ function ProfileTabs({ username, isMe }: { username: string; isMe: boolean }) {
               onClick={() => setOpenTab(tab)}
               className={`-mt-px flex flex-1 cursor-pointer items-center justify-center gap-2 border-t py-3 text-xs font-semibold ${isOpen ? 'border-text' : 'border-transparent text-muted'}`}>
               <Icon aria-hidden className="size-5 md:size-4" />
-              {/* Five names have no place on a phone. */}
+              {/* So many names have no place on a phone. */}
               <span className="sr-only md:not-sr-only">{t(`tabs.${tab.key}`)}</span>
             </button>
           );
@@ -124,6 +127,7 @@ function ProfileTabs({ username, isMe }: { username: string; isMe: boolean }) {
       <div id="profile-panel" role="tabpanel" aria-label={t(`tabs.${openTab.key}`)}>
         {openTab.key === 'posts' && <PostGrid username={username} />}
         {openTab.key === 'reels' && <ReelGrid username={username} />}
+        {openTab.key === 'shop' && <ProductGrid username={username} isMe={isMe} />}
         {openTab.key === 'reposts' && <RepostedPosts username={username} />}
         {openTab.key === 'saved' && <SavedPosts />}
         {openTab.key === 'liked' && <LikedReels />}

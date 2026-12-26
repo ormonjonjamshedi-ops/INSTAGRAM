@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { profilePath } from '../profile/use-profile';
+import { SoldButton } from '../shop/product-info';
 import { postPath, useDeletePost, type PostView } from './api';
 import { DeleteQuestion } from './delete-question';
 
@@ -24,20 +25,23 @@ export function OwnerActions({ post }: { post: PostView }) {
 
   if (isAsking) {
     return (
-      <DeleteQuestion question={t('deleting.question')} yes={t('deleting.yes')} cancel={t('deleting.cancel')}
+      <DeleteQuestion question={t(post.product ? 'shop:deleteQuestion' : 'deleting.question')} yes={t('deleting.yes')} cancel={t('deleting.cancel')}
         error={isError && t('deleting.failed')} isPending={isPending} onYes={() => mutate()} onCancel={cancel} />
     );
   }
   return (
-    <div className="flex gap-2">
-      <Link href={`${postPath(post.id)}/edit`} className={button}>
-        <Pencil aria-hidden className="size-4" />
-        {t('editing.open')}
-      </Link>
-      <button type="button" onClick={() => setIsAsking(true)} className={button}>
-        <Trash2 aria-hidden className="size-4" />
-        {t('deleting.open')}
-      </button>
-    </div>
+    <>
+      {post.product && <SoldButton id={post.id} isSold={post.product.isSold} />}
+      <div className="flex gap-2">
+        <Link href={post.product ? `/shop/${post.id}/edit` : `${postPath(post.id)}/edit`} className={button}>
+          <Pencil aria-hidden className="size-4" />
+          {t('editing.open')}
+        </Link>
+        <button type="button" onClick={() => setIsAsking(true)} className={button}>
+          <Trash2 aria-hidden className="size-4" />
+          {t('deleting.open')}
+        </button>
+      </div>
+    </>
   );
 }
