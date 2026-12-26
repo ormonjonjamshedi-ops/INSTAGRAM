@@ -61,6 +61,7 @@ export function startFakeServer(me: Me | null = anna) {
     if (path === 'GET /feed') return Response.json({ items: [], nextCursor: null });
     if (/^GET \/users\/[^/]+\/reposts$/.test(path)) return Response.json({ items: [], nextCursor: null });
     if (path === 'GET /products/suggested') return Response.json({ items: [], nextCursor: null });
+    if (path === 'GET /ads') return Response.json({ items: [], nextCursor: null });
     if (path === 'GET /me/blocked') return Response.json({ items: [], nextCursor: null });
     if (path === 'GET /me/saved') return Response.json({ items: [], nextCursor: null });
     if (what === 'PATCH /me') Object.assign((state.me = { ...state.me }), body);
