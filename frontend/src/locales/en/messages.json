@@ -146,5 +146,6 @@
       "MISSED": "Missed call from {{name}}",
       "MISSED_mine": "Nobody answered your call"
     }
-  }
+  },
+  "product": "Product"
 }

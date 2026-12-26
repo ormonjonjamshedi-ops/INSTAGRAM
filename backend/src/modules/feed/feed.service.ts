@@ -1,5 +1,5 @@
 // Лента: сначала посты и репосты моего круга, потом посты открытых аккаунтов. Каждый пост один раз.
-import { notBlocked, visiblePosts } from '../../core/access.js';
+import { notBlocked, onlyPosts, visiblePosts } from '../../core/access.js';
 import { mediaUrl } from '../../core/media-url.js';
 import type { Place } from '../../core/page.js';
 import type { Prisma, PrismaClient } from '../../generated/prisma/client.js';
@@ -34,7 +34,7 @@ async function followingRows(db: PrismaClient, myId: string, after: Place | null
   const circle = circleOf(myId);
   const [posts, reposts] = await Promise.all([
     db.post.findMany({
-      where: { author: circle, ...olderThan(after) },
+      where: { author: circle, ...onlyPosts, ...olderThan(after) },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take,
       select: { id: true, createdAt: true },
@@ -64,6 +64,7 @@ async function suggestedRows(db: PrismaClient, myId: string, after: Place | null
   const posts = await db.post.findMany({
     where: {
       author: { ...notBlocked(myId), isPrivate: false, NOT: circle },
+      ...onlyPosts,
       reposts: { none: { user: circle } }, // такой пост уже был выше как репост
       ...olderThan(after),
     },

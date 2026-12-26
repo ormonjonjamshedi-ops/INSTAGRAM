@@ -1,7 +1,7 @@
 // Лента: запрос к серверу и изменение поста, который в ней уже виден.
 import { useInfiniteQuery, type InfiniteData, type QueryClient } from '@tanstack/react-query';
 import { api } from '../../shared/api/client';
-import type { PostView } from '../post/api';
+import type { PostPart, PostView } from '../post/api';
 
 export type FeedItem = {
   key: string;
@@ -23,6 +23,10 @@ export function useFeed() {
 
 /** Меняет один пост в ленте сразу, не дожидаясь нового ответа сервера. */
 export function changeInFeed(client: QueryClient, postId: string, change: (post: PostView) => PostView) {
+  client.setQueryData<InfiniteData<PostPart>>(['feed', 'products'], (data) => data && {
+    ...data,
+    pages: data.pages.map((part) => ({ ...part, items: part.items.map((post) => (post.id === postId ? change(post) : post)) })),
+  });
   client.setQueryData<InfiniteData<FeedPart>>(['feed'], (data) => data && {
     ...data,
     pages: data.pages.map((part) => ({

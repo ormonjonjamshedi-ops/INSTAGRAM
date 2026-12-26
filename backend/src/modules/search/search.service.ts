@@ -1,5 +1,5 @@
 // Search: people, hashtags, the posts of a hashtag, and the popular posts (Explore).
-import { blockedWith, openTo } from '../../core/access.js';
+import { blockedWith, onlyPosts, openTo } from '../../core/access.js';
 import { mediaUrl } from '../../core/media-url.js';
 import { makeCursor, type Page } from '../../core/page.js';
 import { Prisma, type PrismaClient } from '../../generated/prisma/client.js';
@@ -53,7 +53,7 @@ async function toPeople(db: PrismaClient, myId: string, ids: string[]) {
 }
 
 /** The posts that search may show me. A save or a repost does not help here, unlike in visiblePosts (R-065). */
-const foundBy = (myId: string): Prisma.PostWhereInput => ({ author: openTo(myId) });
+const foundBy = (myId: string): Prisma.PostWhereInput => ({ author: openTo(myId), ...onlyPosts });
 
 /** Hashtags that start with the text. The number counts only the posts I may see, and a tag without them is not shown. */
 export async function findTags(db: PrismaClient, myId: string, text: string) {
@@ -94,6 +94,7 @@ export async function listExplore(db: PrismaClient, myId: string) {
   const rows = await db.$queryRaw<{ id: string }[]>`
     SELECT "Post"."id" FROM "Post" JOIN "User" ON "User"."id" = "Post"."authorId"
     WHERE NOT "User"."isPrivate" AND NOT ${blockedWith(myId, Prisma.sql`"User"."id"`)}
+      AND NOT EXISTS (SELECT 1 FROM "Product" WHERE "postId" = "Post"."id")
     ORDER BY (SELECT count(*) FROM "PostLike" WHERE "postId" = "Post"."id")
            + (SELECT count(*) FROM "Comment" WHERE "postId" = "Post"."id") DESC,
       "Post"."createdAt" DESC, "Post"."id" DESC

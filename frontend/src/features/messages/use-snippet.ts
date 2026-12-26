@@ -15,6 +15,7 @@ export function useSnippet() {
 }
 
 function nameOf({ kind, file, post }: Message) {
+  if (kind === 'POST' && post?.product) return 'product';
   if (kind === 'POST') return post?.isReel ? 'reel' : 'post';
   if (kind === 'STORY') return 'story';
   if (file?.kind === 'AUDIO') return 'voice';

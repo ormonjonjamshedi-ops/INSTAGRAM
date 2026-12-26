@@ -1,5 +1,5 @@
 // What a user can do with his own account, and what others see of it.
-import { canViewContent } from '../../core/access.js';
+import { canViewContent, onlyPosts } from '../../core/access.js';
 import { meFields, toMe, type Me } from '../../core/auth.js';
 import { AppError } from '../../core/errors.js';
 import { mediaUrl } from '../../core/media-url.js';
@@ -73,12 +73,12 @@ export async function getProfile(db: PrismaClient, viewerId: string, typedName: 
   const user = username === undefined ? null : await db.user.findUnique({
     where: { username },
     select: {
-      id: true, username: true, fullName: true, bio: true, avatarId: true, phone: true, phoneVisible: true, isPrivate: true,
+      id: true, username: true, fullName: true, bio: true, avatarId: true, phone: true, phoneVisible: true, isPrivate: true, isSeller: true,
       blocked: { where: { blockedId: viewerId }, select: { blockedId: true } }, // has he blocked me?
       blockedBy: { where: { blockerId: viewerId }, select: { blockerId: true } }, // have I blocked him?
       followers: { where: { followerId: viewerId }, select: { status: true } }, // моя подписка на этого человека
       _count: {
-        select: { posts: true, followers: { where: { status: 'ACCEPTED' } }, following: { where: { status: 'ACCEPTED' } } },
+        select: { posts: { where: onlyPosts }, followers: { where: { status: 'ACCEPTED' } }, following: { where: { status: 'ACCEPTED' } } },
       },
     },
   });
@@ -89,7 +89,7 @@ export async function getProfile(db: PrismaClient, viewerId: string, typedName: 
   if (blockedBy.length > 0) {
     // Only what the button "Unblock" needs.
     return {
-      ...open, bio: '', isPrivate: false, avatarUrl: mediaUrl(avatarId), phone: null, counts: { posts: 0, followers: 0, following: 0 },
+      ...open, bio: '', isPrivate: false, isSeller: false, avatarUrl: mediaUrl(avatarId), phone: null, counts: { posts: 0, followers: 0, following: 0 },
       isMe: false, followState: 'none' as const, canViewContent: false, isBlocked: true,
     };
   }

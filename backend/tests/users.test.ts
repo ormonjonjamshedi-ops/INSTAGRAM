@@ -100,7 +100,7 @@ describe('profile', () => {
 
     expect(await profile(bobur, 'anna')).toEqual({
       id: anna.id, username: 'anna', fullName: 'Name anna', bio: 'Салом', avatarUrl: `/api/media/${avatar}`, phone: null,
-      counts: { posts: 2, followers: 2, following: 1 }, isMe: false, followState: 'following', isPrivate: false, canViewContent: true, isBlocked: false,
+      counts: { posts: 2, followers: 2, following: 1 }, isMe: false, followState: 'following', isPrivate: false, isSeller: false, canViewContent: true, isBlocked: false,
     });
     expect((await profile(anna, 'anna')).isMe).toBe(true);
   });
@@ -163,7 +163,7 @@ describe('profile', () => {
     await anna.patch('/api/me', { birthDate: '2000-01-01' });
     const seen = await profile(bobur, 'anna');
     expect(Object.keys(seen).sort()).toEqual(
-      ['avatarUrl', 'bio', 'canViewContent', 'counts', 'followState', 'fullName', 'id', 'isBlocked', 'isMe', 'isPrivate', 'phone', 'username']);
+      ['avatarUrl', 'bio', 'canViewContent', 'counts', 'followState', 'fullName', 'id', 'isBlocked', 'isMe', 'isPrivate', 'isSeller', 'phone', 'username']);
   });
 });
 

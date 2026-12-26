@@ -62,7 +62,7 @@ describe('blocking', () => {
     const { profile } = (await anna.get('/api/users/bobur').expect(200)).body;
     expect(profile).toEqual({
       id: bobur.id, username: 'bobur', fullName: 'Name bobur', avatarUrl: expect.stringContaining('/api/media/'),
-      bio: '', phone: null, isPrivate: false, counts: { posts: 0, followers: 0, following: 0 },
+      bio: '', phone: null, isPrivate: false, isSeller: false, counts: { posts: 0, followers: 0, following: 0 },
       isMe: false, followState: 'none', canViewContent: false, isBlocked: true,
     });
     await anna.get(profile.avatarUrl).expect(200);
