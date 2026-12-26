@@ -89,7 +89,7 @@ function Tile({ post, showAuthor, isReel }: { post: PostView; showAuthor: boolea
           {product.isSold && <span className="rounded-full bg-bg px-2 py-0.5 font-semibold">{t('shop:sold')}</span>}
           <span aria-hidden className="max-w-full rounded-lg bg-bg px-2 py-0.5">
             <span className="block truncate">{product.title}</span>
-            <b className="block truncate">{priceText(product)}</b>
+            <b className="block wrap-anywhere">{priceText(product)}</b>
           </span>
         </span>
       )}
