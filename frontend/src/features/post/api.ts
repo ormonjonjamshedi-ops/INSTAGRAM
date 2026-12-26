@@ -16,6 +16,7 @@ export type PostView = {
   counts: { likes: number; comments: number; reposts: number };
   viewer: { liked: boolean; saved: boolean; reposted: boolean; canRepost: boolean; isOwner: boolean };
   product?: Product; // only when it is a thing for sale
+  ad?: { endsAt: string }; // only in my own post, while it is an ad
 };
 
 export const postPath = (id: string) => `/p/${id}`;

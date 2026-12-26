@@ -17,7 +17,7 @@ export type ReelView = {
 const MAX_LIKED_BY = 3;
 
 /** The first file of a post has position 0, so a post with a second file always has a bigger one. */
-const onlyVideo: Prisma.PostWhereInput = {
+export const onlyVideo: Prisma.PostWhereInput = {
   media: { some: { kind: 'VIDEO' }, none: { OR: [{ kind: 'IMAGE' }, { position: { gt: 0 } }] } },
 };
 const reelsFor = (viewerId: string): Prisma.PostWhereInput => ({ AND: [onlyVideo, visiblePosts(viewerId)] });
@@ -102,7 +102,8 @@ function cut(rows: Place[], limit: number) {
   return { ids: shown.map((row) => row.id), nextCursor: rows.length > limit && last ? makeCursor(last) : null };
 }
 
-async function toReelViews(db: PrismaClient, myId: string, ids: string[]): Promise<ReelView[]> {
+/** It does NOT check rights, like toPostViews. */
+export async function toReelViews(db: PrismaClient, myId: string, ids: string[]): Promise<ReelView[]> {
   const [posts, authors, likes] = await Promise.all([
     toPostViews(db, myId, ids),
     db.user.findMany({

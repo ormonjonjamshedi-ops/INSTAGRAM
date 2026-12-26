@@ -4,6 +4,7 @@ import { Fragment, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { quietButton } from '../../shared/ui/button-style';
 import { EmptyState } from '../../shared/ui/empty-state';
+import { adAfter, adsFor, useEnough, useFeedAds } from '../ads/api';
 import type { PostView } from '../post/api';
 import { PostCard } from '../post/post-card';
 import { useSuggestedProducts } from '../shop/api';
@@ -12,10 +13,14 @@ import { useFeed, type FeedItem } from './api';
 const POSTS_BEFORE_PRODUCT = 5;
 
 export function Feed() {
-  const { t } = useTranslation(['feed', 'shell', 'shop']);
+  const { t } = useTranslation(['feed', 'shell', 'shop', 'ads']);
   const { data, error, isFetching, isFetchingNextPage, isFetchNextPageError, hasNextPage, fetchNextPage, refetch } = useFeed();
   const items = withoutRepeats(data?.pages.flatMap((part) => part.items) ?? []);
-  const products = useProducts(Math.floor(items.length / POSTS_BEFORE_PRODUCT));
+  // When the goods or the ads have ended, or the server gives none, the feed goes on without them.
+  const goodsNeeded = Math.floor(items.length / POSTS_BEFORE_PRODUCT);
+  const products = useEnough(useSuggestedProducts(goodsNeeded > 0), goodsNeeded, idOf);
+  const adsNeeded = adsFor(items.length);
+  const ads = useEnough(useFeedAds(adsNeeded > 0), adsNeeded, idOf);
   const firstSuggested = items.find((item) => item.section === 'suggested');
 
   if (data && items.length === 0) return <EmptyState icon={Camera} title={t('shell:home.empty')} />;
@@ -32,7 +37,9 @@ export function Feed() {
               </p>
             )}
           </PostCard>
-          <ProductAfter place={i + 1} products={products} />
+          <Extra post={ads[adAfter(i + 1)]} name={t('ads:ad')} />
+          {/* After the posts number 5, 10, 15… stands one product. */}
+          <Extra post={products[(i + 1) / POSTS_BEFORE_PRODUCT - 1]} name={t('shop:recommended')} />
         </Fragment>
       ))}
       {error && !isFetching && (
@@ -52,23 +59,12 @@ export function Feed() {
   );
 }
 
-/** The goods that the feed needs now. When they have ended, or the server gives none, the feed goes on without them. */
-function useProducts(needed: number): PostView[] {
-  const { data, error, isFetching, hasNextPage, fetchNextPage } = useSuggestedProducts(needed > 0);
-  const products = withoutRepeats((data?.pages.flatMap((part) => part.items) ?? []).map((post) => ({ key: post.id, post }))).map(({ post }) => post);
-  const isShort = products.length < needed && hasNextPage && !isFetching && !error;
-  useEffect(() => {
-    if (isShort) void fetchNextPage();
-  }, [isShort, fetchNextPage]);
-  return products;
-}
+const idOf = (post: PostView) => post.id;
 
-/** After the posts number 5, 10, 15… stands one product. */
-function ProductAfter({ place, products }: { place: number; products: PostView[] }) {
-  const { t } = useTranslation('shop');
-  const product = place % POSTS_BEFORE_PRODUCT === 0 ? products[place / POSTS_BEFORE_PRODUCT - 1] : undefined;
-  if (!product) return null;
-  return <PostCard post={product}><p className="pb-2 text-xs font-semibold text-muted">{t('recommended')}</p></PostCard>;
+/** An ad or a product between the posts. Above it stands what it is. */
+function Extra({ post, name }: { post: PostView | undefined; name: string }) {
+  if (!post) return null;
+  return <PostCard post={post}><p className="pb-2 text-xs font-semibold text-muted">{name}</p></PostCard>;
 }
 
 /** Невидимая черта под последним постом. Когда до неё остаётся один экран, просим следующую часть. */

@@ -10,9 +10,10 @@ import { mainButton } from '../../shared/ui/button-style';
 import { EmptyState } from '../../shared/ui/empty-state';
 import { ReelsIcon } from '../../shared/ui/icons';
 import { NotFoundPage } from '../../shell/not-found-page';
+import { adAfter, adsFor, useEnough, useReelAds } from '../ads/api';
 import { useMe } from '../auth/use-me';
 import { isStatus, type PostView } from '../post/api';
-import { useReel, useReels, type ReelTab } from './api';
+import { useReel, useReels, type ReelTab, type ReelView } from './api';
 import { arrange, useMarks } from './interests';
 import { normalPlayback } from './playback';
 import { ReelList } from './reel-list';
@@ -36,6 +37,7 @@ function ReelsScreen({ id }: { id: string | undefined }) {
   const [note, setNote] = useState<{ postId: string; isGood: boolean } | null>(null);
   const first = useReel(id);
   const list = useReels(tab);
+  const adList = useReelAds(tab === 'all');
 
   useEffect(() => {
     if (!note) return;
@@ -43,11 +45,15 @@ function ReelsScreen({ id }: { id: string | undefined }) {
     return () => clearTimeout(timer);
   }, [note]);
 
-  if (isStatus(first.error, 404)) return <NotFoundPage />;
   const start = tab === 'all' ? first.data : undefined; // the reel of the link belongs to the first tab
   const parts = list.data?.pages.map((part) => part.items) ?? [];
-  const reels = arrange(start ? [[start], ...parts] : parts, marks, seen, keepsLink ? id : undefined);
-  const isWaiting = first.isLoading || (list.isLoading && !start);
+  const usual = arrange(start ? [[start], ...parts] : parts, marks, seen, keepsLink ? id : undefined);
+  // Two more than needed: an ad that comes late would move the reel under the finger.
+  const ads = useEnough(adList, adsFor(usual.length) + 2, idOf).filter(({ post }) => marks[post.id]?.isGood !== false);
+  const reels = tab === 'all' ? withAds(usual, ads) : usual;
+
+  if (isStatus(first.error, 404)) return <NotFoundPage />;
+  const isWaiting = first.isLoading || adList.isLoading || (list.isLoading && !start);
   const hasList = reels.length > 0 || list.hasNextPage; // the whole first part may be hidden
   const error = first.error ?? (!hasList ? list.error : null);
 
@@ -72,8 +78,8 @@ function ReelsScreen({ id }: { id: string | undefined }) {
         ))}
       </div>
 
-      {/* The list waits for the reel of the link: it must be the first one. */}
-      {hasList && !first.isLoading && !first.error && (
+      {/* The list waits for the reel of the link, it must be the first one, and for the ads. */}
+      {hasList && !first.isLoading && !adList.isLoading && !first.error && (
         <ReelList key={`${tab} ${id ?? ''}`} reels={reels} place={start ? null : tab} loadedAt={Math.max(list.dataUpdatedAt, first.dataUpdatedAt)}
           isMuted={isMuted} onMute={setIsMuted} playback={playback} onPlayback={setPlayback}
           linkId={id} marks={marks} onMark={mark}
@@ -111,6 +117,12 @@ function ReelsScreen({ id }: { id: string | undefined }) {
     </section>
   );
 }
+
+const idOf = (reel: ReelView) => reel.post.id;
+const withAds = (reels: ReelView[], ads: ReelView[]): ReelView[] => reels.flatMap((reel, i) => {
+  const ad = ads[adAfter(i + 1)];
+  return ad ? [reel, { ...ad, isAd: true }] : [reel];
+});
 
 const Middle = ({ children }: { children: ReactNode }) => (
   <div className="flex h-full items-center justify-center px-6 text-center">{children}</div>

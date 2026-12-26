@@ -39,7 +39,7 @@ type ReelProps = {
 };
 
 export function Reel({ reel, loadedAt, isCurrent, isMuted, onMute, playback, onPlayback, interest, onEnd }: ReelProps) {
-  const { t } = useTranslation(['reels', 'likes']);
+  const { t } = useTranslation(['reels', 'likes', 'ads']);
   const post = useFreshPost(reel.post, loadedAt);
   const like = useLike(post);
   const [open, setOpen] = useState<ReelWindow | null>(null);
@@ -84,6 +84,7 @@ export function Reel({ reel, loadedAt, isCurrent, isMuted, onMute, playback, onP
               </Link>
               {!post.viewer.isOwner && reel.followState !== 'following' && <FollowAuthor id={author.id} name={author.username} followState={reel.followState} />}
             </div>
+            {reel.isAd && <span className="text-xs font-semibold">{t('ads:ad')}</span>}
             <ReelCaption post={post} />
           </div>
         </div>

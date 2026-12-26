@@ -8,6 +8,7 @@ export type ReelView = {
   post: PostView;
   followState: FollowState; // me and the author
   likedBy: Card[]; // people I follow, up to three
+  isAd?: true; // it stands here as an ad: the site writes this itself
 };
 export type ReelTab = 'all' | 'friends';
 type Part = { items: ReelView[]; nextCursor: string | null };
@@ -56,10 +57,12 @@ export function useFreshPost(post: PostView, loadedAt: number): PostView {
 /** I have followed the author: his other reels must know it too. */
 export function showFollowInReels(client: QueryClient, authorId: string, followState: FollowState) {
   const change = (reel: ReelView) => (reel.post.author.id === authorId ? { ...reel, followState } : reel);
-  client.setQueriesData<InfiniteData<Part>>({ queryKey: ['reels', 'list'] }, (data) => data && {
-    ...data,
-    pages: data.pages.map((part) => ({ ...part, items: part.items.map(change) })),
-  });
+  for (const list of ['list', 'ads']) {
+    client.setQueriesData<InfiniteData<Part>>({ queryKey: ['reels', list] }, (data) => data && {
+      ...data,
+      pages: data.pages.map((part) => ({ ...part, items: part.items.map(change) })),
+    });
+  }
   client.setQueriesData<ReelView>({ queryKey: ['reels', 'one'] }, (reel) => reel && change(reel));
 }
 

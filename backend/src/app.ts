@@ -4,6 +4,7 @@ import { errorHandler, notFound } from './core/errors.js';
 import type { SendMail } from './core/mail.js';
 import { checkOrigin } from './core/origin.js';
 import { prisma } from './core/prisma.js';
+import { adRoutes } from './modules/ads/ads.routes.js';
 import { adminRoutes } from './modules/admin/admin.routes.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
 import { resetRoutes } from './modules/auth/reset.routes.js';
@@ -61,6 +62,7 @@ export function createApp(db = prisma(), appOrigin = 'http://localhost:5173', se
   app.use('/api/posts', postCommentRoutes(db));
   app.use('/api/posts', postRoutes(db));
   app.use('/api/products', productRoutes(db));
+  app.use('/api/ads', adRoutes(db));
   app.use('/api/users', userProductRoutes(db));
   app.use('/api/comments', commentRoutes(db));
   app.use('/api/users', userPostRoutes(db));
