@@ -176,5 +176,6 @@
     "used": "This file has already been opened",
     "loading": "Opening…",
     "warning": "It cannot be opened again after closing"
-  }
+  },
+  "product": "Product"
 }

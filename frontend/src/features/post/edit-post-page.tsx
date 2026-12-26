@@ -15,7 +15,7 @@ export function EditPostPage() {
   const { id } = useParams<{ id: string }>();
   return (
     <WithPost query={usePostToEdit(id)}>
-      {(post) => (post.viewer.isOwner ? <EditPost key={post.id} post={post} /> : <NotFoundPage />)}
+      {(post) => (post.viewer.isOwner && !post.product ? <EditPost key={post.id} post={post} /> : <NotFoundPage />)}
     </WithPost>
   );
 }

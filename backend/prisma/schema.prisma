@@ -79,6 +79,7 @@ model User {
   phoneVisible        Boolean   @default(false)
   isPrivate           Boolean   @default(false)
   role                Role      @default(USER)
+  isSeller            Boolean   @default(false) // may put goods into the shop
   bannedAt            DateTime?
   failedLoginCount    Int       @default(0)
   lockedUntil         DateTime?
@@ -149,6 +150,7 @@ model Post {
   reposts  Repost[]
   messages Message[]
   reports  Report[]
+  product  Product? // then this post is a thing for sale
 
   @@index([authorId, createdAt])
   @@index([createdAt, id])
@@ -426,4 +428,20 @@ model EmailCode {
   tries      Int      @default(0)
   hourStart  DateTime // the count of letters started here
   sentInHour Int      @default(1)
+}
+
+enum Currency {
+  TJS
+  RUB
+  USD
+}
+
+/// A post with this row is a product of the shop. Its photos and description are in the post.
+model Product {
+  postId     String    @id
+  title      String
+  priceCents Int // 12.50 is 1250
+  currency   Currency
+  soldAt     DateTime? // empty: it is still for sale
+  post       Post      @relation(fields: [postId], references: [id], onDelete: Cascade)
 }

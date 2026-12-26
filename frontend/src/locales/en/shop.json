@@ -1,0 +1,45 @@
+{
+  "title": "Shop",
+  "new": "New product",
+  "edit": "Edit the product",
+  "empty": "No products yet",
+  "recommended": "Suggested",
+  "sold": "Sold",
+  "markSold": "Mark as sold",
+  "sellAgain": "Put on sale again",
+  "write": "Message the seller",
+  "writeFailed": "The chat did not open. Try again.",
+  "toSettings": "To the settings",
+  "item": "{{title}}, {{price}}",
+  "deleteQuestion": "Delete the product? Its photos, comments and likes will be deleted too. This cannot be undone.",
+  "currency": {
+    "TJS": "somoni",
+    "RUB": "rubles",
+    "USD": "dollars"
+  },
+  "seller": {
+    "title": "I am a seller",
+    "on": "Your profile has the “Shop” tab, and your products are suggested in the feed.",
+    "off": "Turn it on to sell in Lahza. Your earlier products are not deleted, only hidden."
+  },
+  "form": {
+    "title": "Product name",
+    "price": "Price",
+    "currency": "Currency",
+    "caption": "Description",
+    "publish": "Put on sale",
+    "save": "Save",
+    "sending": "Sending",
+    "noVideo": "A product can have only photos. Remove the video.",
+    "longTitle": "The name can have up to {{max}} letters.",
+    "longCaption": "The description can have up to {{max}} letters.",
+    "badPrice": "Write the price in numbers, from 0.01 to 9,999,999.99."
+  },
+  "errors": {
+    "notSeller": "To sell, first turn on “I am a seller” in the settings.",
+    "noAnswer": "The server did not answer. Everything is kept, try again.",
+    "gone": "This product does not exist any more.",
+    "badFiles": "The server did not take these photos. Maybe the product is published already: check your profile.",
+    "failed": "It did not work. Try again."
+  }
+}

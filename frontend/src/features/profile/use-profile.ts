@@ -14,6 +14,7 @@ export type Profile = {
   isMe: boolean;
   followState: FollowState; // какую кнопку подписки показать
   isPrivate: boolean;
+  isSeller?: boolean; // has a shop. An older server does not send it
   isBlocked: boolean; // I have blocked this person: the server gives only the photo and the names
   canViewContent: boolean; // false = a private account that I do not follow
 };

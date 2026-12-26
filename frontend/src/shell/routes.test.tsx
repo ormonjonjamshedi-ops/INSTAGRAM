@@ -14,6 +14,7 @@ const pages = {
   '/create': 'Пости нав',
   '/profile': 'anna',
   '/settings/profile': 'Таҳрири профил',
+  '/shop/new': 'Барои гузоштани мол аввал «Ман фрӯшанда»-ро дар танзимот фаъол кунед.',
   '/stories/archive': 'Архиви story',
   '/admin/reports': 'Саҳифа дастрас нест', // anna is not an admin
   '/admin/banned': 'Саҳифа дастрас нест',

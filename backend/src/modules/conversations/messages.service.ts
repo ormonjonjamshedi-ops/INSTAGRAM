@@ -2,7 +2,7 @@
 import { canViewMessage, notBlocked, openTalks, visiblePosts, visibleStories } from '../../core/access.js';
 import { AppError } from '../../core/errors.js';
 import { mediaUrl } from '../../core/media-url.js';
-import type { GroupEvent, MediaKind, MessageKind, Prisma, PrismaClient } from '../../generated/prisma/client.js';
+import type { Currency, GroupEvent, MediaKind, MessageKind, Prisma, PrismaClient } from '../../generated/prisma/client.js';
 import { tellChanged } from '../live/live.hub.js';
 import { lockUser } from '../posts/posts.service.js';
 import { findStories, type LoneStory } from '../stories/stories.service.js';
@@ -47,6 +47,7 @@ type MessagePost = {
   caption: string;
   cover: { kind: MediaKind; url: string } | null;
   isReel: boolean; // its only file is a video
+  product?: { title: string; priceCents: number; currency: Currency }; // only when it is a thing for sale
 };
 
 /**
@@ -100,17 +101,18 @@ async function findPosts(db: PrismaClient, viewerId: string, ids: string[]): Pro
   const rows = await db.post.findMany({
     where: { AND: [{ id: { in: ids } }, visiblePosts(viewerId)] },
     select: {
-      id: true, caption: true,
+      id: true, caption: true, product: { select: { title: true, priceCents: true, currency: true } },
       // Never add the email, the phone or the birthday here.
       author: { select: { id: true, username: true, fullName: true, avatarId: true } },
       media: { orderBy: { position: 'asc' }, take: 2, select: { id: true, kind: true } }, // the second one only shows that this is not a reel
     },
   });
-  return new Map(rows.map(({ id, caption, author: { avatarId, ...person }, media: [first, second] }) => [id, {
+  return new Map(rows.map(({ id, caption, product, author: { avatarId, ...person }, media: [first, second] }) => [id, {
     id, caption,
     author: { ...person, avatarUrl: mediaUrl(avatarId) },
     cover: first ? { kind: first.kind, url: `/api/media/${first.id}` } : null,
     isReel: first?.kind === 'VIDEO' && !second,
+    ...(product && { product }),
   }]));
 }
 
