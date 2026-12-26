@@ -21,6 +21,8 @@
     "VIDEO_TOO_LONG": "The video is longer than 30 seconds",
     "VIDEO_FAILED": "This video could not be prepared. Choose another one",
     "NO_ANSWER": "The server does not answer",
-    "UNKNOWN": "The file was not uploaded"
-  }
+    "UNKNOWN": "The file was not uploaded",
+    "NOT_VIDEO": "A reel needs a video"
+  },
+  "tooManyReel": "A reel can have only one video"
 }

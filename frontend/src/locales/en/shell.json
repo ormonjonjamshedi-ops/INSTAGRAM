@@ -36,5 +36,11 @@
     "waking": "Server is waking up",
     "failed": "Server is not responding",
     "retry": "Try again"
+  },
+  "creating": {
+    "post": "Post",
+    "reel": "Reels",
+    "story": "Story",
+    "ad": "Ad"
   }
 }

@@ -40,13 +40,28 @@
     "photo": "Photo {{number}}",
     "video": "Video {{number}}",
     "noAnswer": "The server did not answer. The text and the files are kept, try again.",
-    "failed": "It did not work. The text and the files are kept, try again."
+    "failed": "It did not work. The text and the files are kept, try again.",
+    "drop": "Drag photos and videos here",
+    "dropReel": "Drag a video here",
+    "about": "Up to 10 photos and videos, each video up to 30 seconds",
+    "aboutReel": "One video up to 30 seconds",
+    "open": "Show: {{name}}",
+    "back": "Back",
+    "placeholder": "Write a caption…"
   },
   "creating": {
     "button": "Publish",
     "sending": "Publishing",
     "badFiles": "The server did not take these files. Maybe the post is already published: check your profile.",
-    "toProfile": "To the profile"
+    "toProfile": "To the profile",
+    "reelTitle": "New reel",
+    "discard": {
+      "title": "Discard the post?",
+      "text": "The files and the text will be lost.",
+      "yes": "Discard",
+      "cancel": "Keep editing",
+      "close": "Close"
+    }
   },
   "editing": {
     "title": "Edit the post",

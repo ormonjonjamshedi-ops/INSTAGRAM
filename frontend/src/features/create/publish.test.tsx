@@ -89,7 +89,8 @@ describe('publishing', () => {
     server.answers['GET /users/anna/posts'] = () => Response.json({ items: list, nextCursor: null });
     openSite('/u/anna');
     await screen.findByText('Ҳоло пост нест');
-    await userEvent.click(screen.getByRole('link', { name: 'Сохтан' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Сохтан' }));
+    await userEvent.click(screen.getByRole('link', { name: 'Пост' }));
     choose(named('one.png'));
     await main().findByText('Тайёр');
     list = [post];
@@ -99,11 +100,10 @@ describe('publishing', () => {
     expect(await main().findByRole('link', { name: /^Пост, / })).toBeDefined();
   });
 
-  it('[005-AC19] without files or with a file that is not ready there is no publishing, but the text can be written', async () => {
+  it('[005-AC19] without files or with a file that is not ready there is no publishing, but the text can be written after the first choice (035)', async () => {
     video.waits = true;
     await open();
-    expect(button('Нашр').disabled).toBe(true);
-    write('Матни ман');
+    expect(main().queryByRole('button', { name: 'Нашр' })).toBeNull();
     choose(named('one.png'), videoFile('trip.mp4'));
     await main().findByText('Омода мешавад: 42%');
     expect(button('Нашр').disabled).toBe(true);
@@ -250,7 +250,7 @@ it.each([
   let last = '';
   for (const answer of answers) {
     server.answers['POST /posts'] = answer;
-    await userEvent.click(main().getAllByRole('button').at(-1)!);
+    await userEvent.click(within(main().getByRole('heading', { level: 1 }).parentElement!).getAllByRole('button').at(-1)!); // its name changes
     await waitFor(() => expect(main().getByRole('alert').textContent).not.toBe(last));
     last = main().getByRole('alert').textContent!;
     check();

@@ -12,15 +12,21 @@ type FileTileProps = {
   onMove: (step: 1 | -1) => void;
   onRemove: () => void;
   onRetry: () => void;
+  isOpen?: boolean; // the big picture shows this file
+  onOpen?: () => void; // without it the small picture is the only one
 };
 
-export function FileTile({ item, isFirst, isLast, onMove, onRemove, onRetry }: FileTileProps) {
+export function FileTile({ item, isFirst, isLast, onMove, onRemove, onRetry, isOpen = false, onOpen }: FileTileProps) {
   const { t } = useTranslation('media');
   const { name, state } = item;
   return (
     <li aria-label={name} className="flex min-w-0 flex-col gap-1">
-      <div className="relative aspect-square overflow-hidden rounded-lg border border-border bg-surface">
-        <Picture item={item} />
+      <div className={`relative aspect-square overflow-hidden rounded-lg border bg-surface ${isOpen ? 'border-text' : 'border-border'}`}>
+        {onOpen ? (
+          <button type="button" aria-label={t('post:form.open', { name })} aria-pressed={isOpen} onClick={onOpen} className="block size-full cursor-pointer">
+            <Picture item={item} isSmall />
+          </button>
+        ) : <Picture item={item} />}
         <button type="button" onClick={onRemove} aria-label={t('remove', { name })}
           className="absolute top-1.5 right-1.5 cursor-pointer rounded-full bg-bg p-1.5 text-text hover:opacity-70">
           <X aria-hidden className="size-4" />
@@ -61,10 +67,17 @@ function MoveButton({ icon: Icon, label, isOff, onPress }: MoveButtonProps) {
   );
 }
 
-export function Picture({ item: { name, kind, previewUrl, media } }: { item: UploadItem }) {
+type PictureProps = {
+  item: UploadItem;
+  isSmall?: boolean; // a video without the player
+  isWhole?: boolean; // the photo is not cut
+};
+
+export function Picture({ item: { name, kind, previewUrl, media }, isSmall = false, isWhole = false }: PictureProps) {
   const { t } = useTranslation('media');
-  if (kind === 'photo') return <img src={previewUrl} alt="" className="size-full object-cover" />;
+  if (kind === 'photo') return <img src={previewUrl} alt="" draggable={false} className={`size-full ${isWhole ? 'object-contain' : 'object-cover'}`} />;
   if (!media) return <video src={previewUrl} aria-hidden muted playsInline preload="metadata" className="size-full object-cover opacity-50" />;
+  if (isSmall) return <video src={media.url} aria-hidden tabIndex={-1} muted playsInline preload="metadata" className="size-full object-cover" />;
   return <video src={media.url} aria-label={t('video', { name })} controls playsInline preload="metadata" className="size-full object-contain" />;
 }
 

@@ -12,6 +12,8 @@ const pages = {
   '/notifications': 'Ҳоло огоҳинома нест',
   '/notifications/requests': 'Ҳоло дархост нест',
   '/create': 'Пости нав',
+  '/create/reel': 'Reel-и нав',
+  '/create/ad': 'Реклама кардан',
   '/live': 'Пахши зинда',
   '/profile': 'anna',
   '/settings/profile': 'Таҳрири профил',

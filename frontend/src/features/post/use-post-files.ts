@@ -5,8 +5,8 @@ import { useUploadList, type UploadItem } from '../media/use-upload-list';
 export const MAX_FILES = 10;
 
 /** `saved` are the files that the post already has. A new post has none. */
-export function usePostFiles(saved: UploadItem[]) {
-  const uploads = useUploadList();
+export function usePostFiles(saved: UploadItem[], isReel = false) {
+  const uploads = useUploadList(isReel ? { onlyVideos: true, maxFiles: 1 } : {});
   const [removed, setRemoved] = useState<string[]>([]); // keys of saved files
   const [order, setOrder] = useState<string[]>([]); // keys, as the person has put them
 

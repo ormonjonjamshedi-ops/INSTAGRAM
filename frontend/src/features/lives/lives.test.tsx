@@ -177,13 +177,16 @@ it('[018-AC6] the list is asked again every 10 seconds, a hidden tab does not as
   document.dispatchEvent(new Event('visibilitychange'));
 });
 
-it('[018-AC21] the button to go live is on the page "create" only when the server has LiveKit', async () => {
-  openSite('/create');
-  await screen.findByRole('heading', { level: 1 });
+it('[018-AC21] the button to go live is in the menu "Create" only when the server has LiveKit', async () => {
+  const openMenu = async () => {
+    openSite('/create');
+    await userEvent.click(await screen.findByRole('button', { name: 'Сохтан' }));
+  };
+  await openMenu();
   expect(screen.queryByRole('link', { name: 'Пахши зинда' })).toBeNull();
   cleanup();
   server.answers['GET /lives'] = () => Response.json({ enabled: true, items: [] });
-  openSite('/create');
+  await openMenu();
   expect((await screen.findByRole('link', { name: 'Пахши зинда' })).getAttribute('href')).toBe('/live');
 });
 

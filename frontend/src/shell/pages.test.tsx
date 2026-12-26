@@ -26,7 +26,6 @@ const pages = [
   ['Reels', '/reels'],
   ['Паёмҳо', '/messages'],
   ['Огоҳиномаҳо', '/notifications'],
-  ['Сохтан', '/create'],
   ['Профил', '/u/anna'],
 ] as const;
 
@@ -117,7 +116,7 @@ describe('pages', () => {
   it('[024-AC9] create page', async () => {
     await open('/create');
     expect(main().getByRole('heading', { name: 'Пости нав' })).toBeDefined();
-    expect(main().getByText('Ҷойи сурат ва видео')).toBeDefined();
+    expect(main().getByText('Сурат ва видеоро ба ин ҷо кашед')).toBeDefined();
   });
 
   it('[024-AC10] profile shows the real user, zeros and tabs', async () => {
