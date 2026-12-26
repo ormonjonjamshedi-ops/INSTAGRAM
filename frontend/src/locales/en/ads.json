@@ -1,0 +1,17 @@
+{
+  "ad": "Ad",
+  "why": "This is an ad: the owner of the post shows it to more people.",
+  "start": "Promote",
+  "about": "Other people will see the post in the feed and in Reels with the mark “Ad”. It is free.",
+  "time": "How many days",
+  "days": "{{number}} d",
+  "go": "Start",
+  "cancel": "Cancel",
+  "until": "Ad until {{date}}",
+  "stop": "Stop the ad",
+  "errors": {
+    "isPrivate": "Your account is private. Make it public to promote a post.",
+    "already": "This post is already an ad.",
+    "failed": "It did not work. Try again."
+  }
+}

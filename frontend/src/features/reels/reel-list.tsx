@@ -14,6 +14,9 @@ const LOAD_BEFORE = 3; // so many reels before the end we ask for the next part
 const WHEEL_PAUSE = 150; // ms without the wheel: the movement is over
 const WHEEL_LONGEST = 900; // ms: whoever turns the wheel without a pause goes on
 
+/** The same reel can stand in its own place and as an ad. */
+const keyOf = ({ post, isAd }: ReelView) => (isAd ? `ad-${post.id}` : post.id);
+
 type ReelListProps = {
   reels: ReelView[];
   place: ReelTab | null; // remember the place under this name
@@ -38,7 +41,7 @@ export function ReelList({ reels, place, loadedAt, isMuted, onMute, playback, on
   const client = useQueryClient();
   const [current, setCurrent] = useState(() => {
     const oldId = place && client.getQueryData<string>(['reels', 'place', place]);
-    return Math.max(0, reels.findIndex((reel) => reel.post.id === oldId));
+    return Math.max(0, reels.findIndex((reel) => keyOf(reel) === oldId));
   });
   const last = reels.length; // the place after the last reel: "that is all", loading or an error
 
@@ -62,7 +65,8 @@ export function ReelList({ reels, place, loadedAt, isMuted, onMute, playback, on
     column.current!.scrollTop = now.current * column.current!.clientHeight;
   }, [marks]);
 
-  const currentId = reels[current]?.post.id;
+  const currentReel = reels[current];
+  const currentId = currentReel && keyOf(currentReel);
   useEffect(() => {
     if (place && currentId) client.setQueryData(['reels', 'place', place], currentId);
   }, [client, place, currentId]);
@@ -122,11 +126,11 @@ export function ReelList({ reels, place, loadedAt, isMuted, onMute, playback, on
     return () => element.removeEventListener('wheel', onWheel);
   }, [go]);
 
-  const idsUpTo = (index: number) => reels.slice(0, index + 1).map((reel) => reel.post.id);
+  const idsUpTo = (index: number) => reels.slice(0, index + 1).filter((reel) => !reel.isAd).map((reel) => reel.post.id);
   return (
     <div ref={column} onScroll={onScroll} className="h-full snap-y snap-mandatory overflow-y-auto overscroll-contain [scrollbar-width:none]">
       {reels.map((reel, index) => (
-        <div key={reel.post.id} className="h-full snap-start snap-always">
+        <div key={keyOf(reel)} className="h-full snap-start snap-always">
           {/* Only the neighbours are on the page: a hundred videos at once would stop the browser. */}
           {Math.abs(index - current) <= 1 && (
             <Reel reel={reel} loadedAt={loadedAt} isCurrent={index === current} isMuted={isMuted} onMute={onMute}

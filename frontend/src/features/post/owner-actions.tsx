@@ -1,9 +1,10 @@
-// Only for the owner of the post: "Edit" and "Delete". Deleting asks first.
+// Only for the owner of the post: the ad, "Edit" and "Delete". Deleting asks first.
 import { Pencil, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AdButton } from '../ads/ad-button';
 import { profilePath } from '../profile/use-profile';
 import { SoldButton } from '../shop/product-info';
 import { postPath, useDeletePost, type PostView } from './api';
@@ -31,7 +32,7 @@ export function OwnerActions({ post }: { post: PostView }) {
   }
   return (
     <>
-      {post.product && <SoldButton id={post.id} isSold={post.product.isSold} />}
+      {post.product ? <SoldButton id={post.id} isSold={post.product.isSold} /> : <AdButton post={post} />}
       <div className="flex gap-2">
         <Link href={post.product ? `/shop/${post.id}/edit` : `${postPath(post.id)}/edit`} className={button}>
           <Pencil aria-hidden className="size-4" />

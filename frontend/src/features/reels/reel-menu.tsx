@@ -32,7 +32,7 @@ type ReelMenuProps = {
 type Panel = 'main' | 'audio' | 'playback' | 'why' | 'report';
 
 export function ReelMenu({ reel, post, interest, playback, onPlayback, onClose }: ReelMenuProps) {
-  const { t } = useTranslation(['reels', 'moderation']);
+  const { t } = useTranslation(['reels', 'moderation', 'ads']);
   const [panel, setPanel] = useState<Panel>('main');
   const { author, viewer } = post;
   const back = () => setPanel('main');
@@ -84,6 +84,7 @@ export function ReelMenu({ reel, post, interest, playback, onPlayback, onClose }
     return (
       <SmallWindow title={t('why.title')} onClose={onClose} onBack={back}>
         <ul className="list-disc space-y-2 py-3 pl-5 text-sm">
+          {reel.isAd && <li>{t('ads:why')}</li>}
           {interest.isFromLink && <li>{t('why.link')}</li>}
           {viewer.isOwner && <li>{t('why.mine')}</li>}
           {reel.followState === 'following' && <li>{t('why.following', { name: author.username })}</li>}
