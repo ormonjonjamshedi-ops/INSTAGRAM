@@ -23,10 +23,14 @@ export type MessageView = {
   text: string | null;
   isForwarded: boolean; // we never say who wrote it first
   file: { id: string; kind: MediaKind; url: string; width: number; height: number; durationSec: number | null } | null;
+  once: OnceState | null; // a file that every person can open only once; `file` is null then
   post: MessagePost | null; // null in a message with a post: the viewer may not see it, or it is deleted
   story: LoneStory | null; // the same; after 24 hours only its author sees it
   reactions: { user: Person; isMine: boolean; emoji: string }[]; // one person has one, the oldest is the first
 };
+
+/** `isOpened` is about the viewer himself, `viewCount` is only for the sender. */
+export type OnceState = { kind: MediaKind; isOpened: boolean; viewCount: number };
 
 export type Person = { id: string; username: string; fullName: string; avatarUrl: string | null };
 
@@ -55,7 +59,9 @@ export async function toMessageViews(db: PrismaClient, viewerId: string, ids: st
     select: {
       id: true, number: true, senderId: true, createdAt: true, kind: true, text: true, isForwarded: true, postId: true, storyId: true,
       file: { select: { id: true, kind: true, width: true, height: true, durationSec: true } },
-      event: true,
+      event: true, onceKind: true,
+      onceViews: { select: { userId: true } },
+      conversation: { select: { members: { where: { state: { not: 'MAIN' } }, select: { userId: true } } } },
       sender: { select: personFields },
       target: { select: personFields },
       reactions: {
@@ -67,13 +73,20 @@ export async function toMessageViews(db: PrismaClient, viewerId: string, ids: st
   });
   const posts = await findPosts(db, viewerId, rows.flatMap((row) => row.postId ?? []));
   const stories = await findStories(db, viewerId, rows.flatMap((row) => row.storyId ?? []));
-  const views = new Map(rows.map(({ senderId, createdAt, postId, storyId, file, reactions, sender, target, ...message }) => [message.id, {
+  const views = new Map(rows.map(({ senderId, createdAt, postId, storyId, file, reactions, sender, target, onceKind, onceViews, conversation, ...message }) => [message.id, {
     ...message,
     isMine: senderId === viewerId,
     sender: sender && toPerson(sender),
     target: target && toPerson(target),
     createdAt: createdAt.toISOString(),
-    file: file && { ...file, url: `/api/media/${file.id}` },
+    file: file && !onceKind ? { ...file, url: `/api/media/${file.id}` } : null,
+    once: onceKind && {
+      kind: onceKind,
+      // The file can be gone although I have not opened it: there was a block between us at that time.
+      isOpened: senderId !== viewerId && (!file || onceViews.some(({ userId }) => userId === viewerId)),
+      // While it is a request, the sender does not learn that it was opened.
+      viewCount: senderId === viewerId ? onceViews.filter(({ userId }) => !conversation.members.some((member) => member.userId === userId)).length : 0,
+    },
     post: posts.get(postId ?? '') ?? null,
     story: stories.get(storyId ?? '') ?? null,
     reactions: reactions.map(({ emoji, user }) => ({ emoji, isMine: user.id === viewerId, user: toPerson(user) })),
@@ -166,7 +179,8 @@ async function writeMessage(tx: Prisma.TransactionClient, myId: string, conversa
     : 'text' in message ? { kind: 'TEXT' as const, text: message.text }
     : 'postId' in message ? { kind: 'POST' as const, postId: message.postId }
       : { kind: 'FILE' as const };
-  const { number } = await tx.message.create({ data: { id, conversationId, senderId: myId, ...content } });
+  const onceKind = 'mediaId' in message && message.isOnce ? await kindForOnce(tx, message.mediaId) : null;
+  const { number } = await tx.message.create({ data: { id, conversationId, senderId: myId, onceKind, ...content } });
   if ('mediaId' in message) await takeFile(tx, myId, id, message.mediaId);
   return number;
 }
@@ -178,9 +192,9 @@ async function copyMessage(tx: Prisma.TransactionClient, myId: string, conversat
   await tx.$queryRaw`SELECT "id" FROM "Message" WHERE "id" = ${forwardId} FOR KEY SHARE`; // nobody deletes it until we finish
   const first = await tx.message.findUnique({
     where: { id: forwardId },
-    select: { kind: true, text: true, postId: true, storyId: true, file: true },
+    select: { kind: true, text: true, postId: true, storyId: true, onceKind: true, file: true },
   });
-  if (!first || first.kind === 'EVENT' || !await canViewMessage(tx, myId, forwardId)) throw refused;
+  if (!first || first.kind === 'EVENT' || first.onceKind || !await canViewMessage(tx, myId, forwardId)) throw refused;
 
   const { kind, text, postId, storyId, file } = first;
   if (kind === 'POST' && !(postId && await canSendPost(tx, myId, postId))) throw refused;
@@ -216,6 +230,13 @@ async function checkStory(tx: Prisma.TransactionClient, myId: string, storyId: s
 async function canSendStory(tx: Prisma.TransactionClient, myId: string, storyId: string): Promise<boolean> {
   await tx.$queryRaw`SELECT "id" FROM "Story" WHERE "id" = ${storyId} FOR KEY SHARE`;
   return (await tx.story.count({ where: { AND: [{ id: storyId }, visibleStories(myId)] } })) > 0;
+}
+
+/** Only a photo or a video can be opened once. Whether the file is mine is checked in `takeFile`. */
+async function kindForOnce(tx: Prisma.TransactionClient, mediaId: string): Promise<MediaKind> {
+  const file = await tx.media.findUnique({ where: { id: mediaId }, select: { kind: true } });
+  if (!file || file.kind === 'AUDIO') throw new AppError(400, 'VALIDATION_ERROR', { mediaId: 'INVALID' });
+  return file.kind;
 }
 
 /** Puts my free file into the message. Call `lockUser` before it. We do not say why a file is bad: nobody may learn about the files of others. */

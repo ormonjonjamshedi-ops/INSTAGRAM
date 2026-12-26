@@ -28,6 +28,7 @@ export async function findFile(db: PrismaClient, viewerId: string, id: string) {
     select: {
       id: true, ownerId: true, postId: true, messageId: true, commentId: true, mimeType: true, sizeBytes: true,
       avatarOf: { select: { id: true, blocked: { where: { blockedId: viewerId }, select: { blockedId: true } } } }, // has he blocked me?
+      message: { select: { onceKind: true } },
       story: { select: { id: true } },
       groupPhotoOf: { select: { members: { where: { userId: viewerId }, select: { userId: true } } } }, // am I in the group?
     },
@@ -43,7 +44,8 @@ export async function findFile(db: PrismaClient, viewerId: string, id: string) {
     || (file.commentId && await isReported(db, viewerId, { commentId: file.commentId }))
     || (file.avatarOf && await isReported(db, viewerId, { accusedId: file.avatarOf.id }))
   );
-  if (!maySee) throw new AppError(404, 'NOT_FOUND');
+  // A file to see once has its own way to open (see once.service.ts), this address is closed for everybody.
+  if (!maySee || file.message?.onceKind) throw new AppError(404, 'NOT_FOUND');
   return file;
 }
 
