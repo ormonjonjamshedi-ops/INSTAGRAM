@@ -9,6 +9,8 @@ import { adminRoutes } from './modules/admin/admin.routes.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
 import { resetRoutes } from './modules/auth/reset.routes.js';
 import { blockRoutes, myBlockedRoutes } from './modules/blocks/blocks.routes.js';
+import { callRoutes, startCallRoutes } from './modules/calls/calls.routes.js';
+import type { Calls } from './modules/calls/calls.service.js';
 import { commentRoutes, postCommentRoutes } from './modules/comments/comments.routes.js';
 import { conversationRoutes, messageRoutes } from './modules/conversations/conversations.routes.js';
 import { followRequestRoutes, followRoutes, myFollowerRoutes, privacyRoutes } from './modules/follows/follows.routes.js';
@@ -29,8 +31,8 @@ import { myStoryRoutes, storyRoutes, userStoryRoutes } from './modules/stories/s
 import { searchRoutes } from './modules/search/search.routes.js';
 import { usersRoutes } from './modules/users/users.routes.js';
 
-/** Without `sendMail` the registration works without the code from the email, and there is no "Forgot password?". */
-export function createApp(db = prisma(), appOrigin = 'http://localhost:5173', sendMail?: SendMail): Express {
+/** Without `sendMail` the registration works without the code from the email, and there is no "Forgot password?". Without `calls` there are no calls. */
+export function createApp(db = prisma(), appOrigin = 'http://localhost:5173', sendMail?: SendMail, calls?: Calls): Express {
   const app = express();
   app.disable('x-powered-by'); // do not tell visitors which framework we use
   app.use('/api', checkOrigin(appOrigin));
@@ -66,7 +68,9 @@ export function createApp(db = prisma(), appOrigin = 'http://localhost:5173', se
   app.use('/api/users', userPostRoutes(db));
   app.use('/api/search', searchRoutes(db));
   app.use('/api/users', userRepostRoutes(db));
+  app.use('/api/conversations', startCallRoutes(db, calls));
   app.use('/api/conversations', conversationRoutes(db));
+  app.use('/api/calls', callRoutes(db, calls));
   app.use('/api/messages', messageRoutes(db));
   app.use('/api/live', liveRoutes(db));
   app.use('/api/reels', reelRoutes(db));

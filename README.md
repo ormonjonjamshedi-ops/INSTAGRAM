@@ -18,6 +18,7 @@
    | `APP_ORIGIN` | не | суроғаи сайт, пешфарз `http://localhost:5173`; дар Render суроғаи сайти Vercel |
    | `DEMO_PASSWORD` | не | пароли корбарони намоишӣ, аз 8 аломат |
    | `BREVO_API_KEY`, `MAIL_FROM` | не, танҳо ҳарду якҷоя | калиди Brevo ва email-и фиристанда. Бе онҳо бақайдгирӣ рамзи email намепурсад ва линки «Паролро фаромӯш кардед?» намебарояд |
+   | `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` | не, танҳо ҳар се якҷоя | калидҳои LiveKit Cloud (суроға бо `wss://`). Бе онҳо тугмаҳои занг намебароянд, дигар ҳама чиз кор мекунад |
 
 4. `npm run dev` — базаро омода мекунад, сервер (3000) ва сайт (<http://localhost:5173>) якҷоя сар мешаванд.
 
@@ -76,6 +77,7 @@
 - **Сурат:** пеш аз фиристодан `makeSmall(file)` аз `frontend/src/features/media/make-small.ts`, баъд `POST /api/media`.
 - **Паёмҳо:** сервер `backend/src/modules/conversations/` (сӯҳбатҳо, дархостҳо, паёмҳо), сайт `features/messages/`. Тугма дар профил: `<MessageButton />`, мубодилаи пост: `<ShareButton />` аз `features/post/share-button.tsx`. Кӣ ба кӣ навишта метавонад: `members.ts` дар ҳамон папкаи сервер; кӣ файли паёмро мебинад: `canViewMessage()` аз `backend/src/core/access.ts`.
 - **Сӯҳбати гурӯҳӣ:** сервер `groups.service.ts` дар ҳамон папка (сохтан, илова, хориҷ, ном ва сурат), сайт `new-group.tsx`, `group-window.tsx`, `event-line.tsx`. Админ сутуни алоҳида надорад: он аъзоест, ки `seat`-и хурдтарин дорад. Блок дар гурӯҳ танҳо паёмҳоро пинҳон мекунад: `unblockedMessages()` аз `core/access.ts`.
+- **Зангҳо:** сервер `backend/src/modules/calls/` (`call-rooms.ts` ягона ҷойест, ки бо LiveKit гап мезанад), сайт `features/calls/` (`room.ts` низ ҳамин тавр). `<CallCenter>` дар layout аз болои ҳамаи саҳифаҳо меистад. Чаро ин хел: `docs/adr/0007-calls.md`.
 - **Мағоза:** сервер `modules/products/`, сайт `features/shop/`. Мол постест, ки сатри `Product` дорад ([ADR-0008](docs/adr/0008-product-is-a-post.md)). Ҳар рӯйхати нави постҳо бояд `onlyPosts`-ро аз `core/access.ts` гирад, вагарна мол дар он мебарояд. Нарх дар база ва дар код садяки асъор аст: 12,50 = 1250.
 - **Огоҳиномаҳо:** сервер `backend/src/modules/notifications/`, сайт `features/notifications/`. Ҷадвали алоҳида нест: рӯйхат аз like, коммент ва follow сохта мешавад, `User.notificationsSeenAt` мегӯяд, ки то кадом лаҳза дида шудааст. Рақами меню: `GET /api/me/notifications/count`, дархостҳои интизор ҳам дар он ҳастанд. Баъди амале, ки рақамро иваз мекунад, `["notifications"]`-ро аз нав пурсед.
 - **Чизҳои нави паёмҳо (033):** ҳама дар ҳамон ду папка. «Менависад…»: `typing.ts`, `typing-line.tsx`; сигнал танҳо id дорад ва дар база навишта намешавад. Хомӯш ва нест кардани сӯҳбат: `chat-menu.tsx`; сӯҳбати нестшуда `clearedUpTo` дорад, паёмҳои то он рақам танҳо барои ҳамон кас пинҳонанд (`hiddenFor()` аз `core/access.ts`). Фиристодан ба дигарӣ: `forward-dialog.tsx`, дар сервер `copyMessage()`; файл нусха мешавад. «1 бор»: `once.service.ts` ва `once-look.tsx`; суроғаи чунин файл ба ҳеҷ кас дода намешавад, танҳо байтҳо бо `POST /api/messages/:id/open`, ва баъди дидани ҳама файл аз база меравад. Акси экранро манъ кардан мумкин нест.
