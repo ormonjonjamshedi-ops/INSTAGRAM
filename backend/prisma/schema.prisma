@@ -151,6 +151,7 @@ model Post {
   messages Message[]
   reports  Report[]
   product  Product? // then this post is a thing for sale
+  ad       Ad? // the owner shows this post to more people
 
   @@index([authorId, createdAt])
   @@index([createdAt, id])
@@ -444,4 +445,14 @@ model Product {
   currency   Currency
   soldAt     DateTime? // empty: it is still for sale
   post       Post      @relation(fields: [postId], references: [id], onDelete: Cascade)
+}
+
+/// The post is an ad from `startedAt` to `endsAt`. After that the row stays, but nobody sees it as an ad.
+model Ad {
+  postId    String   @id
+  startedAt DateTime
+  endsAt    DateTime
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@index([endsAt])
 }
