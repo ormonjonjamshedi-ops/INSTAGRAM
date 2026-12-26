@@ -42,7 +42,7 @@ PostView += ad: { endsAt } танҳо барои соҳиб ва танҳо да
 - [x] T1 — База ва сервер: гузоштан, қатъ кардан, рӯйхат барои лента ва Reels · AC: 021-AC1, 021-AC2, 021-AC3, 021-AC4, 021-AC5, 021-AC6, 021-AC7, 021-AC8 · files: backend/prisma/, backend/src/modules/ads/, backend/src/modules/posts/posts.service.ts, backend/src/modules/reels/reels.service.ts, backend/src/app.ts, backend/tests/ads.test.ts
 - [x] T2 — Сайт: «Реклама кардан» ва «Қатъ кардан» дар пости худ · AC: 021-AC1, 021-AC2, 021-AC3 · files: frontend/src/features/ads/, frontend/src/features/post/api.ts, frontend/src/features/post/owner-actions.tsx, frontend/src/locales/
 - [x] T3 — Сайт: реклама дар лента ва дар Reels · AC: 021-AC5, 021-AC6, 021-AC8 · files: frontend/src/features/feed/, frontend/src/features/reels/, frontend/src/features/ads/
-- [ ] T4 — Роҳ дар браузер, README, evidence · AC: 021-AC9 · files: README.md, changes/021-ads/evidence.md
+- [x] T4 — Роҳ дар браузер, README, evidence · AC: 021-AC9 · files: README.md, changes/021-ads/evidence.md
 
 ## Coverage matrix
 

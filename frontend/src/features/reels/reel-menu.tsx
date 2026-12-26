@@ -90,7 +90,7 @@ export function ReelMenu({ reel, post, interest, playback, onPlayback, onClose }
           {reel.followState === 'following' && <li>{t('why.following', { name: author.username })}</li>}
           {reel.likedBy.length > 0 && <li>{t('why.liked', { names: reel.likedBy.map((person) => person.username).join(', ') })}</li>}
           {interest.isWanted && <li>{t('why.interested')}</li>}
-          {!viewer.isOwner && reel.followState !== 'following' && <li>{t('why.open')}</li>}
+          {!viewer.isOwner && !reel.isAd && reel.followState !== 'following' && <li>{t('why.open')}</li>}
         </ul>
       </SmallWindow>
     );
